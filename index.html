@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.668.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.668.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -6313,7 +6313,8 @@ function trackLimits(k,dt){if(k.dnf||k.finished||state!=='race'||holdT>0||k.pit>
 let YLH=3,YLK=2,CTW=1.15,CTG=1.5,CTN=4; // YLK＝車ごとの黄旗と旗ポストも、出なくなってから YLK 秒は出し続ける（黄旗の区間 250m の境目にいる車・事故の車と並んだ車で点いたり消えたりしていた）。…（T387）
 let INCS=10,INCL=3.5; /* T1090 静止スタートの直後は、雪などで加速の遅い車が4秒たっても 6m/s に届かない。INCS 秒までは INCL m/s 未満の車だけを止まった車に数える（雨でもたつく時速8kmの車は数える）。*/
 let CET=.2,CEM=3,CEG=1.5; /* T1091 砂利の CPU・オート：先の角の見込み（惰性で落とす線）が早く効き、ブレーキの線よりずっと遅いのに踏まず、直進で落とし切ってから曲がっていた。その間は線＋CEM m/s まで CET だけ踏む（外すと砂利で走れないので線は残す） */
-function incident(k){if(k.gone||k.finished||raceTime<4||k.pit>0){k.incT=-99;return false;}const b=Math.abs(k.u)>3?Math.abs(Math.atan2(k.vl,Math.abs(k.u))):0;if(Math.abs(k.u)<(raceTime<INCS?INCL:6)&&!rollF()||b>.7||(Math.abs(k.lat)>WL[k.idx]+2&&k.u<18)){k.incT=raceTime;return true;}const e=raceTime-(k.incT??-99);return YLH>0&&e>=0&&e<YLH;}
+let YSP=2.5,YSS=8,YSSS=3,YHD=1.05; /* T1107 黄旗の「止まった車」：雪や砂利の角は普通に走っていても 21.6km/h を下回り、黄旗になっていた。前向き（道の向きとのずれ YHD rad 未満）に YSP m/s 以上で進んでいる車は、遅いまま角の中で YSS 秒・角の外で YSSS 秒続いた時だけ数える。ほぼ止まり・バック・横向き・リタイア車はすぐ。スタートから INCS 秒までは前のまま。YSP=0 で前のまま */
+function incident(k){if(k.gone||k.finished||raceTime<4||k.pit>0){k.incT=-99;k.slS=null;return false;}const b=Math.abs(k.u)>3?Math.abs(Math.atan2(k.vl,Math.abs(k.u))):0;let sl=Math.abs(k.u)<(raceTime<INCS?INCL:6)&&!rollF();if(sl&&YSP>0&&raceTime>=INCS&&!k.dnf&&k.u>=YSP&&Math.abs(angDiff(heading(k.idx),k.h))<YHD){if(k.slS==null||k.slS>raceTime)k.slS=raceTime;sl=raceTime-k.slS>=(CORNER[k.idx]?YSS:YSSS);}else k.slS=null;if(sl||b>.7||(Math.abs(k.lat)>WL[k.idx]+2&&k.u<18)){k.incT=raceTime;return true;}const e=raceTime-(k.incT??-99);return YLH>0&&e>=0&&e<YLH;}
 let flagHud='',flagWarnT=-9;const flagT={};
 /* T604 旗が変わったら、旗の色の枠で出し、ログに時間と一緒に残して、旗ごとの音を鳴らす（同じ旗は 8秒に1回まで） */
 const FLC={y:'#f5c400',f:'#f5c400',s:'#f5c400',o:'#f5c400',g:'#2fd26b',n:'#2fd26b',b:'#1d6bff',r:'#e02a20'};
