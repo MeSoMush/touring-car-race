@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.670.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.670.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -3698,7 +3698,7 @@ const apexMesh=(()=>{const pts=[];let s0=0;while(CORNER[s0]&&s0<N)s0++;let cur=n
   for(let q=1;q<=N;q++){const i=(s0+q)%N,p=(i-1+N)%N;if(CORNER[i]){if(!cur)cur={b:i};if(RADL[i]<RADL[cur.b])cur.b=i;}else if(cur){pts.push(cur.b);cur=null;}}
   const m=new THREE.InstancedMesh(new THREE.ConeGeometry(.28,1.0,8,1,true),new THREE.MeshBasicMaterial({color:0xff7a12,transparent:true,opacity:.28,depthWrite:false}),Math.max(1,pts.length));m.material.userData.lin=1;
   const D=new THREE.Object3D();pts.forEach((i,n)=>{const l=Math.max(-WL[i]-.6,Math.min(WL[i]+.6,IL[i]-Math.sign(OUTS[i]||1)*2.2)); /* ラインが端に寄ったので、コーンは縁石の上まで */D.position.set(TX[i]+NX[i]*l,.55,TZ[i]+NZ[i]*l);D.updateMatrix();m.setMatrixAt(n,D.matrix);});
-  m.count=pts.length;m.frustumCulled=false;m.visible=false;scene.add(m);return m;})();
+  m.count=pts.length;m.frustumCulled=false;m.visible=false;m.userData={I:pts,Mx:pts.map((_,n)=>{const M=new THREE.Matrix4();m.getMatrixAt(n,M);return M;})};scene.add(m);return m;})();
 // T186 A5 縁石を2種類：コーナーの縁石（低い。少し滑ってガタガタ）の内側の奥、きついコーナー（半径 SAUR m 未満）の頂点の前後に高いソーセージ縁石（黄と黒）。
 // 乗り上げると車が跳ねて（向き・横の速さが乱れる）、浮いた分グリップが SAUG 倍に落ち、少し傷む。インを切りすぎる近道をしにくくする
 // CORN＝コーナーの一覧（s＝入口の点、e＝出口の点、apex＝ラインの半径が最小の点、cid、bd＝ブレーキ目安の看板があるか）。T186 A6・C4 の練習表示にも使う
@@ -3784,7 +3784,14 @@ function pudStep(dt,race){const e=ENV;if(race){if(e.rain>=PDR0&&e.wet>.6)e.pl=Ma
   for(const p of PUD)p.a=Math.max(0,Math.min(1,(e.pl-p.th)/Math.max(.2,1-p.th)));pudT-=dt;if(pudT<=0){pudT=.5;pudVis();}}
 function rubTick(dt){if(ENV.wet>.25){const f=1-dt*RWW*ENV.wet;for(let i=0;i<N;i++)RUB[i]*=f;}rubT+=dt;if(rubT>1){rubT=0;rubVis();mbVis();}}
 let lnVer=-1,lnIdx=-1;const LC={g:[.05,.62,.14],y:[1,.62,0],r:[1,.05,.03]},LW_G=.25,LW_R=.62; // 走行ラインの半幅（緑・黄／赤）
-function updateLine(p){lineMesh.visible=showLine&&!!p&&state!=='title'&&sess!=='drag';apexMesh.visible=lineMesh.visible;if(!lineMesh.visible)return;const col=lineMesh.geometry.attributes.color.array;const gmB=wetMul('road',p),tyB=p.ty||0,u=Math.max(0,p.u),tqB=tyAI(p),aB=brkA(p,G*AIBG*rsG(p.idx,gmB,tyB)*tqB,u*u); /* T864 タイヤの状態も・T757 ブレーキの見込みは AIBG・路面とタイヤの相性も（前は 1.25×濡れだけ） */
+/* T1121 往復コース（RTK>=0）は上りと下りが同じ道に重なるので、走行ラインとコーンを自分の後ろ RTLNB m〜先 RTLNF m だけ出す。後ろは直前の折り返しの入口まで、先は次の折り返しの出口まで（向かいの側の線は出さない）。折り返しは頂上（RTRK〜RTRE）とふもとの先（ゴールの後の転回場）の2つ。RTLN=0 で前の形（全部出す） */
+let RTLN=1,RTLNF=450,RTLNB=30,rtlKey=null;
+function rtLnRange(i){const ro=((CRS.p2p&&CRS.p2p.ro)||0)+60,s0=CRS.startS||0,T=[[RTRK,RTRE],[RTRK+RTRE+s0+ro,L-s0-ro]].map(a=>a.map(d=>wrap(Math.round(d/SP))));
+  let b=Math.round(RTLNB/SP),f=Math.round(RTLNF/SP),dk=N,len=0;for(const[K,E]of T){b=Math.min(b,wrap(i-K));const d=wrap(K-i)||N;if(d<dk){dk=d;len=wrap(E-K);}}f=Math.min(f,dk+len);return[wrap(i-b),Math.min(N,b+f)];}
+function rtLnShow(p){const on=RTLN&&RTK>=0;if(!on&&rtlKey===null)return;const r=on?rtLnRange(p.idx):[0,N],key=on?r[0]*65536+r[1]:null;if(key===rtlKey)return;rtlKey=key;
+  const g=lineMesh.geometry,a=g.index.array;for(let s=0;s<r[1];s++){const v=wrap(r[0]+s)*2,o=s*6;a[o]=v;a[o+1]=v+1;a[o+2]=v+2;a[o+3]=v+1;a[o+4]=v+3;a[o+5]=v+2;}g.index.needsUpdate=true;g.setDrawRange(0,on?r[1]*6:Infinity);
+  const u=apexMesh.userData,z=new THREE.Matrix4().makeScale(0,0,0);for(let n=0;n<apexMesh.count;n++)apexMesh.setMatrixAt(n,wrap(u.I[n]-r[0])<r[1]?u.Mx[n]:z);apexMesh.instanceMatrix.needsUpdate=true;}
+function updateLine(p){lineMesh.visible=showLine&&!!p&&state!=='title'&&sess!=='drag';apexMesh.visible=lineMesh.visible;if(!lineMesh.visible)return;rtLnShow(p);const col=lineMesh.geometry.attributes.color.array;const gmB=wetMul('road',p),tyB=p.ty||0,u=Math.max(0,p.u),tqB=tyAI(p),aB=brkA(p,G*AIBG*rsG(p.idx,gmB,tyB)*tqB,u*u); /* T864 タイヤの状態も・T757 ブレーキの見込みは AIBG・路面とタイヤの相性も（前は 1.25×濡れだけ） */
   const pp=lineMesh.geometry.attributes.position.array;
   // 色に加えて形でも分かるように（T131）：緑＝細い実線、黄＝点線（2点おきに途切れる）、赤＝太い線
   const setC=(i,c)=>{const kind=c===LC.r?2:c===LC.y?1:0,w=kind===2?LW_R:kind===1?((i&3)<2?LW_G:0):LW_G;
