@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.668.5</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.668.6</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -1570,7 +1570,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
         <div class="adv"><div class="label">ペースノートの早さ<span class="hint">先のコーナーを読み上げる時機。早め＝ふつうの約1.4倍手前から（声を聞いて備える時間が長い）・遅め＝約0.75倍（近くなってから）</span></div><div class="seg" id="pnlSeg"><button type="button" data-v="0">早め</button><button type="button" data-v="1">ふつう</button><button type="button" data-v="2">遅め</button></div></div>
         <div class="adv"><div class="label">BGM の雰囲気<span class="hint">おまかせ＝レースは都市、0-400m はロック。曲は全部オリジナル（<span data-kg="bgm"></span> でオン・オフ）</span></div><div class="seg" id="bgSeg"><button type="button" data-v="0">おまかせ</button><button type="button" data-v="1">都市</button><button type="button" data-v="2">峠</button><button type="button" data-v="3">景色</button><button type="button" data-v="4">ラリー</button></div></div>
         <div class="adv"><div class="label">BGM の音量<span class="hint">レース中のエンジン音とのつり合い。中＝エンジンやタイヤの音が聞こえやすい大きさ</span></div><div class="seg" id="bvSeg"><button type="button" data-v="0">小</button><button type="button" data-v="1">中</button><button type="button" data-v="2">大</button></div></div>
-        <div><div class="label">音の元気さ<span class="hint">エンジン音の大きさ・高い回転の唸り・踏んだ時の立ち上がり、タイヤの軋みの出始め（元気なほど浅い滑りから鳴る）と大きさ、ぶつかる・変速の音。「少し元気」から上では、スポーツカーほど（「何でもあり」はチューンを重ねるほど）排気とパンッの音が派手になり、回転の上がり下がり（音と回転計）も速い（EV・フォーミュラは変わらない）。走りは変わらない。遊びながら聞き比べて選ぶ（サウンドチェックでも効く）</span></div><div class="seg" id="sndHSeg"><button type="button" data-v="0">今のまま</button><button type="button" data-v="1">少し元気</button><button type="button" data-v="2">元気</button><button type="button" data-v="3">とても元気</button></div></div>
+        <div><div class="label">音の元気さ<span class="hint">エンジン音の大きさ・高い回転の唸り・踏んだ時の立ち上がり、タイヤの軋みの出始め（元気なほど浅い滑りから鳴る）と大きさ、ぶつかる・変速の音。「元気」「とても元気」は実車のように中の回転（2500回転ごろ）から上で踏むほど大きく荒くなる（「前の元気」は β0.668 までの「元気」）。「少し元気」から上では、スポーツカーほど（「何でもあり」はチューンを重ねるほど）排気とパンッの音が派手になり、回転の上がり下がり（音と回転計）も速い（EV・フォーミュラは変わらない）。走りは変わらない。遊びながら聞き比べて選ぶ（サウンドチェックでも効く）</span></div><div class="seg" id="sndHSeg"><button type="button" data-v="0">今のまま</button><button type="button" data-v="1">少し元気</button><button type="button" data-v="4">前の元気</button><button type="button" data-v="2">元気</button><button type="button" data-v="3">とても元気</button></div></div>
         <div><div class="label">録音の音<span class="hint">タイヤの鳴き・風切り・縁石のゴロゴロ・ぶつかった音（軽い当たりと大きな衝突）・中継のドローンとヘリに、本物の録音を小さく混ぜる（少しこもらせて合成の音に溶かしてある）。エンジンは合成のまま。切＝合成の音だけ</span></div><div class="seg" id="recSSeg"><button type="button" data-v="0">切</button><button type="button" data-v="1">入</button></div></div>
       </div>
     </div>
@@ -4464,7 +4464,7 @@ let BWN=.9,BWX=1.12;const bopMk=ci=>!bopMode||ci===FCI||!CARM[ci]||ENG[ci]&&ENG[
 // T191 車種ごとの空力：cd＝空気抵抗の倍率（最高速が変わる）、df＝ダウンフォースの倍率（高速コーナーが変わる）
 /* 値は SPEC の cd・df */ /* ミッドシップは回りやすさ・軽さに空力まで有利で速すぎたので、空力は控えめに */
 const aeroTxt=ci=>{const a=CAE[ci];return '空気抵抗 '+(a.cd<.99?'少なめ':a.cd>1.01?'多め':'ふつう')+'・ダウンフォース '+(a.df<.97?'少なめ':a.df>1.03?'多め':'ふつう');};
-function applyCar(k,ci){const c=chdOf(ci,k.drv);k.ci=ci;{const t=SPEC[ci]&&SPEC[ci].lat;k.latF=t?t[0]:0;k.latR=t?t[1]:0;} /* T720 背の高い車は舗装で車の足と車体が出し切れない分だけ横の食いつきが小さい（前・後ろの倍率。加速・ブレーキには掛けない。浮き・横転は作らない近似） */{const p=SPEC[ci];if(k.drv==='4WD'&&p&&p.f4!=null){k.fs=p.f4;k.fsV=p.f4v?p.f4v/3.6:0;}else k.fsV=0;} /* T848 車ごとの 4WD の前後の配分（918＝前のモーターの出力の比）。fsV＝前の駆動が切れる速さ m/s */k.rt=GRT[ci]&&!isEV(ci)?GRT[ci]:RATIO;k.tg=k.rt.length-1;if(k.gear>k.tg)k.gear=k.tg; /* T710 */{const C=CARS[ci];k.hz=C&&C.L?C.L-.05:HZ;k.hx=C&&C.hx||HX;k.sdh=k.hz;} /* T1096 音の段は別の名前 sdh */ /* 当たり判定の大きさ（T617 新しい車体の NBD にすると接触が増えた〈4レース 28→46回〉ので、測り直すまで前の大きさのまま） */k.rgc=SPEC[ci]&&SPEC[ci].rg||1; /* T311 */k.izm=c.iz;k.llh=freeOn()&&SPEC[ci]&&SPEC[ci].rh?SPEC[ci].rh:c.llh;k.llt=NBDf()[ci]?1.7*NBDf()[ci][1]:LLT0; /* T702④ */ /* T528 重心の高さ・トレッド（新しい車体の幅の 0.85 倍） */ /* T430 何でもありは実車の重心の高さ rh */k.ka+=c.wd;k.kb-=c.wd;if(c.kl){const f=c.kl/KL;k.ka*=f;k.kb*=f;}k.kl=c.kl||KL;{const w=TWK&&freeOn()&&SPEC[ci]&&SPEC[ci].rk&&TWS[ci];if(w){const sF=k.kb/k.kl,s0=DRV.FR.kb/KL,m=SPEC[ci].rk/SPEC[0].rk;k.tgF=Math.pow(m*sF/s0/(w[0]/TW0),-LSQ);k.tgR=Math.pow(m*(1-sF)/(1-s0)/(w[1]/TW0),-LSQ);k.tgq=TWQ[w[2]];k.tlk=TLG[ci]||1;}else{k.tgF=k.tgR=k.tgq=k.tlk=1;}} /* T708 車ごとのタイヤの太さ（幅あたりの荷重を基準のセダンと比べ荷重感度で）・格 */if(CAE[ci]){k.cdm*=CAE[ci].cd;k.dfm*=CAE[ci].df;}}
+function applyCar(k,ci){const c=chdOf(ci,k.drv);k.ci=ci;{const t=SPEC[ci]&&SPEC[ci].lat;k.latF=t?t[0]:0;k.latR=t?t[1]:0;} /* T720 背の高い車は舗装で車の足と車体が出し切れない分だけ横の食いつきが小さい（前・後ろの倍率。加速・ブレーキには掛けない。浮き・横転は作らない近似） */{const p=SPEC[ci];if(k.drv==='4WD'&&p&&p.f4!=null){k.fs=p.f4;k.fsV=p.f4v?p.f4v/3.6:0;}else k.fsV=0;} /* T848 車ごとの 4WD の前後の配分（918＝前のモーターの出力の比）。fsV＝前の駆動が切れる速さ m/s */k.rt=GRT[ci]&&!isEV(ci)?GRT[ci]:RATIO;k.tg=k.rt.length-1;if(k.gear>k.tg)k.gear=k.tg; /* T710 */{const C=CARS[ci];k.hz=C&&C.L?C.L-.05:HZ;k.hx=C&&C.hx||HX;} /* T1096 音の段は sdhOf（k.sdx と音の元気さの表） */ /* 当たり判定の大きさ（T617 新しい車体の NBD にすると接触が増えた〈4レース 28→46回〉ので、測り直すまで前の大きさのまま） */k.rgc=SPEC[ci]&&SPEC[ci].rg||1; /* T311 */k.izm=c.iz;k.llh=freeOn()&&SPEC[ci]&&SPEC[ci].rh?SPEC[ci].rh:c.llh;k.llt=NBDf()[ci]?1.7*NBDf()[ci][1]:LLT0; /* T702④ */ /* T528 重心の高さ・トレッド（新しい車体の幅の 0.85 倍） */ /* T430 何でもありは実車の重心の高さ rh */k.ka+=c.wd;k.kb-=c.wd;if(c.kl){const f=c.kl/KL;k.ka*=f;k.kb*=f;}k.kl=c.kl||KL;{const w=TWK&&freeOn()&&SPEC[ci]&&SPEC[ci].rk&&TWS[ci];if(w){const sF=k.kb/k.kl,s0=DRV.FR.kb/KL,m=SPEC[ci].rk/SPEC[0].rk;k.tgF=Math.pow(m*sF/s0/(w[0]/TW0),-LSQ);k.tgR=Math.pow(m*(1-sF)/(1-s0)/(w[1]/TW0),-LSQ);k.tgq=TWQ[w[2]];k.tlk=TLG[ci]||1;}else{k.tgF=k.tgR=k.tgq=k.tlk=1;}} /* T708 車ごとのタイヤの太さ（幅あたりの荷重を基準のセダンと比べ荷重感度で）・格 */if(CAE[ci]){k.cdm*=CAE[ci].cd;k.dfm*=CAE[ci].df;}}
 // T182 デフ：0＝オープン（コーナーの出口で内側のタイヤが空転して、横Gが大きいほど駆動力が逃げる。踏んでいる間は少し曲がりやすい）、1＝1.5way（標準。加速の時だけ左右をつなぐ）、2＝2way（減速中もつなぐ。入口で曲がりにくいが安定）。CPU は 1.5way
 const SETD=[{n:'オープン',lo:1},{n:'1.5way',lo:0},{n:'2way',lo:0,dw:1}];let DTB=3; /* T697 デフの回す力 */ let DFX=7.5,DFP=.3,DTC=1.8; const dfE=(k,w,dif,...a)=>w>=1?dfY(k,SETD[0],...a):w>0?w*dfY(k,SETD[0],...a)+(1-w)*dfY(k,dif,...a):dfY(k,dif,...a); const dfY=(k,dif,Fd,fs,wsR1,wsF1,lR,lF,Nr,Nf,ua,aR,aF)=>{if(dif.lo)return 0;const t=k.llt||LLT0,xx=llX(k,Math.abs(k.ay||0),Nf,Nr),ci=x=>{x=Math.min(.999,Math.max(0,x));return Math.pow(1-x,1-LLQ)/(2*llF(x));},co=x=>{x=Math.min(.999,Math.max(0,x));return Math.pow(1+x,1-LLQ)/(2*llF(x));},sr=Math.sign(k.r),q=DFX*Math.abs(k.r)*t/ua,tb=Fd>=0||dif.dw?DTB:DTC,bk=(tb-1)/(tb+1),pl=dif.dw?DFP:DFP*.5;let M=0;  for(const [on,F,w,l,N,a,x] of [[fs<1&&!k.drifting,Fd*(1-fs),wsR1,lR,Nr,aR,xx[1]],[fs>0,Fd*fs,wsF1,lF,Nf,aF,xx[0]]]){if(!on)continue;const cap=Math.max(pl,Math.min(Math.abs(F),l)*bk);M+=Fd>0&&w?sr*Math.min(cap,Math.max(0,2*(a*co(x)-Math.abs(F)/2))):-sr*Math.min(cap,q*N,Math.max(0,2*(a*ci(x)-Math.abs(F)/2)));}return M*t/2/(IZ*(k.izm||1));};
 // T184 ブレーキの熱：強く踏むほど・重い車ほど熱くなり、走行風で冷える。BFT℃を超えると BFR℃かけて最大 BFD 割ききが落ちる（フェード）。冷却ダクト（SETBC）は大きいほど冷えるが空気抵抗が増える
@@ -6348,7 +6348,7 @@ function stepTelop(dt){ntfClk+=dt;if(teleT>0){if(teleT>.3&&teleEl&&teleQ.some(x=
   if(!isTouch&&$('toast').querySelector('.hint1'))return; /* T642 操作の案内と RULES のテロップが重なっていた */
   ntfOld(teleQ,ntfClk);const t=ntfPick(teleQ);if(!t)return;teleEl=document.createElement('div');teleEl._pr=Math.min(3,t.pr);ntfLast={k:'t',head:t.head,text:t.text,cls:t.cls};teleEl.className='tl '+t.cls;teleEl.innerHTML=`<b>${t.head}</b><span>${t.text}</span>`;$('tele').appendChild(teleEl);teleFix();teleT=2.6;msgSnd(t.cls==='red'?'urg':t.cls==='yellow'?'warn':'info');}
 /* T604 知らせの種類ごとの音：urg＝緊急（ペナルティ・事故など、赤い枠）・warn＝注意（黄色）・info＝ただの表示（金の枠、小さく）・flag 旗は旗の色ごと */
-function msgSnd(k){if(state!=='race'&&state!=='countdown'&&state!=='finished'||spdMul>1&&autoPlay)return;if(performance.now()-sfxLT<500)return; /* T607③④ 倍速の観戦では鳴らさない・直前に同じ出来事の効果音（警告・ペナルティ・再開・ゴール）が鳴っていたら重ねない */if(k==='urg'){tone(880,.12,'square',.08);tone(587,.16,'square',.08,0,.14);}else if(k==='warn'){tone(988,.07,'triangle',.08);tone(988,.07,'triangle',.08,0,.12);}else if(k==='red'){for(let i=0;i<3;i++)tone(740,.12,'square',.08,0,i*.18);}else if(k==='blue')tone(660,.08,'sine',.07);else if(k==='clear'){tone(784,.06,'sine',.06);tone(1175,.09,'sine',.06,0,.07);}else tone(1480,.03,'sine',.04);}
+function msgSnd(k){if(state!=='race'&&state!=='countdown'&&state!=='finished'||spdMul>1&&autoPlay)return;if(performance.now()-sfxLT<500)return;sndDuck(.5); /* T1037 */ /* T607③④ 倍速の観戦では鳴らさない・直前に同じ出来事の効果音（警告・ペナルティ・再開・ゴール）が鳴っていたら重ねない */if(k==='urg'){tone(880,.12,'square',.08);tone(587,.16,'square',.08,0,.14);}else if(k==='warn'){tone(988,.07,'triangle',.08);tone(988,.07,'triangle',.08,0,.12);}else if(k==='red'){for(let i=0;i<3;i++)tone(740,.12,'square',.08,0,i*.18);}else if(k==='blue')tone(660,.08,'sine',.07);else if(k==='clear'){tone(784,.06,'sine',.06);tone(1175,.09,'sine',.06,0,.07);}else tone(1480,.03,'sine',.04);}
 // ピット無線（T52）：チームからの短い連絡。同じ種類は間をあけて、1つ3.4秒
 let radioOn=true,radLv=0;const radioQ=[];let radioT=0;const RAD_ST={}; /* T610② radLv：0 全部・1 減らす（重さ0を出さない）・2 大事な物だけ（重さ2以上）・3 出さない（radioOn＝radLv<3） */
 const RADN=['全部','減らす','大事な物だけ','なし'],RDX=4; /* RDX：差の数字の無線の期限（秒）。角の中の待ち（最大 RDW＝5秒）で古くなった物は出さない */
@@ -6369,7 +6369,7 @@ function radioPlace(el){el.style.top='';if(document.body.classList.contains('ckv
 function stepRadio(dt){rdClk+=dt;const el=$('radio');if(radioT>0&&radioQ.some(x=>x.pr>=3&&x.pr>(el._pr||0)))radioT=0; /* T610① 緊急はすぐ差し替える */if(radioT>0){radioT-=dt;if(radioT<=0)el.hidden=true;else if((el._rpT=(el._rpT||0)-dt)<=0){el._rpT=.25;radioPlace(el);}return;} /* T425⑦ */
   ntfOld(radioQ,rdClk);if(radioQ.length&&!radioQ.some(x=>x.pr>=3)){const p=player();if(p&&!autoPlay&&Math.abs(p.ay||0)>RDAY&&(radioW+=dt)<RDW)return;}radioW=0; /* T585 角の中（横G 0.4G 超え）では出さずに待つ（最大 RDW 秒）。… */
   const t=ntfPick(radioQ);if(!t)return;el._pr=Math.min(3,t.pr);ntfLast={k:'r',text:t.text};el.lastChild.textContent=t.text;el.hidden=false;radioPlace(el);el.style.animation='none';void el.offsetWidth;el.style.animation='';radioT=document.body.classList.contains('ckv')?2.6:3.4; /* T462 運転席では早めに消す */
-  if(!(spdMul>1&&autoPlay)){noise(.12,.13);tone(1320,.05,'square',.06,0,.13);tone(1760,.05,'square',.06,0,.2);}} /* T607③ 倍速の観戦では鳴らさない */ /* T604 ピットからの無線は「ザッ」の雑音から（ご本人の案） */
+  if(!(spdMul>1&&autoPlay)){sndDuck(.45);noise(.12,.13);tone(1320,.05,'square',.06,0,.13);tone(1760,.05,'square',.06,0,.2);}} /* T607③ 倍速の観戦では鳴らさない */ /* T604 ピットからの無線は「ザッ」の雑音から（ご本人の案） */
 function watchRadio(dt){const p=player();if(!p||sess!=='race'||state!=='race'||p.finished||p.pit)return;
   if(!RDS.grid)RDS.grid=p.id+1;
   const rk=rankS(),me=rk.indexOf(p),a=rk[me-1],b=rk[me+1],pace=p.top*.62; /* T1062③ */
@@ -9178,14 +9178,14 @@ function engVoice(dst){const o=ac.createOscillator(),o2=ac.createOscillator(),o3
 /* T1038 低い音の部品（自分の車だけ。歪みを通さず master へ、上は割れ止めが抑える）：
    p＝エンジン音そのものの低い所だけを取り出して足す（車ごとの声はそのまま厚くなる）・o＝元の3つの波が使っていない下の高さの波 */
 function engLowInit(){const o=ac.createOscillator();o.type='triangle';o.frequency.value=60;const g=ac.createGain();g.gain.value=0;o.connect(g);o.start();
-  const a=Math.exp(-2*Math.PI*LOWC/ac.sampleRate),f=ac.createIIRFilter([1-a,0],[1,-a]); /* ゆるい低域通し（位相が回り過ぎず、中の高さを打ち消さない） */const p=ac.createGain();p.gain.value=0;f.connect(p);return{o,g,f,p,src:null,on:0,idle:null}; /* T1062⑥ master へは足し分がある時だけつなぐ */}
-function engLowOff(L,t){L.on=0;L.idle=null;try{if(L.src)L.src.disconnect(L.f);}catch(_){}L.src=null;for(const n of [L.g,L.p]){try{n.gain.cancelScheduledValues(0);n.gain.setValueAtTime(0,t);n.gain._v=0;n.disconnect();}catch(_){}}} /* T1062⑥ */
+  const a=Math.exp(-2*Math.PI*LOWC/ac.sampleRate),f=ac.createIIRFilter([1-a,0],[1,-a]); /* ゆるい低域通し（位相が回り過ぎず、中の高さを打ち消さない） */const p=ac.createGain();p.gain.value=0;f.connect(p);const hg=ac.createGain();hg.gain.value=3;const hs=ac.createWaveShaper();hs.curve=lowHC();const hb=ac.createBiquadFilter();hb.type='bandpass';hb.frequency.value=LOWHF;hb.Q.value=.7;const h=ac.createGain();h.gain.value=0;f.connect(hg);hg.connect(hs);hs.connect(hb);hb.connect(h); /* T1037 重低音の倍音 */return{o,g,f,p,h,src:null,on:0,idle:null}; /* T1062⑥ master へは足し分がある時だけつなぐ */}
+function engLowOff(L,t){L.on=0;L.idle=null;try{if(L.src)L.src.disconnect(L.f);}catch(_){}L.src=null;for(const n of [L.g,L.p,L.h]){try{n.gain.cancelScheduledValues(0);n.gain.setValueAtTime(0,t);n.gain._v=0;n.disconnect();}catch(_){}}} /* T1062⑥ */
 /* vol＝エンジン音の今の大きさ（視点の段・変速・消音はここに入っている）。段0「今のまま」と EV は足さない */
-function engLowSet(rpm,vol,tc){const L=engLow,e=eng&&eng.e;if(!L)return;const t=ac.currentTime,w=sndHot&&e&&!e.ev&&eng.f0>0?Math.max(0,Math.min(1,(LOWB-rpm)/(LOWB-LOWA)))*Math.min(1,.72/sndHP().eg /* とても元気は元の音が大きいので足し分を控える（割れ止め） */):0;
-  if(w>0){L.idle=null;if(!L.on){L.on=1;L.g.connect(master);L.p.connect(master);}}else if(L.on){if(L.idle==null)L.idle=t;else if(t-L.idle>=CGT){engLowOff(L,t);return;}} /* T1062⑥ 足し分 0 が CGT 秒（消え切ってから）続いたら外す（前は 0 のまま回り続けた） */if(!L.on)return;
+function engLowSet(rpm,vol,tc){const L=engLow,e=eng&&eng.e;if(!L)return;const t=ac.currentTime,w=sndHot&&e&&!e.ev&&eng.f0>0?Math.max(sndHP().lf||0,Math.min(1,(LOWB-rpm)/(LOWB-LOWA)))*Math.min(1,.72/sndHP().eg /* とても元気は元の音が大きいので足し分を控える（割れ止め） */):0;
+  if(w>0){L.idle=null;if(!L.on){L.on=1;L.g.connect(master);L.p.connect(master);L.h.connect(master);}}else if(L.on){if(L.idle==null)L.idle=t;else if(t-L.idle>=CGT){engLowOff(L,t);return;}} /* T1062⑥ 足し分 0 が CGT 秒（消え切ってから）続いたら外す（前は 0 のまま回り続けた） */if(!L.on)return;
   if(L.src!==eng.g){L.src=eng.g;eng.g.connect(L.f);} /* 音の部品が作り直された時もつなぎ直す */
   if(w>0){let r=e.sub===.5?.25:.5;if(eng.f0*r>170)r=.125;stv(L.o.frequency,Math.max(30,eng.f0*r),t,.018);}
-  stv(L.p.gain,LOWP*w,t,.05);stv(L.g.gain,vol*LOWK*w,t,tc);}
+  stv(L.p.gain,LOWP*w,t,.05);stv(L.h.gain,(sndHP().lh||0)*w,t,.05); /* T1037 */stv(L.g.gain,vol*LOWK*w,t,tc);}
 // 車種の設定を音の部品に入れる（変わった時だけ）
 /* T379 音の見張り（EWK＝1）：エンジン音の部品（自分の車 eng・ほかの車 npcV）のこもり（フィルター f）の出口を EWI 秒ごとに測る。… */
 let EWK=1,EWI=.5,EWN=2,ewT0=0,ewFix=0,ewLast='';const ewBuf=new Float32Array(256);
@@ -9196,7 +9196,7 @@ function ewRe(v,dst,who){ewKill(v);const n=engVoice(dst);n.pn=v.pn;n.sq=v.sq;n.k
 function engWatch(){if(!EWK||!ac||ac.state!=='running'||!eng)return;const now=performance.now();if(now-ewT0<EWI*1000)return;ewT0=now;
   try{if(ewBad(ewTap(eng))){if(++eng.bad>=EWN)eng=ewRe(eng,sndEB||master,'自分');}else eng.bad=0;
    if(npcV)npcV.forEach((v,i)=>{if(ewBad(ewTap(v))){if(++v.bad>=EWN)npcV[i]=ewRe(v,v.pn||master,'ほかの車');}else v.bad=0;});}catch(_){}}
-function engSet(v,k){const e=engvOf(k),key=e?k.ci+'_'+(k.tq&&k.tq.tb?2:tqKind(k.ci))+'_'+sdhOf(k):'0'; /* T1013 段も鍵に */if(v.cur===key)return;v.cur=key;const t=ac.currentTime;
+function engSet(v,k){const e=engvOf(k),key=e?k.ci+'_'+(k.tq&&k.tq.tb?2:tqKind(k.ci))+'_'+sdhOf(k):'0'; /* T1013 段も鍵に */if(v.cur===key)return;v.cur=key;const t=ac.currentTime;v.jd=k&&k.id!=null&&!k.isPlayer?JDA*Math.sin(k.id*12.9898+1.7):0;v.cf=k&&k.id!=null&&!k.isPlayer?1+JCA*Math.sin(k.id*78.233+.5):1; /* T1037 個体差 */
   if(!e){v.o.type='sawtooth';v.o2.type='square';v.ga.gain.setValueAtTime(1,t);v.g2.gain.setValueAtTime(1,t);v.g3.gain.setValueAtTime(0,t);v.ld.gain.setValueAtTime(0,t);v.f.Q.setValueAtTime(2,t);if(v.g4)v.g4.gain.setValueAtTime(0,t);v.e=null;return;}
   v.o.type=e.w;v.o2.type=e.w==='square'?'triangle':'square';const hz=sdhOf(k);v.ga.gain.setValueAtTime(1,t);v.g2.gain.setValueAtTime(e.sv*(1+SDXS*hz),t);v.g3.gain.setValueAtTime(e.hv,t);v.f.Q.setValueAtTime(e.q,t);v.ld.gain.setValueAtTime(Math.min(.45,e.ld+SDXL*hz),t);v.e=e;} /* T1013 低い音の量・ばらつきの揺れ */
 // 回転と踏み具合から、音の高さ・こもり・音量の倍率を決める（dop＝ドップラー）。戻り値は音量の倍率
@@ -9205,11 +9205,11 @@ function engDrive(v,k,rpm,thr,ts,dop,fresh){if(!Number.isFinite(rpm)||rpm<0)rpm=
   if(e&&e.ev){v.f0=0;const sp=k&&k.u!=null?Math.abs(k.u):rpm/8200*60,rg=thr<.5&&sp>4,fm=(120+sp*e.mf)*dop,N=(sp<12?9:sp<24?7:sp<38?5:3)+(rg?2:0); /* T457 */
    set(v.o.frequency,fm);set(v.o2.frequency,Math.max(30,sp*e.gw*dop));set(v.o3.frequency,Math.min(9000,fm*N));if(v.g4){set(v.o4.frequency,(60+sp*e.mf2)*dop);set(v.g4.gain,e.mw*Math.min(1,sp/20));v.g4.gain._m=1;}
    v.f.frequency.setTargetAtTime(e.cut*(rg?.55:1)*(.7+.3*thr)*(v.mf||1),t,ts*1.5);return (e.lo+(1-e.lo)*Math.min(1,sp/45))*(rg?.75:.6+.4*thr)*c.v*1.25*(e.v||1);}
-  const f=e?rpm*rsOf(k)/60*e.cyl/(e.st===2?1:2)*c.p*dop:rpm/30*dop; /* T839 */
+  const f=e?rpm*rsOf(k)/60*e.cyl/(e.st===2?1:2)*c.p*dop*(1+(v.jd||0)+JTA*(__VR()*2-1)):rpm/30*dop; /* T839・T1037 個体差と燃焼のばらつき（音の乱数 __VR） */
   v.f0=f;
   set(v.o.frequency,f);set(v.o2.frequency,f*(e?e.sub:.5));set(v.o3.frequency,f*(e?e.hi:2));{const hz=sdhOf(k);if(e&&hz)set(v.g3.gain,e.hv*(1+SDXH*hz*Math.max(0,Math.min(1,(rpm-3500)/4500))));} /* T1013 高い回転の倍音 */if(e&&e.lf)set(v.lfo.frequency,f*e.lf);
   if(v.g4){const sp=k&&k.u!=null?Math.abs(k.u):rpm/8000*60;if(e&&e.mw){set(v.o4.frequency,(80+sp*e.mf)*dop);set(v.g4.gain,e.mw*Math.min(1,sp/25)*(.25+.75*thr));}else if(v.g4.gain._m!==0){v.g4.gain._m=0;v.g4.gain.setTargetAtTime(0,t,ts);}if(e&&e.mw)v.g4.gain._m=1;} // T438 モーターの唸りは速さで上がる（試聴は回転から仮の速さ）
-  const bnd=e&&e.b0?Math.max(0,Math.min(1,(rpm-e.b0)/900))*thr:0,cut=e?(e.cut+rpm*e.cs*(.35+.65*thr))*c.cut*(1+(e.bb||0)*bnd)*(1+SDXF*sdhOf(k)):300+rpm*.18*thr; /* T1013 こもりが抜けて荒く */ /* T456 2スト：パワーバンドで音色が明るく */v.f.frequency.setTargetAtTime(cut*(v.mf||1),t,ts*1.5);
+  const bnd=e&&e.b0?Math.max(0,Math.min(1,(rpm-e.b0)/900))*thr:0,cut=e?(e.cut+rpm*e.cs*(.35+.65*thr))*c.cut*(1+(e.bb||0)*bnd)*(1+SDXF*sdhOf(k)):300+rpm*.18*thr; /* T1013 こもりが抜けて荒く */ /* T456 2スト：パワーバンドで音色が明るく */v.f.frequency.setTargetAtTime(cut*(v.mf||1)*(v.cf||1),t,ts*1.5);
   return e?(e.lo+(1-e.lo)*Math.pow(Math.min(1,rpm/8500),e.ex))*c.v*1.25*(e.v||1)*(1+SDXV*sdhOf(k)) /* T1013 排気の音量 */*(e.b0&&rpm<e.b0-300&&thr>.3?.72+.28*__VR():1):1;} /* T456 2スト：パワーバンドより下で踏むと燃える回が飛んでばらつく（4スト打ち） */
 // ターボの笛とプシュッ（自分の車だけ）
 let turbo=null; // T219 過給機の種類による音の違い
@@ -9235,22 +9235,31 @@ function turboStep(p,on,thr,cv){if(!turbo)return;const t=ac.currentTime,tb=on&&p
   turbo.pb=tb&&thr>.5?b:Math.min(turbo.pb,b);}
 /* T838 音の元気さ（OPTIONS「音の元気さ」・保存キー popkart_snd）。段の中身はこの表だけ（決まったら既定 sndHot を変える）。0＝今のまま（前と同じ音）
    eg＝自分のエンジン音の大きさ・ta＝踏んだ時に増える分の倍率・tc＝音量の追従の速さ（秒、小さいほど鋭い）・kick＝踏んだ瞬間の盛り上がり・gr＝高い回転の唸り（1.6kHz の山、dB）・drv＝歪み（0＝なし）
-   ne＝ほかの車のエンジン音・sr/sf＝軋みの出始めの横滑り（後/前、rad）・sk＝滑りに対する軋みの増え方・sqG/sqM＝軋みの大きさ/上限・fx＝ぶつかる・変速などの効果音・lim＝割れ止め（全体のリミッター） */
+   ne＝ほかの車のエンジン音・sr/sf＝軋みの出始めの横滑り（後/前、rad）・sk＝滑りに対する軋みの増え方・sqG/sqM＝軋みの大きさ/上限・fx＝ぶつかる・変速などの効果音・lim＝割れ止め（全体のリミッター）
+   T1037 h0＋hs×k.sdx＝派手さの段（T1013 の SDX＊に掛かる）・md＝中の回転からの大きさの盛り上がり（歪みの後で足す＝割れ止めの手前まで素直に大きく）・mb＝同じ盛り上がりを歪みの前にも（荒く明るく）・po＝歪みの後の大きさの基本（倍）・lf＝T1038 の重低音の足し分を高い回転でも残す割合・lh＝重低音から作る倍音（スマホの小さいスピーカーでも低さを感じる帯 LOWHF 付近）。
+   盛り上がりは MIDA〜MIDB 回転でなめらかに 0→1、アクセルを戻すと MIDL の割合（実車も負荷が抜けると排気の音が落ちる）。前の「元気」は 4「前の元気」 */
 const SNDH=[
- {n:'今のまま',eg:1,ta:1,tc:.025,kick:0,gr:0,drv:0,ne:1,sr:.12,sf:.18,sk:4,sqG:.14,sqM:.16,fx:1,lim:0},
- {n:'少し元気',eg:0.66,ta:1.4,tc:.02,kick:.25,gr:4,drv:1,ne:1.05,sr:.1,sf:.14,sk:4.5,sqG:.17,sqM:.19,fx:1.1,lim:1},
- {n:'元気',eg:0.72,ta:1.8,tc:.015,kick:.45,gr:7,drv:1.6,ne:1.1,sr:.085,sf:.115,sk:5,sqG:.2,sqM:.22,fx:1.15,lim:1},
- {n:'とても元気',eg:1.3,ta:2.2,tc:.012,kick:.7,gr:10,drv:2.3,ne:1.3,sr:.07,sf:.095,sk:5.5,sqG:.24,sqM:.26,fx:1.3,lim:1}];
+ {n:'今のまま',eg:1,ta:1,tc:.025,kick:0,gr:0,drv:0,ne:1,sr:.12,sf:.18,sk:4,sqG:.14,sqM:.16,fx:1,lim:0,h0:0,hs:0,md:0,mb:0,po:1},
+ {n:'少し元気',eg:0.66,ta:1.4,tc:.02,kick:.25,gr:4,drv:1,ne:1.05,sr:.1,sf:.14,sk:4.5,sqG:.17,sqM:.19,fx:1.1,lim:1,h0:2.32,hs:0,md:0,mb:0,po:1},
+ {n:'元気',eg:0.72,ta:1.8,tc:.015,kick:.45,gr:7,drv:1.6,ne:1.1,sr:.085,sf:.115,sk:5,sqG:.2,sqM:.22,fx:1.15,lim:1,h0:2,hs:.6,md:1,mb:.2,po:1.2,lf:.5,lh:.35},
+ {n:'とても元気',eg:1.3,ta:2.2,tc:.012,kick:.7,gr:10,drv:2.3,ne:1.3,sr:.07,sf:.095,sk:5.5,sqG:.24,sqM:.26,fx:1.3,lim:1,h0:2,hs:.8,md:1.2,mb:.3,po:1,lf:.5,lh:.35},
+ {n:'前の元気',eg:0.72,ta:1.8,tc:.015,kick:.45,gr:7,drv:1.6,ne:1.1,sr:.085,sf:.115,sk:5,sqG:.2,sqM:.22,fx:1.15,lim:1,h0:2.32,hs:0,md:0,mb:0,po:1}];
+let MIDA=2200,MIDB=5800,MIDL=.35,SQF=1,sndDk=0; /* T1037 SQF＝タイヤの鳴きもエンジンの盛り上がりに合わせて上げる割合（埋もれ止め） */
+/* T1037 重低音の倍音：低い所だけを通した音を ×3 して歪ませ（2倍・3倍の倍音）、LOWHF 付近だけ足す。JDA＝ほかの車の音の高さの個体差（±割合）・JCA＝こもりの個体差・JTA＝燃焼のばらつき（音の高さの細かい揺れ）＝数台で和音・うなりにならないように */
+let LOWHF=320,JDA=.015,JCA=.1,JTA=.004;
+function lowHC(){const N=1024,c=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1)*2-1;c[i]=.5*Math.tanh(3*x)+.5*x*x;}return c;}
+function sndDuck(sec){if(ac)sndDk=Math.max(sndDk,ac.currentTime+sec);} /* T1037 無線・知らせ・当たりの音が鳴る間は、エンジンの盛り上がり分を引っ込める（埋もれ止め） */
+function sndMid(rpm,th){const H=sndHP();if(!H.md&&!H.mb)return 0;const x=Math.max(0,Math.min(1,(rpm-MIDA)/(MIDB-MIDA)));return x*x*(3-2*x)*(MIDL+(1-MIDL)*Math.max(0,Math.min(1,th)));}
 let sndHot=2; /* T838 既定は「元気」（ご本人） */try{const v=localStorage.getItem('popkart_snd');if(v!=null&&/^\d$/.test(v)&&SNDH[+v])sndHot=+v;}catch(_){}
 const sndHP=()=>SNDH[sndHot]||SNDH[0],SFXH={jolt:1,bump:1,boom:1,blip:1,pop:1,bub:1,shift:1};
-let sndEB=null,sndEQ=null,sndWS=null,sndLim=null,sndKick=0,sndPT=0,sndKT=0;
+let sndEB=null,sndEQ=null,sndWS=null,sndLim=null,sndPO=null,sndKick=0,sndPT=0,sndKT=0;
 /* 歪みの形：入口で 1/4 にした ±4 までの音を受け、小さい音はそのまま・大きい所だけ丸める（元の大きさで y＝tanh(d·x)/d。出口の ×4 で元の大きさに戻る） */
 function sndCurve(d){if(!d)return null;const N=2048,c=new Float32Array(N);for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*4;c[i]=Math.tanh(d*x)/d/4;}return c;}
 /* 自分のエンジン音の通り道：sndEB（入口 ×1/4）→ sndEQ（唸りの山）→ sndWS（歪み）→ 出口 ×4 → master。割れ止め sndLim は master と出力の間（段 0 では通さない） */
-function sndHotInit(){sndEB=ac.createGain();sndEB.gain.value=.25;sndEQ=ac.createBiquadFilter();sndEQ.type='peaking';sndEQ.frequency.value=1600;sndEQ.Q.value=.8;sndEQ.gain.value=0;sndWS=ac.createWaveShaper();const o=ac.createGain();o.gain.value=4;
+function sndHotInit(){sndEB=ac.createGain();sndEB.gain.value=.25;sndEQ=ac.createBiquadFilter();sndEQ.type='peaking';sndEQ.frequency.value=1600;sndEQ.Q.value=.8;sndEQ.gain.value=0;sndWS=ac.createWaveShaper();const o=sndPO=ac.createGain();o.gain.value=4;
   sndEB.connect(sndEQ);sndEQ.connect(sndWS);sndWS.connect(o);o.connect(master);
   sndLim=ac.createDynamicsCompressor();sndLim.threshold.value=-6;sndLim.knee.value=6;sndLim.ratio.value=12;sndLim.attack.value=.003;sndLim.release.value=.15;sndLim.connect(ac.destination);sndHotSet(sndHot,1);}
-function sdhOf(k){return k&&sndHot&&k.sdh||0;} // T1096 聞こえる派手さの段（段 0「今のまま」は 0）
+function sdhOf(k){if(!k||!sndHot)return 0;const H=sndHP();return H.h0+H.hs*(k.sdx||0);} // T1096・T1037 聞こえる派手さの段（段 0「今のまま」は 0）
 function sndHotSet(v,init){sndHot=Math.max(0,Math.min(SNDH.length-1,v|0));if(!init)try{localStorage.setItem('popkart_snd',String(sndHot));}catch(_){}
   if(!ac||!sndWS)return;const S=sndHP();sndWS.curve=sndCurve(S.drv?S.drv+SDXD*sdxH:0);sndWS.oversample=S.drv?'2x':'none'; /* T1013 */
   try{master.disconnect();}catch(_){}master.connect(S.lim?sndLim:ac.destination);}
@@ -9314,10 +9323,10 @@ function noise(dur,vol=.3){if(!ac||muted)return;const b=ac.createBuffer(1,ac.sam
 function near(k,p){const pl=player();if(!pl)return 0;const x=k?k.x:p.x,z=k?k.z:p.z;const d=Math.hypot(x-pl.x,z-pl.z);return d<45?1-d/45:0;}
 /* T1037② 軽い当たりの録音：2本を交互に。擦り合って毎歩呼ばれても BPGAP 秒より詰めない */
 let BPGAP=.12,bpT=-9,bpN=0;function smpBump(v){const t=ac.currentTime;if(t>=bpT&&t-bpT<BPGAP)return;bpT=t;smpHit('b'+(bpN++&1),v);}
-let sfxLT=-1e9;function sfx(n,k,p,vol){if(!ac||muted||state==='title'&&!sndChk||sndChk&&!sndSeGo||spdMul>1&&autoPlay)return; /* サウンドチェック中は、そのボタンから鳴らした音だけ（裏のデモの車の変速などは鳴らさない） */if(n==='warn'||n==='pen'||n==='go'||n==='finish')sfxLT=performance.now();let v=vol??1;if(k&&!k.isPlayer){v=near(k)*.6;if(v<.05)return;}if(p){v=near(null,p);if(v<.05)return;}if(SFXH[n])v*=sndHP().fx; /* T838 */
+let sfxLT=-1e9;function sfx(n,k,p,vol){if(!ac||muted||state==='title'&&!sndChk||sndChk&&!sndSeGo||spdMul>1&&autoPlay)return; /* サウンドチェック中は、そのボタンから鳴らした音だけ（裏のデモの車の変速などは鳴らさない） */if(n==='warn'||n==='pen'||n==='go'||n==='finish')sfxLT=performance.now();if(n==='warn'||n==='pen'||n==='lap'||n==='final'||n==='finish')sndDuck(.5); /* T1037 */let v=vol??1;if(k&&!k.isPlayer){v=near(k)*.6;if(v<.05)return;}if(p){v=near(null,p);if(v<.05)return;}if(SFXH[n])v*=sndHP().fx; /* T838 */
   switch(n){
-    case'bump':case'jolt':noise(.12,.3*v);tone(80,.12,'square',.18*v,-30);if(n==='bump')smpBump(v);break; /* jolt＝変速の突き上げ（録音の当たりの音は混ぜない） */
-    case'boom':noise(.5,.45*v);tone(110,.4,'sawtooth',.25*v,-70);smpHit('cr',v);break; /* T1027 */
+    case'bump':case'jolt':if(n==='bump')sndDuck(.25); /* T1037 */noise(.12,.3*v);tone(80,.12,'square',.18*v,-30);if(n==='bump')smpBump(v);break; /* jolt＝変速の突き上げ（録音の当たりの音は混ぜない） */
+    case'boom':sndDuck(.6); /* T1037 */noise(.5,.45*v);tone(110,.4,'sawtooth',.25*v,-70);smpHit('cr',v);break; /* T1027 */
     case'blip':tone(150,.1,'sawtooth',.1*v,260);noise(.03,.06*v);break;
     case'pop':tone(120,.05,'square',.05*v,60);noise(.04,.07*v);break;
     case'bub':if(__VR()<.15){tone(105+__VR()*30,.05,'square',.055*v,40);noise(.045,.085*v);}else{tone(65+__VR()*45,.035,'square',.04*v,-20);noise(.028,.055*v);}break; /* T983② バブリング（ときどき大きめのパン） */
@@ -9435,9 +9444,9 @@ function updateEngine(){if(!eng)return;engWatch();if(sndChk){sndAud();return;}co
   const vw=vwLv(),cv=(p&&isTV(camMode)&&DIR.sub!=='onboard'?Math.max(VWF,Math.min(1,18/(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)+8))):1)*vw.k*(rm?1+RMNB*Math.max(0,1-rmd/45):1); /* T1017 視点の段 vw.k を掛ける（中継の距離の下限 .12→VWF）。T1037③ 近くを通る時は盛り上がる */
   const thV=ERK>0&&p&&thr<.5&&p.u>8&&!p.ev?thr+ERK*Math.max(0,Math.min(1,(rpm-ERR)/4000)):thr; /* T983① アクセルを抜いても、回転が高い間はエンジンブレーキの唸りを残す（音量だけ。こもり方は今のまま） */
   if(BUK>0&&onq&&p&&!p.ev&&state!=='replay'){const t1=performance.now()/1000,dA=Math.min(.1,Math.max(0,t1-(eng.buT??t1)));eng.buT=t1;const lt=p.liftT||0;if(lt>0&&lt<BUT&&rpm>BUR&&p.u>8&&!(p.shiftT>0)){const q=Math.min(1,(rpm-BUR)/2500)*(1-lt/BUT);p.buA=(p.buA||0)+BUN*q*dA*(.4+1.2*__VR())*(1+SDXU*sdhOf(p)); /* T1013 */while(p.buA>=1){p.buA-=1;sfx('bub',p,cv*(.45+.55*q));}}else p.buA=0;} /* T983② 抜いた後 BUT 秒の間、回転が BUR より高いと排気のバラバラ（燃え残りが弾ける音）。回転が高く、抜いた直後ほど多い。抜いたかは車の liftT で見る（オートの間は音の踏み具合がいつも全開扱いのため） */
-  const H=sndHP(),hk=sndHotK(thr);const eG=onq?(.05+.05*H.ta*thV)*ev*H.eg*(1+H.kick*hk)*(p&&p.shiftT>0?.4:1)*cv:0;eng.g.gain.setTargetAtTime(eG,ac.currentTime,H.tc);engLowSet(rpm,eG,H.tc); /* T1038 */if(sndEQ)stv(sndEQ.gain,H.gr*Math.max(0,Math.min(1,(rpm-4500)/3500))*(.4+.6*thr),ac.currentTime,.05); /* T838 */turboStep(p,onq,thr,cv);
+  const H=sndHP(),hk=sndHotK(thr),mm=p&&!p.ev&&ac.currentTime>=sndDk?sndMid(rpm,thV):0;const eG=onq?(.05+.05*H.ta*thV)*ev*H.eg*(1+H.kick*hk)*(p&&p.shiftT>0?.4:1)*cv:0;eng.g.gain.setTargetAtTime(eG*(1+H.mb*mm),ac.currentTime,H.tc);if(sndPO)stv(sndPO.gain,4*(ac.currentTime<sndDk?1:H.po)*(1+H.md*mm),ac.currentTime,H.tc); /* T1037 引っ込めの間は上乗せも戻す */engLowSet(rpm,eG,H.tc); /* T1038 */if(sndEQ)stv(sndEQ.gain,H.gr*Math.max(0,Math.min(1,(rpm-4500)/3500))*(.4+.6*thr),ac.currentTime,.05); /* T838 */turboStep(p,onq,thr,cv);
   const sq=p&&onq?sqHot(p):0,dd=p&&sq?sqDeep(p):0; /* T838 */
-  stv(squeal.g.gain,Math.min(H.sqM+dd*.05,sq*H.sqG*(1+dd*.35))*cv*(p&&p.ev?1.3:1),ac.currentTime,.05);stv(squeal.bp.frequency,1300+sq*500-dd*380,ac.currentTime,.1);stv(squeal.bp.Q,6-dd*3,ac.currentTime,.1);
+  stv(squeal.g.gain,Math.min(H.sqM+dd*.05,sq*H.sqG*(1+dd*.35))*cv*(p&&p.ev?1.3:1)*(1+SQF*H.md*mm),ac.currentTime,.05); /* T1037 */stv(squeal.bp.frequency,1300+sq*500-dd*380,ac.currentTime,.1);stv(squeal.bp.Q,6-dd*3,ac.currentTime,.1);
   if(scrape){stv(scrape.g.gain,on&&!quiet&&state!=='replay'?Math.min(.2,scrLv*.2)*cv:0,ac.currentTime,.03);stv(scrape.f.frequency,2000+scrLv*1600,ac.currentTime,.05);scrLv*=.55;}
   if(envS){const t=ac.currentTime,sp=p?Math.abs(p.u):0,ok=on&&!quiet,ck=isCk(camMode)||camEff()===3&&DIR.sub==='onboard';
    stv(envS.wind.g.gain,ok&&p?.075*Math.pow(Math.min(1.1,sp/60),2)*(ck?.6:1)*cv*(p.ev?1.6:1)*(1-.5*(p.draft||0))*(p.drA?WDRS:1):0,t,.15); /* T858 スリップの中は風の音が静か。T937 DRS を開けている間も少し静か（WDRS） */stv(envS.wind.f.frequency,400+sp*14,t,.2);
@@ -9466,7 +9475,7 @@ let npcT=0;function npcAudio(on,p){if(!npcV.length)return;const t=ac.currentTime
     const dop=Math.max(.7,Math.min(1.45,(343+vl)/(343-vs)));
     const fr=!!v.fresh;v.fresh=0;engSet(v,k);const att=Math.pow(1-d/R,2),acc=k.liftT>0?0:1; // アクセルを離している間は小さく・こもった音
     const ev=engDrive(v,k,rpmOf(k),.5+.5*acc,.03,dop,fr); // T166 その車の車種の音
-    stv(v.g.gain,.075*sndHP().ne*att*(.55+.45*acc)*ev,t,.04); /* T838 */
+    stv(v.g.gain,.075*sndHP().ne*att*(.55+.45*acc)*ev*(k.ev||t<sndDk?1:1+sndHP().md*sndMid(rpmOf(k),acc)),t,.04); /* T838・T1037 */
     if(v.sq){const q=sqHot(k),dq=q?sqDeep(k):0,H=sndHP();stv(v.sq.g.gain,Math.min(.13*H.sqM/.16,q*.11*H.sqG/.14*(1+dq*.35))*att,t,.05);stv(v.sq.bp.frequency,(1300+q*500-dq*380)*dop,t,.1);} /* T523⑤ 近くの車のタイヤの鳴き */
     if(v.pn)stv(v.pn.pan,Math.max(-.8,Math.min(.8,(ux*-audDir.z+uz*audDir.x)/rl)),t,.05);}}
 
@@ -11473,7 +11482,7 @@ const SND_LOOP=[['squeal','タイヤの鳴き','滑った時'],['wind','風切�
 function sndAud(){const S=sndChk,t=ac.currentTime,m=muted,L=S.loops;
   if(S.eng>=0&&!m){const e=ENGV[S.eng];if(eng.cur!=='snd'+S.eng){eng.cur='snd'+S.eng;eng.o.type=e.w;eng.o2.type=e.w==='square'?'triangle':'square';eng.ga.gain.setValueAtTime(1,t);eng.g2.gain.setValueAtTime(e.sv,t);eng.g3.gain.setValueAtTime(e.hv,t);eng.f.Q.setValueAtTime(e.q,t);eng.ld.gain.setValueAtTime(e.ld,t);eng.e=e;}
     let rpm=S.rpm,thr=.7;if(S.rev){const ph=(t%3)/3;if(ph<.4){rpm=1000+ph/.4*7000;thr=1;}else{rpm=8000-(ph-.4)/.6*7000;thr=.3;}if(Math.abs(rpm-S.rpmV)>150){S.rpmV=rpm;const v=$('sndRpmV');if(v)v.textContent=Math.round(rpm/100)*100+' 回転';const r=$('sndRpm');if(r)r.value=Math.round(rpm/100)*100;}}
-    eng.mf=1;const ev=engDrive(eng,{tq:TQC[1]},rpm,thr,.018,1,false);{const H=sndHP(),eG=(.05+.05*H.ta*thr)*ev*H.eg;eng.g.gain.setTargetAtTime(eG,t,H.tc);engLowSet(rpm,eG,H.tc);if(sndEQ)stv(sndEQ.gain,H.gr*Math.max(0,Math.min(1,(rpm-4500)/3500))*(.4+.6*thr),t,.05);}} /* T838 */
+    eng.mf=1;const ev=engDrive(eng,{tq:TQC[1]},rpm,thr,.018,1,false);{const H=sndHP(),eG=(.05+.05*H.ta*thr)*ev*H.eg,mm=e.ev?0:sndMid(rpm,thr);eng.g.gain.setTargetAtTime(eG*(1+H.mb*mm),t,H.tc);if(sndPO)stv(sndPO.gain,4*H.po*(1+H.md*mm),t,H.tc); /* T1037 */engLowSet(rpm,eG,H.tc);if(sndEQ)stv(sndEQ.gain,H.gr*Math.max(0,Math.min(1,(rpm-4500)/3500))*(.4+.6*thr),t,.05);}} /* T838 */
   else{eng.g.gain.setTargetAtTime(0,t,.05);engLowSet(0,0,.05);}
   const on=k=>!m&&L.has(k);
   for(const n in CGS)camGate(n,false);
