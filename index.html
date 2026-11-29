@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.668.2</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.668.3</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -4515,6 +4515,7 @@ function fmRule(dt){const p=player();if(!fmMan()||!p||autoPlay||p.dnf)return;let
 function rollMan(k,a,pc){if(k.fmH)return a;const fd=ROLL.fm&&k.fmS!=null?k.fmS-progress(k):1e9,u=k.u;let c={steer:pc.steer,accel:!!pc.accel,brake:!!pc.brake,brk:pc.brk,drift:false,thr:pc.thr};
   if(u>FMPV){c.accel=false;c.thr=0;} /* 隊列の速さの上限 */
   if(fd<1e8){const vS=Math.sqrt(2*FMPB*Math.max(0,fd-.6));if(u>vS||fd<FMH)c={steer:pc.steer,accel:false,thr:0,drift:false,brake:true,brk:Math.max(pc.brake?(pc.brk??1):0,Math.min(1,.4+(u-vS)*.3))};} /* 自分のグリッドで止まりきれない速さの時だけ自動のブレーキ */
+  if(pc.free)c.free=1; /* T1102 手動の隊列でも離した印を持ち越す */
   return c;}
 function scGap(run,dt){const p=player();if(!p||autoPlay||!SC.on||SC.ph!==1||SC.rf||p.dnf||p.finished||p.pit>0||p.wav||p.scV==null){if(!rollF())gprClr();return;}
   const me=trkPos(p);let best=(((SC.d%L)+L)%L-me+L)%L,id=-3;for(const o of run){if(o===p||o.wav)continue;const g=(trkPos(o)-me+L)%L;if(g>0&&g<best){best=g;id=o.id;}}gapRule(p,id,best,dt,'セーフティカー',0);}
@@ -4522,7 +4523,7 @@ function wuSc(k,au,g,v){if(wuOf(k)!==3||k.isPlayer&&!autoPlay||k.pit||k.tt==null
   if(!k.wuP){if(g>WUG*.85&&!CORNER[k.idx]&&!CORNER[wrap(k.idx+Math.round(WVL/SP))])k.wuP=1;return Math.max(0,Math.min(v,Math.max(au-WUD,au+(g-WUG)*.5)));}
   if(g<2||k.u<=au+.5&&g<6)k.wuP=0;return Math.min(60,VP[k.idx]*SCCK,Math.sqrt(au*au+2*WUB*Math.max(0,g-1)));}
 function rollF(){return ROLL.on&&!ROLL.green&&sess==='race'&&state==='race';}
-function rollPl(k,dt,pc){const a=rollCtl(k,dt),b=pc.brake;if(fmMan())return rollMan(k,a,pc); /* T883⑤ */return {steer:pc.steer,accel:a.accel||b&&!a.brake,brake:a.brake||b,brk:b?Math.max(a.brake?a.brk:0,pc.brk??1):a.brk,drift:false,thr:a.thr};}
+function rollPl(k,dt,pc){const a=rollCtl(k,dt),b=pc.brake;if(fmMan())return rollMan(k,a,pc); /* T883⑤ */return {free:pc.free,steer:pc.steer,accel:a.accel||b&&!a.brake,brake:a.brake||b,brk:b?Math.max(a.brake?a.brk:0,pc.brk??1):a.brk,drift:false,thr:a.thr};}
 function wbTap(k,ctl,dt){if(!(cau()||rollF())||k.pit||k.dnf||k.tt==null||k.tt>=ttWin(k)[0]-WVM||k.u<12||ctl.brake||CORNER[k.idx])return ctl;
   const q=wuQ(k);if(!q.bp)return ctl; /* T883⑥ */
   k.wbT=((k.wbT??Math.random()*WBP)+dt)%(WBP*q.bp);if(k.wbT>WBD*q.bd)return ctl;
@@ -5722,7 +5723,7 @@ function chDrStep(p,C,dt){let D=chD;if(!D||!C.dr)return;if(D.rt!=null&&raceTime<
   if(a>D.mx)D.mx=a;if(a>=r.b&&a<=CHMX)D.t+=dt;if(!r.k){if(a>=r.b){if(D.inU==null)D.inU=p.u*3.6;if(D.fd){if(Math.sign(b)!==D.sg&&raceTime-D.fdT<=CHSW)D.sw=(D.sw||0)+1;else D.brk=(D.brk||0)+1;D.fd=0;}D.inB=1;D.sg=Math.sign(b);}else if(D.inB&&a<r.b*CHFL){D.inB=0;D.fd=1;D.fdT=raceTime;}} /* T327 講評：入りの速さ（初めて帯に入った時）・流れ（帯から CHFL 倍の下へ落ちてまた入った回数。CHSW 秒以内に逆向きへ入り直したのは切り返し） */ /* フェイントは講評と同じ判定（coachStep が chD.fe を立てる。T802） */
   if(inpC&&inpC.drift&&p.u>5)D.hb=raceTime;if(a>=r.b&&raceTime-D.hb<=CHHT)D.hbOk=1;
   if(TQK(r)){const c=inpC||{},th=c.accel?(c.thr??1):0,bk=c.brake?(c.brk??1):0,hb=!!c.drift,yw=Math.abs(p.r)*57.3; /* T611 内向き＝ヨーの向き（sg）で横滑りを測り、技を始めた時からの増え */
-   if(r.k==='ti'){if(bk>=.05||hb){D.tl=null;D.tOn=-9;}else{if(th>=CHTA&&Math.abs(c.steer||0)>=CHTS&&yw>=CHTR)D.tOn=raceTime;
+   if(r.k==='ti'){if(bk>=.05||hb){D.tl=null;D.tOn=-9;}else{if(th>=CHTA&&Math.abs(c.free?0:c.steer||0)>=CHTS&&yw>=CHTR)D.tOn=raceTime;
      if(th<=.05&&!D.tl&&raceTime-D.tOn<=.2){const sg=-Math.sign(p.r)||1;D.tl={t:raceTime,sg,b:D.bP*sg};D.tOn=-9;}
      if(D.tl){if(raceTime-D.tl.t>CHTT)D.tl=null;else{const d=b*D.tl.sg-D.tl.b;if(d>D.tiMx)D.tiMx=d;if(d>=r.b)D.tiOk=1;}}}}
    if(r.k==='lf'){const both=th>=CHTA&&bk>=CHLB&&!hb;if(both){D.lfT+=dt;if(!D.lf&&yw>=CHTR){const sg=-Math.sign(p.r)||1;D.lf={t:raceTime,sg,b:D.bP*sg,du:0};}if(D.lf)D.lf.du+=dt;}
@@ -5777,7 +5778,7 @@ function autoTech(dt){const el=$('autoBadge');if(!el||el.hidden)return;const k=t
     else if(c.drift&&k.u>5)n='サイドブレーキ';
     else if(c.accel&&c.brake&&(c.brk??1)>.05&&(c.thr??1)>.05)n='左足ブレーキ';
     else if(a>8)n=(c.accel?'アクセルで流す':'流れを戻す')+'（横滑り '+Math.round(a)+'°）';
-    else if(c.brake&&CORNER[k.idx]&&Math.abs(c.steer||0)>.15)n='ブレーキを残して曲がる';}
+    else if(c.brake&&CORNER[k.idx]&&Math.abs(c.free?0:c.steer||0)>.15)n='ブレーキを残して曲がる';}
   atS.t+=dt;if(n!==atS.n&&(atS.t>=.8||!atS.n||n&&n.split('（')[0]===atS.n.split('（')[0])){if(n.split('（')[0]!==atS.n.split('（')[0])atS.t=0;atS.n=n;}
   const h=(KPM?'保つだけ練習（流れたら渡す）':'オート運転中')+(spdMul>1?'　×'+spdMul:'')+(atS.n?'　<span class="atT">'+atS.n+'</span>':'');if(h!==atS.h){atS.h=h;el.innerHTML=h;el.classList.toggle('tq',!!atS.n);}}
 function chDrOk(C){const D=chD,r=C.dr;if(!r)return null;if(!D)return 'ドリフトの記録なし';if(r.k==='ti')return D.tiOk?null:D.tiMx>0?'タックインで向きが入りきらない（増えた横滑り '+D.tiMx.toFixed(1)+'°／'+r.b+'°）':'タックインが出なかった（曲がりながらアクセルを全部戻す形にならなかった）';if(r.k==='lf')return D.lfOk?null:D.lfT>=CHLD?'左足ブレーキで向きが変わらない（増えた横滑り '+D.lfMx.toFixed(1)+'°／'+r.b+'°）':'左足ブレーキが出なかった（アクセルを半分以上残したまま軽いブレーキを '+CHLD+' 秒以上）';if(r.k==='fe')return D.fe?null:'フェイントが出なかった（角の手前で逆へ '+CHFB+'°以上（'+r.b+'°未満）振ってから '+CHFT+' 秒の中に反対へ '+r.b+'°以上）';if(r.k==='hb')return D.hbOk?null:'サイドで回れなかった（サイドを引いてから '+CHHT+' 秒の中に横滑り '+r.b+'°以上）';return D.t>=r.t?null:'ドリフトが足りない（'+r.b+'°以上 '+D.t.toFixed(1)+' 秒／'+r.t+' 秒）';}
@@ -7210,7 +7211,7 @@ let QWV=4,QWA=5.5,QWB=16;let startMode=0,raceT0=0,RSD=CRS.rsd,RSG=14,ROLL_V=22,F
 const BR={on:false,green:false,n:-1};let BRV=25,BRD=175,BRE=6;const hwRB=()=>isBat()&&!isFc()&&!!P2P&&!!(CRS.trf&&CRS.trf.hw);
 function brCtl(k,dt,pc){const a=aiControl(k,dt),o=karts.find(q=>q!==k&&!q.gone&&!q.dnf);let v=BRV;if(o)v=Math.max(BRV-3,Math.min(BRV+3,BRV-(trfS(k)-trfS(o))*.5)); /* 並んだまま（前に出た方が少し緩める） */
   const u=k.u,thr=Math.max(0,Math.min(.8,(v-u)/3)),ob=u-v-1,me=k.isPlayer&&!autoPlay&&pc,b=me&&pc.brake;
-  return {steer:me?pc.steer:a.steer,accel:thr>.02&&!b,brake:ob>0||!!b,brk:b?Math.max(ob>0?Math.min(.5,ob*.15):0,pc.brk??1):ob>0?Math.min(.5,ob*.15):0,drift:false,thr:b?0:thr};} /* 自分の車はハンドル（とブレーキ）を自分で */
+  return {free:me?pc.free:0 /* T1102 */,steer:me?pc.steer:a.steer,accel:thr>.02&&!b,brake:ob>0||!!b,brk:b?Math.max(ob>0?Math.min(.5,ob*.15):0,pc.brk??1):ob>0?Math.min(.5,ob*.15):0,drift:false,thr:b?0:thr};} /* 自分の車はハンドル（とブレーキ）を自分で */
 function brStep(dt){if(!BR.on||BR.green||state!=='race')return;let ld=null;for(const k of karts){if(k.gone||k.dnf)continue;if(!ld||trfS(k)>trfS(ld))ld=k;}if(!ld)return;
   const d=-trfS(ld),tl=d/Math.max(5,ld.u),n=Math.max(0,Math.min(5,Math.floor(6-tl)));
   if(d>0){if(n!==BR.n){BR.n=n;setLamps(n,false);const sl=$('slights');sl.hidden=false;slPos(sl);if(n>0)sfx('cd');}return;}
@@ -7386,7 +7387,7 @@ function coachStep(k,ctl,dt){if(sess==='drag'||!CORN.length||k.dnf||k.pit>0)retu
     if(c.bs!=null&&c.ta==null&&ctl.accel&&!ctl.brake&&(ctl.thr??1)>.5&&k.u<c.vmin+3)c.ta=pa;
     // T83 ターンイン（横Gが TIS m/s² を超えた＝曲がり始めた時）にブレーキが残っていたか・切りながら踏んでいた秒数 tr。雨の日はコーナーの中でゴムの帯（ラバー）の上をどれだけ走ったか
     if(pa>0&&c.bs!=null&&Math.abs(k.ay||0)>TIS){if(c.ti==null)c.ti=ctl.brake?1:0;if(ctl.brake)c.tr=(c.tr||0)+dt;}if(c.ti!=null&&ctl.brake&&k.u>8&&pa>-40)c.tb=pa; // 全車（比較のため）
-    if(k.isPlayer||COALL){if(pa>-20&&c.bs!=null&&ctl.brake&&(ctl.brk??1)>=OBB&&Math.abs(ctl.steer||0)>=OBS&&k.u>12)c.ob=(c.ob||0)+dt;
+    if(k.isPlayer||COALL){if(pa>-20&&c.bs!=null&&ctl.brake&&(ctl.brk??1)>=OBB&&Math.abs(ctl.free?0:ctl.steer||0)>=OBS&&k.u>12)c.ob=(c.ob||0)+dt;
       if((k.hp||0)>.25)c.hp=(c.hp||0)+dt; // T248
       if(HCK&&pa>0&&ctl.brake&&k.u>12&&(k.tnf??1)<HCT)c.cb=(c.cb||0)+dt; // 頂上でブレーキ
       if(RSI[k.idx]&&RAD[C.apex]<FNR){c.lo=1;if(feN&&pa>-20){c.fn=1;if(k.isPlayer&&chD)chD.fe=1;}} // フェイント（T802 課題と同じ判定）
@@ -9761,7 +9762,7 @@ function playerControl(dt){
   const raw=(input.right?1:0)-(input.left?1:0);
   const rk=tg=>Math.abs(tg)<Math.abs(steerSm)?SRT[stRt]||1:1; /* T359 戻る時の速さ */
   let fk=null;if(FWSL&&raw===0&&!(isTouch&&slideOn)&&!(tiltOn&&tilt.ok)&&!(msAct()&&ms.seen)&&!gp.on&&sess!=='drag'){const p=player();if(p&&!p.aiDriven&&p.u>3&&Math.abs(Math.atan2(p.vl,p.u))>=FWA)fk=p;} /* T1102 キー・スマホのボタンで左右とも押していない */
-  if(fk){const u=Math.abs(fk.u),b=Math.atan2(fk.vl,u),cs=csxSel?CSX[csxSel]:ASSIST[assistLv].cs,as=cs>0&&(fk.drifting||Math.abs(b)>.12)?b*(fk.drifting?cs+.2:cs):0;steerSm=stI(fk,fk.delta-as,stMx(u,dmaxDiv(fk)),b);} /* T1102 押し直した時に前輪が飛ばないように（足されるカウンター補助の分を引く） */
+  if(fk){const u=Math.abs(fk.u),b=Math.atan2(fk.vl,u),cs=csxSel?CSX[csxSel]:ASSIST[assistLv].cs,as=cs>0&&(fk.drifting||Math.abs(b)>.12)?b*(fk.drifting?cs+.2:cs):0;steerSm=stI(fk,fk.delta-(fk.dmA||0)*DAL-as,stMx(u,dmaxDiv(fk)),b);} /* T1102 押し直した時に前輪が飛ばないように（足されるカウンター補助の分を引く） */
   else if(raw===0&&isTouch&&slideOn){const tg=Math.sign(sld.v)*Math.pow(Math.abs(sld.v),SCVT[stCv]||1.35);steerSm+=(tg-steerSm)*Math.min(1,dt*16*rk(tg));} /* T416② */
   else if(raw===0&&tiltOn&&tilt.ok){steerSm+=(tilt.v-steerSm)*Math.min(1,dt*8*rk(tilt.v));}
   else if(raw===0&&msAct()&&ms.seen&&!(gp.on&&gp.steer!==0)){steerSm+=(msVal()-steerSm)*Math.min(1,dt*18);} // T334 マウスのハンドル
