@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.673.2</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.673.3</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -3562,7 +3562,7 @@ function lnRad(L,lo=.9){const R=new Float32Array(N),hx=new Float32Array(N),ka=ne
  for(let i=0;i<N;i++){let s=0;for(let k=-3;k<=3;k++)s+=ka[wrap(i+k)];R[i]=Math.max(RAD[i]*lo,Math.min(RAD[i]*3,1/Math.max(Math.abs(s/7),1/2000)));}if(LKRL>0&&LKM&&L===IL){const P=j=>{j=wrap(j);return [TX[j]+NX[j]*L[j],TZ[j]+NZ[j]*L[j]];},q=new Float32Array(N);for(let i=0;i<N;i++){if(!LKM[i])continue;const A=P(i-2),B=P(i),C=P(i+2);const d=angDiff(Math.atan2(C[0]-B[0],C[1]-B[1]),Math.atan2(B[0]-A[0],B[1]-A[1]));q[i]=Math.abs(d)/Math.max(1,Math.hypot(C[0]-A[0],C[1]-A[1])/2);}for(let i=0;i<N;i++){if(!LKM[i]||LKRL>=2&&RAD[i]<PRLR)continue;const k=(q[wrap(i-1)]+q[i]+q[wrap(i+1)])/3;R[i]=Math.min(R[i],Math.max(LKRF,1/Math.max(k,1/2000)));}} /* T1132a LKRL */return R;} /* T755 線 L の半径。lo＝下限（道の中心線の半径 RAD の何倍） */
 /* 角ごとの線 c[j]（null なら全部 G1）。角の中はその線、角と角の間の直線は真ん中の半分で滑らかに乗りかえる */
 /* T1125c 舗装の直角の角の線：LKD＞0 で、中心線の半径 PRLR 未満・向きの変わり LKDA0〜LKDA1°の独立した舗装の角を引き直す。入口の外・頂点の内・出口の外の3点を通し、曲がりの二乗＋LKDS×曲がりの変わりの二乗の和を小さくする（段の無い曲がり）。LKDI・LKDO＝内・外の端に残す余白 m（線の限りからさらに内側へ）、LKDE・LKDX＝入口・出口の点の距離の倍率、LKDA＝頂点の位置の遅らせ m */
-let LKSM=30;let LKRL=2,LKRF=8,LKM=null;let LKD=1,LKDI=0.4,LKDO=0.3,LKDE=3,LKDX=2,LKDS=15,LKDA=0,LKDA0=60,LKDA1=125,LKDINFO=[],LKDC=new Map(); /* LKDC＝同じ条件の角は前の答えを使う（線を選び直すたびの計算を省く） */
+let LKFAST=1;let LKSM=30;let LKRL=2,LKRF=8,LKM=null;let LKD=1,LKDI=0.4,LKDO=0.3,LKDE=3,LKDX=2,LKDS=15,LKDA=0,LKDA0=60,LKDA1=125,LKDINFO=[],LKDC=new Map(); /* LKDC＝同じ条件の角は前の答えを使う（線を選び直すたびの計算を省く） */
 var LKON; /* T1125c 読み込みの時の線は今まで通り（そこから作る縁石などを変えない）。レースの準備から引き直す */
 function lkFix(){LKDINFO=[];LKM=null;if(!(LKD>0)||!LKON||CRS.free||roadSurf>0)return;const IL0k=LKRL>0?Float32Array.from(IL):null; /* T1125c 舗装だけ */
  const segs=[];for(let i=0;i<N;i++){if(RAD[i]<PRLR&&RAD[wrap(i-1)]>=PRLR){let j=i,m=i;while(RAD[wrap(j)]<PRLR&&j-i<N){if(RAD[wrap(j)]<RAD[wrap(m)])m=j;j++;}segs.push({a:i,b:j-1,m});}}
@@ -3592,6 +3592,31 @@ function lkFix(){LKDINFO=[];LKM=null;if(!(LKD>0)||!LKON||CRS.free||roadSurf>0)re
    for(let k=1;k<n-1;k++)R.push(K[k]*Math.sqrt(S[k]));for(let k=1;k<n-2;k++){const d=(S[k]+S[k+1])/2;R.push(LKDS*(K[k+1]-K[k])/Math.sqrt(d));}return R;};
   const put=(k,v)=>{l[k]=v;X[k]=ax[k]+nx[k]*v;Z[k]=az[k]+nz[k]*v;},cost=R=>R.reduce((a,r)=>a+r*r,0);
   let mu=1e-3,R=res(),E=cost(R);
+  if(LKFAST>0){ /* lkspeed：今と同じ答えを、変わる所だけ計算して出す（LKFAST=0 で下の今の計算） */
+   const nf=free.length,Kl=new Float64Array(n),Sl=new Float64Array(n),JQ=new Array(nf),JV=new Array(nf),mkM=(A,act)=>A.map((r,i)=>{const c=r.slice();c[i]+=mu*(r[i]+1e-9);c.push(-g[act[i]]);return c;});let g;
+   const lkKS=kk=>{const ux=X[kk]-X[kk-1],uz=Z[kk]-Z[kk-1],vx=X[kk+1]-X[kk],vz=Z[kk+1]-Z[kk],d=(Math.hypot(ux,uz)+Math.hypot(vx,vz))/2||1e-3;Kl[kk]=Math.atan2(uz*vx-ux*vz,ux*vx+uz*vz)/d;Sl[kk]=d;};
+   for(let it=0;it<60;it++){let sp=true,J=null;for(let q=0;q<R.length;q++)if(!Number.isFinite(R[q])){sp=false;break;}
+    if(sp){for(let j=0;j<nf;j++){const k=free[j],v=l[k];put(k,v+1e-4);for(let kk=Math.max(1,k-2),e=Math.min(n-2,k+2);kk<=e;kk++)lkKS(kk);const qs=[],vs=[];
+      for(let kk=Math.max(1,k-1),e=Math.min(n-2,k+1);kk<=e;kk++){const q=kk-1,x=(Kl[kk]*Math.sqrt(Sl[kk])-R[q])/1e-4;if(!Number.isFinite(x))sp=false;qs.push(q);vs.push(x);}
+      for(let kk=Math.max(1,k-2),e=Math.min(n-3,k+1);kk<=e;kk++){const q=n-3+kk,x=(LKDS*(Kl[kk+1]-Kl[kk])/Math.sqrt((Sl[kk]+Sl[kk+1])/2)-R[q])/1e-4;if(!Number.isFinite(x))sp=false;qs.push(q);vs.push(x);}
+      put(k,v);JQ[j]=qs;JV[j]=vs;}}
+    if(!sp){J=[];for(const k of free){const v=l[k];put(k,v+1e-4);const R2=res();put(k,v);J.push(R2.map((r,q)=>(r-R[q])/1e-4));}}
+    g=sp?JQ.map((qs,j)=>{const vs=JV[j];let a=0;for(let t=0;t<qs.length;t++)a=a+vs[t]*R[qs[t]];return a;}):J.map(c=>c.reduce((a,x,q)=>a+x*R[q],0));
+    const act=[];free.forEach((k,j)=>{if(!((l[k]<=L[k]+1e-6&&g[j]>0)||(l[k]>=U[k]-1e-6&&g[j]<0)))act.push(j);});if(!act.length)break;
+    const m_=act.length;let A;
+    if(sp){A=[];for(let i=0;i<m_;i++)A.push(new Array(m_).fill(0));
+     for(let i=0;i<m_;i++)for(let j=Math.max(0,i-3),e=Math.min(m_-1,i+3);j<=e;j++){const qa=JQ[act[i]],va=JV[act[i]],qb=JQ[act[j]],vb=JV[act[j]];let a=0,x=0,y=0;while(x<qa.length&&y<qb.length){if(qa[x]<qb[y])x++;else if(qa[x]>qb[y])y++;else{a=a+va[x]*vb[y];x++;y++;}}A[i][j]=a;}}
+    else A=act.map(i=>act.map(j=>J[i].reduce((a,x,q)=>a+x*J[j][q],0)));
+    let done=false;
+    for(let t=0;t<12&&!done;t++){let M=mkM(A,act),bad=!sp;
+     if(sp){for(let c=0;c<m_&&!bad;c++){const e=Math.min(m_-1,c+3);for(let r=c+1;r<=e;r++){const f=M[r][c]/M[c][c];if(f){if(!Number.isFinite(f)){bad=true;break;}for(let q=c;q<=e;q++)M[r][q]-=f*M[c][q];M[r][m_]-=f*M[c][m_];}}}
+      if(bad)M=mkM(A,act);}
+     if(bad){for(let c=0;c<m_;c++)for(let r=c+1;r<m_;r++){const f=M[r][c]/M[c][c];if(f)for(let q=c;q<=m_;q++)M[r][q]-=f*M[c][q];}}
+     const dx=new Array(m_);for(let r=m_-1;r>=0;r--){let v=M[r][m_];for(let q=r+1;q<m_;q++)v-=M[r][q]*dx[q];dx[r]=v/M[r][r];}
+     const old=l.slice();act.forEach((j,i)=>{const k=free[j];put(k,Math.max(L[k],Math.min(U[k],old[k]+dx[i])));});const R2=res(),E2=cost(R2);
+     if(E2<E){done=true;if(E-E2<1e-9*E)it=999;R=R2;E=E2;mu=Math.max(1e-6,mu/4);}else{for(const j of act)put(free[j],old[free[j]]);mu*=6;}}
+    if(!done)break;}
+  }else{
   for(let it=0;it<60;it++){const J=[];for(const k of free){const v=l[k];put(k,v+1e-4);const R2=res();put(k,v);J.push(R2.map((r,q)=>(r-R[q])/1e-4));}
    const g=J.map(c=>c.reduce((a,x,q)=>a+x*R[q],0));
    const act=[];free.forEach((k,j)=>{if(!((l[k]<=L[k]+1e-6&&g[j]>0)||(l[k]>=U[k]-1e-6&&g[j]<0)))act.push(j);});if(!act.length)break;
@@ -3602,6 +3627,7 @@ function lkFix(){LKDINFO=[];LKM=null;if(!(LKD>0)||!LKON||CRS.free||roadSurf>0)re
     const old=l.slice();act.forEach((j,i)=>{const k=free[j];put(k,Math.max(L[k],Math.min(U[k],old[k]+dx[i])));});const R2=res(),E2=cost(R2);
     if(E2<E){done=true;if(E-E2<1e-9*E)it=999;R=R2;E=E2;mu=Math.max(1e-6,mu/4);}else{for(const j of act)put(free[j],old[free[j]]);mu*=6;}}
    if(!done)break;}
+  }
   if(LKDC.size>400)LKDC.clear();LKDC.set(key,l.slice());
   for(let k=3;k<n-3;k++)IL[wrap(o+k)]=l[k];
   LKDINFO.push({m,ang:Math.round(ang),nE,nX});}
@@ -6610,7 +6636,7 @@ let CXD=200;
 let RBL=1,RBN=10,RBD=20,RBQ=1,RBT=2; /* T1042 RBL 角の中は道の上の横の差を届くまで進めて前の車を見る（0 で前のまま）・RBD 見る車間の上限 m */let T77D=1,T77M=1,T77P=1,T77WT=0.2; /* T1077 CPU の後輪の上限：T77D 滑り角がねだる横の力を後輪の円で割った分をブレーキから引く（0 で引かない）・T77M その上限 */let TBS=1,UFB=1,UFBM=.3; /* T1059 1つ目の角の前輪の飽和（舗装）：TBS 減速の線のブレーキも舵を切るほど抜く・UFB 前輪の滑り÷山から摩擦の円の残りまでブレーキを抜く。0 で前のまま */let L1P=0.4,L1G=1.3,RTP=1,RTD=25,RTM=1,RTV=25,RTQ=1.5,RTS=3; /* T1021 RTP ふくらんだ前の車の戻りを見込む・RTD 見込む車間 m・RTM 線から外れているとみなす m */ /* T534 1周目の決勝だけ：L1P 並走の仕掛けの確率・L1G 車間の倍率（1＝控えない） */
 function l1f(k,v){return sess==='race'&&k.lap<2?v:1;}
 let HPE=1,HPER=40,HPEA=60,HPET=3,HPEG=3,HPEV=1,HPED=10,HPEM=3,HPEB=2,HPEn=0,HPEm=null; /* T1118 HPE 1：半径 HPER m 以下で HPEA 度以上の角へ、横に並ぶ前の仕掛けの途中、切り込みまで HPET 秒を切って、切り込みの時の車間の見込み（今の車間−近づく速さ×残り秒）が HPEG m より大きければ、仕掛けをやめて線へ戻る（戻る速さ HPEB 倍）。HPEV 0 以上＝戻る間、車間 HPED m 未満では相手の速さ−HPEV m/s まで落とす（今の速さから HPEM m/s より下は頼まない）。0＝前のまま。CPU・オートのレース中だけ */
-function hpeIs(c){if(!HPEm||HPEm.t!==HSTI){HPEm={t:HSTI,m:new Map()};}let v=HPEm.m.get(c);if(v===undefined){const a=CORN[c].apex;let g=SP/RAD[a]*57.3;for(let d=1;d<N/4&&RAD[wrap(a-d)]<=100;d++)g+=SP/RAD[wrap(a-d)]*57.3;for(let d=1;d<N/4&&RAD[wrap(a+d)]<=100;d++)g+=SP/RAD[wrap(a+d)]*57.3;v=RAD[a]<=HPER&&g>=HPEA; /* 舗装の角だけ */HPEm.m.set(c,v);}return v&&!RSI[CORN[c].apex]; /* RSI o�bnxs�Wg	��ng�HjD */}
+function hpeIs(c){if(!HPEm||HPEm.t!==HSTI){HPEm={t:HSTI,m:new Map()};}let v=HPEm.m.get(c);if(v===undefined){const a=CORN[c].apex;let g=SP/RAD[a]*57.3;for(let d=1;d<N/4&&RAD[wrap(a-d)]<=100;d++)g+=SP/RAD[wrap(a-d)]*57.3;for(let d=1;d<N/4&&RAD[wrap(a+d)]<=100;d++)g+=SP/RAD[wrap(a+d)]*57.3;v=RAD[a]<=HPER&&g>=HPEA; /* 舗装の角だけ */HPEm.m.set(c,v);}return v&&!RSI[CORN[c].apex]; /* RSI o�bnxs�Wg	��ng�HjD */}
 let HSW=3.2,HSV=5.5,HSF=20,HSE=9,HSX=5,HSZ=4,HST=.7,HSZ0=1.5,HSH=1,HSGP=3,HSM=1.3,HSP=.7,HSG=4,HSS=3,HSN=6,HSY=.5,HSRT=1.2,HSOT=.8,HSLB=8,HSTI=null,HSIC=null,HSCI=null,HSIN=null,HSXO=null,HSRA=null;const HSRS=[];
 function sbStep(s,me,rs,n,rd,rnd,pr,yl){
  if(s.o>=0){let o=null;for(let i=0;i<n;i++)if(rs[i].id===s.o){o=rs[i];break;}
@@ -7278,7 +7304,8 @@ let PBSV=3,PMF=1.3,PMW=.95; /* T830 PBSV＝ピット入口で横の車より何 
 const pitMust=k=>!k.ev&&k.fuel!=null&&k.fuel<fplOf(k)*PMF||wearMode&&Math.max(k.wF||0,k.wR||0,k.wear||0)>PMW; /* T830 次の周まで持たない＝入るのをやめない */
 function pitMiss(k,dt,ts,rd,rk,tl){k.pmT=raceTime;k.pit=0;k.pxT=raceTime;k.box=null;k.pbk=null;k.laneT=k.lat;k.ovr=false;k.pitReq=true;k.pitAuto=0;if(k.isPlayer){$('pitBtn').setAttribute('aria-pressed','true');toast(ts);radio(rd,rk,3);}else telop('PIT',k.name+tl);return aiControl(k,dt);} /* T755 ピットに入れなかった→次の周（寄せ先・追い越しの状態も戻す。T757 で入口に入りきれない時も同じに） */
 let PLCR=0,PLCM=30,PLP=1,PLPC=[9] /* T1097 なだらかな寄せ方 PLP は、白線を遅れてまたぐコース（番号 PLPC）だけ。ほかのコースに効かせると接触が増える（コース3の30周で48→88） */,PLE=0,PLTM=1.5,pitCEm=null;
-function pitCornerEnd(){if(pitCEm&&pitCEm.r===PLCR&&pitCEm.m===PLCM&&pitCEm.c===CORNER)return pitCEm.e;let e=-1e9,tight=false;for(let r=PLA-PLS-200;r<=PLA+200;r+=SP){const i=wrap(Math.round(r/SP));if(CORNER[i]){if(Math.abs(KAP[i])*PLCR>1)tight=true;}else{if(tight&&r<=PLA-PLCM&&r>PLA-PLS)e=r;tight=false;}}pitCEm={r:PLCR,m:PLCM,c:CORNER,e};return e;} /* T1097 白線の手前の急な角の終わり（道のり。線からの距離 r） */
+let PLN=200,PLNC=[0,1,2,9],PLNE=.6;const plnOn=()=>PLN>0&&PLNC.includes(CRSI); /* T1129 白線の手前の角（半径 PLN m 未満）は普通の線で回り、角の後で PLA＋PLD×PLNE までになだらかに寄る（コース番号 PLNC。PLN=0 で前のまま。コース3は深い滑りが出たので入れていない） */
+function pitCornerEnd(){const cr=plnOn()?PLN:PLCR;if(pitCEm&&pitCEm.r===cr&&pitCEm.m===PLCM&&pitCEm.c===CORNER)return pitCEm.e;let e=-1e9,tight=false;for(let r=PLA-PLS-200;r<=PLA+200;r+=SP){const i=wrap(Math.round(r/SP));if(CORNER[i]){if(Math.abs(KAP[i])*cr>1)tight=true;}else{if(tight&&r<=PLA-PLCM&&r>PLA-PLS)e=r;tight=false;}}pitCEm={r:cr,m:PLCM,c:CORNER,e};return e;} /* T1097 白線の手前の急な角の終わり（道のり。線からの距離 r） */
 function pitControl(k,dt){const rel=relLine(k),u=Math.max(0,k.u),box=boxRelOf(k),gp=rsCur||PWG2&&wetMul('road',k)<PWG2?Math.min(1,rsG(k.idx,wetMul('road',k))):1,PV=rsCur||gp<1?Math.min(PIT_V,PIT_V*Math.sqrt(gp)*1.15):PIT_V; // T283 gp＝路面のグリップの比
   if(k.pit===1&&k.prl!=null&&k.prl<PIT_B&&rel>=PIT_B&&k.lat*PS>W+1&&u>PIT_V+PIT_TOL&&sess==='race'){k.pen=(k.pen||0)+5;k.psv=(k.psv||0)+1;jLog(k,'ピットレーン速度違反（'+Math.round(u*3.6)+'km/h）　＋5秒','p');telop('PIT SPEED',k.name+'　ピットレーン速度違反（'+Math.round(u*3.6)+'km/h）＋5秒');if(k.isPlayer){sfx('pen');radio('ピットレーンの速度違反だ。線までに 80km/h に落とそう','psv',3);}} // T165
   k.prl=k.pit===1?rel:null;
@@ -7298,11 +7325,11 @@ function pitControl(k,dt){const rel=relLine(k),u=Math.max(0,k.u),box=boxRelOf(k)
   if(k.pit===1&&rel>=PLA+PLD&&rel<PIT_A-5&&k.lat*PS<plLat(rel)-PLC&&raceTime-(k.pbk??-9)<.4&&!pitMust(k))return pitMiss(k,dt,'横に車がいて白線の内側へ寄れなかった（次の周に入る）','横に車がいてピット入口の白線の内側へ寄れなかった。次の周にもう一度','pblk','　横に車がいてピット入口に入れず（次の周に）'); // T320 白線はまたげない
   if(PSA&&k.pit===1&&rel>=PIT_A-5&&rel<PIT_B&&k.lat*PS<PIT_EL-PSA&&raceTime-(k.pbk??-9)<.4&&!pitMust(k))return pitMiss(k,dt,'横に車がいてピット入口に入れなかった（次の周に入る）','横に車がいて入口に寄れなかった。次の周にもう一度','pblk','　横に車がいてピット入口に入れず（次の周に）'); // 不具合報告：以前は横の車をまたいで切り込んでいた
   let ctl,aiC=null; /* T1094 aiC＝同じ場面で普通に走る時のペダル */
-  if(k.pit===1&&rel<PIT_A-5){let blk=null,bfw=0;if(rel>PLA-PLS&&!(PLCR>0&&rel<pitCornerEnd())){let tg=PS*Math.max(PIT_EL,PLX+PLT);{const wl=Math.min(WL[k.idx],WL[wrap(k.idx+8)]);if(wl<W-.01)tg=PS*Math.min(Math.abs(tg),wl-1.6);} /* T514 狭い所は道の中に */
+  if(k.pit===1&&rel<PIT_A-5){let blk=null,bfw=0;if(rel>PLA-PLS&&!((PLCR>0||plnOn())&&rel<pitCornerEnd())){let tg=PS*Math.max(PIT_EL,PLX+PLT);{const wl=Math.min(WL[k.idx],WL[wrap(k.idx+8)]);if(wl<W-.01)tg=PS*Math.min(Math.abs(tg),wl-1.6);} /* T514 狭い所は道の中に */
     if(PSW>0){const fx=Math.sin(k.h),fz=Math.cos(k.h);for(const o of karts){if(o===k||o.dnf||o.gone||o.pit>0)continue;const dx=o.x-k.x,dz=o.z-k.z,fw=dx*fx+dz*fz;if(fw<-Math.min(PSB,PSL)-Math.min(PSVC,Math.max(0,o.u-k.u)*PSV)||fw>PSF)continue;if(Math.abs(dx*fz-dz*fx)>PSX+PSWR)continue; /* T904 本当に横にいる車だけ（コースの折り返しで並ぶ別の区間の車を「横の車」と取り違えない） */
       const sd=(o.lat-k.lat)*PS;if(sd<.3||sd>PSX)continue;const lim=PS*(o.lat*PS-PSW);if((tg-lim)*PS>0){tg=lim;blk=o;bfw=fw;}}
      if(blk){k.pbk=raceTime;k.pbV=blk.u;if((tg-k.lat)*PS<0)tg=k.lat;}} /* T290 横の車の方へは寄らない（離れもしない） */
-    if(PLP>0&&PLPC.includes(CRSI)){if(!(raceTime-(k.plT??-9)<.3)){k.plR=rel;k.plL=k.lat;}k.plT=raceTime;const ld=Math.min(LDM,7+u*LDS0),D=Math.max(u*PLTM,PLA+PLD*PLE-k.plR),x=Math.max(0,Math.min(1,(rel+ld-k.plR)/D));tg=k.plL+(tg-k.plL)*x*x*(3-2*x);k.lane=tg-IL[wrap(k.idx+Math.round(ld/SP))];} /* T1097 寄せ始めの横の位置 plL から、狙いの点（ld 先）の所の横の位置へ。k.lane を直に置く＝普通の運転の「1.25秒のならし」を通さない（通すと寄せ始めに横へ毎秒8m の狙いが出る） */
+    if(plnOn()||PLP>0&&PLPC.includes(CRSI)){if(!(raceTime-(k.plT??-9)<.3)){k.plR=rel;k.plL=k.lat;}k.plT=raceTime;const ld=Math.min(LDM,7+u*LDS0),D=Math.max(u*PLTM,PLA+PLD*(plnOn()?PLNE:PLE)-k.plR),x=Math.max(0,Math.min(1,(rel+ld-k.plR)/D));tg=k.plL+(tg-k.plL)*x*x*(3-2*x);k.lane=tg-IL[wrap(k.idx+Math.round(ld/SP))];} /* T1097 寄せ始めの横の位置 plL から、狙いの点（ld 先）の所の横の位置へ。k.lane を直に置く＝普通の運転の「1.25秒のならし」を通さない（通すと寄せ始めに横へ毎秒8m の狙いが出る） */
     k.laneT=tg;k.laneTimer=.5;k.ovr=true;}
    {const sA=k.aiA,sB=k.aiB;ctl=aiControl(k,dt);if(k.pit===1)aiC={a:ctl.accel,b:ctl.brake,t:ctl.thr??1,k:ctl.brk??1};k.aiA=sA;k.aiB=sB;} /* T756③ ならしは下で1回だけ */
    if(blk&&rel>PLA-PSN&&bfw>-3){ctl={...ctl,accel:false};k.psw=(k.psw||0)+dt;}} // ピットに入る車は、減速する前にピット側の端へ寄る（ラインの上で減速して追突されていた）
