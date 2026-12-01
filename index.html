@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.673.4</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.673.5</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -3634,7 +3634,7 @@ function lkFix(){LKDINFO=[];LKM=null;if(!(LKD>0)||!LKON||CRS.free||roadSurf>0)re
  if(LKSM>0&&LKDINFO.length){const IL0s=IL0k||null;const mk=new Uint8Array(N);for(const q of LKDINFO){}for(let i=0;i<N;i++)if(RAD[i]>=PRLR&&(IL0s?Math.abs(IL[i]-IL0s[i])>.05:false))mk[i]=1;for(let p=0;p<LKSM;p++){const T=Float32Array.from(IL);for(let i=0;i<N;i++)if(mk[i]){const v=(T[wrap(i-1)]+2*T[i]+T[wrap(i+1)])/4;IL[i]=Math.max(-WL[i]+1,Math.min(WL[i]-1,v));}}} /* T1132a LKSM */if(IL0k){LKM=new Uint8Array(N);for(let i=0;i<N;i++)if(Math.abs(IL[i]-IL0k[i])>.05)LKM[i]=1;}if(LKDINFO.length){RADL.set(lnRad(IL));altRad();}} /* T1132a LKRL */
 function lnMix(c){lnMixH(c);lnHpm();} /* T1125 */
 function lnMixH(c){lnMix0(c);lkFix();}
-function lnMix0(c){LNC=c;const x0=LNX[0],cs=x0.ri||[];if(!c||!cs.length||c.every(k=>k===c[0])){const k=c&&cs.length?c[0]:0,x=LNX[k];IL.set(LNS[k]);RADL.set(LNR[k]);RLINFO=x.ri;PRLINFO=x.pi;PRLH=x.ph;RDL0=x.r0;IL0=x.i0;LNSEL.fill(k);altRad();return;}
+let LKM0=1; /* T1134 LKM0＞0＝線を混ぜる前に、前の直角の角の印 LKM を消す */function lnMix0(c){if(LKM0>0)LKM=null;LNC=c;const x0=LNX[0],cs=x0.ri||[];if(!c||!cs.length||c.every(k=>k===c[0])){const k=c&&cs.length?c[0]:0,x=LNX[k];IL.set(LNS[k]);RADL.set(LNR[k]);RLINFO=x.ri;PRLINFO=x.pi;PRLH=x.ph;RDL0=x.r0;IL0=x.i0;LNSEL.fill(k);altRad();return;}
  const sel=LNSEL;for(let j=0;j<cs.length;j++){const a=cs[j],b=cs[(j+1)%cs.length],ka=c[j],kb=c[(j+1)%cs.length];const lc=(a.e-a.s+N)%N;for(let q=0;q<lc;q++)sel[wrap(a.s+q)]=ka;
   const ls=(b.s-a.e+N)%N;for(let q=0;q<ls;q++){let t=(q/Math.max(1,ls)-.25)/.5;t=t<0?0:t>1?1:t*t*(3-2*t);sel[wrap(a.e+q)]=ka+(kb-ka)*t;}}
  const mix=(arr,i)=>{const v=sel[i],f=Math.floor(v),t=v-f;return t>0?arr[f][i]*(1-t)+arr[f+1][i]*t:arr[f][i];};
@@ -3794,11 +3794,12 @@ const lineMesh=(()=>{const pos=[],idx=[];for(let i=0;i<=N;i++){const j=i%N;for(c
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));m.material.userData.lin=1;m.renderOrder=1;scene.add(m);return m;})();
 let showLine=true;
 // アペックスの目印（T83⑦）：各コーナーでラインの半径が最小になる点（頂点）の内側にオレンジのコーン。走行ライン（Lキー）と一緒に出る（当たり判定なし）
-const apexMesh=(()=>{const pts=[];let s0=0;while(CORNER[s0]&&s0<N)s0++;let cur=null;
+let APXR=1,apxVer=-1; /* T1134 APXR＞0＝線の表を作り直した時に、頂点のコーンを今の線へ置き直す（0 で読み込みの時のまま） */const apexMesh=(()=>{const pts=[];let s0=0;while(CORNER[s0]&&s0<N)s0++;let cur=null;
   for(let q=1;q<=N;q++){const i=(s0+q)%N,p=(i-1+N)%N;if(CORNER[i]){if(!cur)cur={b:i};if(RADL[i]<RADL[cur.b])cur.b=i;}else if(cur){pts.push(cur.b);cur=null;}}
   const m=new THREE.InstancedMesh(new THREE.ConeGeometry(.28,1.0,8,1,true),new THREE.MeshBasicMaterial({color:0xff7a12,transparent:true,opacity:.28,depthWrite:false}),Math.max(1,pts.length));m.material.userData.lin=1;
   const D=new THREE.Object3D();pts.forEach((i,n)=>{const l=Math.max(-WL[i]-.6,Math.min(WL[i]+.6,IL[i]-Math.sign(OUTS[i]||1)*2.2)); /* ラインが端に寄ったので、コーンは縁石の上まで */D.position.set(TX[i]+NX[i]*l,.55,TZ[i]+NZ[i]*l);D.updateMatrix();m.setMatrixAt(n,D.matrix);});
   m.count=pts.length;m.frustumCulled=false;m.visible=false;m.userData={I:pts,Mx:pts.map((_,n)=>{const M=new THREE.Matrix4();m.getMatrixAt(n,M);return M;})};scene.add(m);return m;})();
+function apxRe(){const m=apexMesh,cap=m.userData.Mx.length;const pts=[];let s0=0;while(CORNER[s0]&&s0<N)s0++;let cur=null;for(let q=1;q<=N;q++){const i=(s0+q)%N;if(CORNER[i]){if(!cur)cur={b:i};if(RADL[i]<RADL[cur.b])cur.b=i;}else if(cur){pts.push(cur.b);cur=null;}}if(pts.length!==cap)return;const D=new THREE.Object3D();pts.forEach((i,n)=>{const l=Math.max(-WL[i]-.6,Math.min(WL[i]+.6,IL[i]-Math.sign(OUTS[i]||1)*2.2));D.position.set(TX[i]+NX[i]*l,.55,TZ[i]+NZ[i]*l);D.updateMatrix();m.setMatrixAt(n,D.matrix);m.userData.Mx[n].copy(D.matrix);});m.userData.I=pts;m.instanceMatrix.needsUpdate=true;if(RTLN&&RTK>=0)rtlKey=null; /* 往復コースは出す範囲をすぐ選び直す */} /* T1134 APXR */
 // T186 A5 縁石を2種類：コーナーの縁石（低い。少し滑ってガタガタ）の内側の奥、きついコーナー（半径 SAUR m 未満）の頂点の前後に高いソーセージ縁石（黄と黒）。
 // 乗り上げると車が跳ねて（向き・横の速さが乱れる）、浮いた分グリップが SAUG 倍に落ち、少し傷む。インを切りすぎる近道をしにくくする
 // CORN＝コーナーの一覧（s＝入口の点、e＝出口の点、apex＝ラインの半径が最小の点、cid、bd＝ブレーキ目安の看板があるか）。T186 A6・C4 の練習表示にも使う
@@ -3891,7 +3892,7 @@ function rtLnRange(i){const ro=((CRS.p2p&&CRS.p2p.ro)||0)+60,s0=CRS.startS||0,T=
 function rtLnShow(p){const on=RTLN&&RTK>=0;if(!on&&rtlKey===null)return;const r=on?rtLnRange(p.idx):[0,N];if(on&&rtlKey&&r[2]===rtlKey[2]&&wrap(r[0]-rtlKey[0])<RTLNS&&wrap(r[0]+r[1]-rtlKey[0]-rtlKey[1])<RTLNS)return;rtlKey=on?r:null;
   const g=lineMesh.geometry,a=g.index.array;for(let s=0;s<r[1];s++){const v=wrap(r[0]+s)*2,o=s*6;a[o]=v;a[o+1]=v+1;a[o+2]=v+2;a[o+3]=v+1;a[o+4]=v+3;a[o+5]=v+2;}g.index.needsUpdate=true;g.setDrawRange(0,on?r[1]*6:Infinity);
   const u=apexMesh.userData,z=new THREE.Matrix4().makeScale(0,0,0);for(let n=0;n<apexMesh.count;n++)apexMesh.setMatrixAt(n,wrap(u.I[n]-r[0])<r[1]?u.Mx[n]:z);apexMesh.instanceMatrix.needsUpdate=true;}
-function updateLine(p){lineMesh.visible=showLine&&!!p&&state!=='title'&&sess!=='drag';apexMesh.visible=lineMesh.visible;if(!lineMesh.visible)return;rtLnShow(p);const col=lineMesh.geometry.attributes.color.array;const gmB=wetMul('road',p),tyB=p.ty||0,u=Math.max(0,p.u),tqB=tyAI(p),aB=brkA(p,G*AIBG*rsG(p.idx,gmB,tyB)*tqB,u*u); /* T864 タイヤの状態も・T757 ブレーキの見込みは AIBG・路面とタイヤの相性も（前は 1.25×濡れだけ） */
+function updateLine(p){lineMesh.visible=showLine&&!!p&&state!=='title'&&sess!=='drag';apexMesh.visible=lineMesh.visible;if(!lineMesh.visible)return;if(APXR>0&&apxVer!==vcVer){apxVer=vcVer;apxRe();}rtLnShow(p);const col=lineMesh.geometry.attributes.color.array;const gmB=wetMul('road',p),tyB=p.ty||0,u=Math.max(0,p.u),tqB=tyAI(p),aB=brkA(p,G*AIBG*rsG(p.idx,gmB,tyB)*tqB,u*u); /* T864 タイヤの状態も・T757 ブレーキの見込みは AIBG・路面とタイヤの相性も（前は 1.25×濡れだけ） */
   const pp=lineMesh.geometry.attributes.position.array;
   // 色に加えて形でも分かるように（T131）：緑＝細い実線、黄＝点線（2点おきに途切れる）、赤＝太い線
   const setC=(i,c)=>{const kind=c===LC.r?2:c===LC.y?1:0,w=kind===2?LW_R:kind===1?((i&3)<2?LW_G:0):LW_G;
@@ -5564,9 +5565,12 @@ function rwList(k){let L=k._rwL,e=RWC.get(k);if(!L||!k._rwM){L=k._rwL=[...RW_KEY
 function rwPut(k,a,o,L){const n0=RW_KEYS.length,e=RWC.get(k),ix=e&&e.L===L?e.ix:null;a.length=L.length;
   if(ix&&ix.length===L.length){const V=Object.values(k);for(let q=0;q<L.length;q++){const i=ix[q],v=i<0?undefined:V[i];a[q]=q<n0||v===null||typeof v!=='object'?v:RWS;}} /* T919 */
   else for(let q=0;q<L.length;q++){const v=k[L[q]];a[q]=q<n0||v===null||typeof v!=='object'?v:RWS;}
-  for(const n of RWO){const v=k[n];o[n]=v&&typeof v==='object'?{...v}:v;}for(const n of RWA){const v=k[n];o[n]=Array.isArray(v)?v.slice():v;}for(const n of RWR)o[n]=k[n];}
+  for(const n of RWO){const v=k[n];o[n]=v&&typeof v==='object'?{...v}:v;}for(const n of RWA){const v=k[n];o[n]=Array.isArray(v)?v.slice():v;}for(const n of RWR)o[n]=k[n];if(RWH>0)rwhPut(k,o);}
+/* T1134 RWH＞0＝物の値の覚え2つも巻き戻す：仕掛けの取りやめ k.hpe と、よける側の覚え k.avS（期限 AVH 秒内の分だけ写す。切れた分は無いのと同じ扱い） */
+let RWH=1;function rwhPut(k,o){o.hpe=k.hpe?{...k.hpe}:null;let a=null;const m=k.avS;if(m)for(const i in m){const e=m[i];if(raceTime-e.t<=AVH)(a||(a={}))[i]={s:e.s,t:e.t};}o.avS=a;}
+function rwhGet(k,o){k.hpe=o.hpe?{...o.hpe}:null;if(o.avS){const m={};for(const i in o.avS)m[i]={...o.avS[i]};k.avS=m;}else if(k.avS)k.avS={};}
 function rwGet(k,a,o){const L=k._rwL;if(!L)return;{const e=RWC.get(k);if(e)e.c=-1;} /* T919 戻したら次の記録でなめ直す */for(let q=0;q<L.length;q++){const n=L[q];if(q<a.length){if(a[q]!==RWS)k[n]=a[q];}else delete k[n];}
-  if(!o)return;for(const n of RWO){const v=o[n];k[n]=v&&typeof v==='object'?{...v}:v;}for(const n of RWA){const v=o[n];k[n]=Array.isArray(v)?v.slice():v;}for(const n of RWR)k[n]=o[n];}
+  if(!o)return;for(const n of RWO){const v=o[n];k[n]=v&&typeof v==='object'?{...v}:v;}for(const n of RWA){const v=o[n];k[n]=Array.isArray(v)?v.slice():v;}for(const n of RWR)k[n]=o[n];if(RWH>0&&o.hpe!==undefined)rwhGet(k,o);}
 /* T263⑤ 自車の大クラッシュ・ガス欠：巻き戻しの回数が残っていれば、結果画面へ移るまでの RETW 秒の間に巻き戻せる（0-400m・オート観戦・巻き戻し「なし」・回数切れは従来どおり） */
 function rwRetOk(){return !autoPlay&&(sess==='race'||isSS())&&rwSel!==2&&rwCount<RWL[rwSel]&&rwBuf.length>=3&&!(ROLL.on&&(!ROLL.green||raceTime-5<raceT0))&&!(BR.on&&(!BR.green||raceTime-5<raceT0));}
 function retireOffer(){retT=rwRetOk()?raceTime:0;rwAskUpd();}
