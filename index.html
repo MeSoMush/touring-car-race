@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.1</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.2</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -5423,7 +5423,7 @@ function stepKart(k,dt,ctl){
   if(!k.preL){const wr=k.rpm,th=ctl.accel?(ctl.thr??1):0;if(k.erpm==null)k.erpm=wr;if(k.lchR&&Math.abs(k.u)>=ERC){k.lchR=0;k.lchS=0;} /* 発進前（preL）は dragRev が回転を決める。… */
    let tg=wr;if(k.shiftT<=0){const slip=Math.max(0,1-Math.abs(k.u)/ERC);if(slip>0)tg=wr+((k.lchR&&th>0?Math.max(wr,k.lchR):Math.max(wr,1400+th*ERL))-wr)*slip;}
    k.rvh=RVH>0&&!k.ev&&ctl.accel&&k.fs<.8&&(k.pso===2||k.drifting&&(!k.aiDriven||PUBR));if(k.rvh)tg=Math.max(tg,Math.min(REDLINE,wr*(1+RVH*Math.min(1,Math.abs(beta)/.25))));
-   const ru=(k.tq&&k.tq.ru)||ERU,rd=(k.tq&&k.tq.rd)||ERD,hf=1+SDXR*sdhOf(k),d=tg-k.erpm;let sr=k.serE===k.erpm&&k.serpm!=null?k.serpm:k.erpm;k.erpm+=Math.max(-rd*dt,Math.min(ru*dt,d));k.erpm=Math.min(REDLINE+200,Math.max(1100,k.erpm));sr+=Math.max(-rd*hf*dt,Math.min(ru*hf*dt,tg-sr));k.serpm=Math.min(REDLINE+200,Math.max(1100,sr));k.serE=k.erpm;} /* T1013 serpm＝音と回転計だけの回転（軽いフライホイール相当で速く吹ける）。ほかの所で erpm を直に書いた時（serE と違う）は erpm に戻る */
+   const ru=(k.tq&&k.tq.ru)||ERU,rd=(k.tq&&k.tq.rd)||ERD,hf=1+SDXR*sdhOf(k),d=tg-k.erpm;let sr=k.serE===k.erpm&&k.serpm!=null?k.serpm:k.erpm;k.erpm+=Math.max(-rd*dt,Math.min(ru*dt,d));k.erpm=Math.min(REDLINE+200,Math.max(1100,k.erpm));sr+=Math.max(-rd*hf*dt,Math.min(ru*hf*dt,(k.vsR>.05?Math.max(tg,Math.min(REDLINE,(Math.abs(k.u)+k.vsR)*kR(k)[k.gear]*K)):tg)-sr)); /* T1114 空転中は回転計と音を車輪の回転に */k.serpm=Math.min(REDLINE+200,Math.max(1100,sr));k.serE=k.erpm;} /* T1013 serpm＝音と回転計だけの回転（軽いフライホイール相当で速く吹ける）。ほかの所で erpm を直に書いた時（serE と違う）は erpm に戻る */
   // マニュアル（レース等）：停車近くではクラッチが切れて1速に戻る（高いギアのまま止まっても発進できる）
   if(k.manual&&sess!=='drag'&&k.gear>0&&Math.abs(k.u)<4)k.gear=0;
   // エンジンブレーキの強さは従来のギア割り当て（回転だけで決まる gc）で計算し、先落としで効きが変わらないように
