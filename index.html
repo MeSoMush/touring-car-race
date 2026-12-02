@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.40</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.41</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -6289,7 +6289,7 @@ function showSS(){$('resNote').textContent='';$('resNote').classList.remove('ftn
    if(FC.h===1)FC.g=g;
    if(!dec&&FC.h===2)dec=Math.abs(FC.g-g)<.05?'draw':FC.g>g?'me':'rv';
    FC.nx=!dec&&FC.h===1?1:0;const wl=dec&&dec!=='draw'&&!FC.au?btAdd(dec==='me',1):null;btRecUi();if(wl!=null&&dec==='me')tchHit('bat'); /* T682 */
-   const gs=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' 秒',why=FC.pass?(FC.pret?(FC.pass==='me'?'先行の相手がリタイア':'先行のあなたがリタイア'):FC.pass==='me'?'後ろから抜いた':'後ろから抜かれた'):tL==null||tC==null?(dec==='draw'?'2台とも止まった':(tL==null?'先行の車':'後追いの車')+'が止まった'):'';
+   const gs=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' 秒',why=FC.pass?(FC.pret?(FC.pass==='me'?'先行の相手がリタイア':'先行のあなたがリタイア'):FC.pass==='me'?'後ろから抜いた':'後ろから抜かれた'):tL==null||tC==null?(dec==='draw'?(ld.dnf&&!ch.dnf?(ld.isPlayer?'先行のあなたがリタイア':'先行の相手がリタイア'):'2台とも止まった') /* T1163n2 */:(tL==null?'先行の車':'後追いの車')+'が止まった'):'';
    h='<tr class="hd"><td></td><td class="t">先行</td><td class="t">ゴールの差</td><td class="t"></td></tr>'+'<tr'+(FC.h===1?' class="me"':'')+'><td>1本目</td><td class="t">あなた</td><td class="t">'+(FC.h===1&&g==null?why||'—':gs(FC.g))+'</td><td class="t b"></td></tr>'+(FC.h===2?'<tr class="me"><td>2本目</td><td class="t">'+rv.name+'</td><td class="t">'+(g==null?why||'—':gs(g))+'</td><td class="t b"></td></tr>':'');
    btT=dec?(dec==='draw'?'引き分け':dec==='me'?'勝ち':'負け')+'　先行・後追い':'1本目　'+(g>=0?'相手は '+g.toFixed(2)+' 秒遅れてゴール':'相手が '+(-g).toFixed(2)+' 秒先にゴール');
    $('againBtn').textContent=FC.nx?'2本目へ（後追い）':'もう一度（1本目から）';
