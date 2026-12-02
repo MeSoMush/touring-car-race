@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.41</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.42</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -7215,7 +7215,7 @@ let CCJ=1,CCJT=17; /* T1163⑤（ご本人「直す」）：車どうしの大�
 function crashCheck(k,v,th,car){if(!crashMode||k.dnf||k.finished /* T490 ゴールした車はリタイアにしない */||!(sess==='race'||isSS())||state!=='race'||v<th)return;
   k.dnf=true;const s=Math.min(1,(v-th)/12);k.drifting=false;k.pitReq=false;
   k.cr={y:0,vy:2.5+v*.28,px:0,pz:0,wx:(Math.random()*2-1)*(1+3*s),wz:(Math.random()<.5?-1:1)*(2.5+5*s),air:true,t:0};
-  telop('CRASH',k.name+'　大クラッシュ　リタイア','red'); /* T607⑦ 大クラッシュはコースに危険がある＝緊急（赤） */if(!crashSame(k))crashTimes.push(raceTime);crashLog(k,v,th,car);cauDeploy();rfCheck();debSpawn(k,12+Math.floor(8*s),true);
+  telop('CRASH',k.name+'　大クラッシュ　リタイア','red'); /* T607⑦ 大クラッシュはコースに危険がある＝緊急（赤） */const sameCr=crashSame(k);if(!sameCr)crashTimes.push(raceTime);crashLog(k,v,th,car);cauDeploy(sameCr);rfCheck();debSpawn(k,12+Math.floor(8*s),true);
   for(let q=0;q<8;q++)puff(k.x+(Math.random()-.5)*2,k.z+(Math.random()-.5)*2,k.vx*.3,k.vz*.3,q%2===0,q%2?0x3a3a3c:0xe8e8e8);
   sfx('boom',k);
   if(k.isPlayer){state='finished';afterFinish=0;showBanner('RETIRE');shake=.6;retireOffer();}}
@@ -7497,8 +7497,9 @@ function scMesh(){if(SC.g)return SC.g;const g=carLod(makeKart({name:'SAFETY',col
   g.lb=[0xff8a00,0x2a7bff].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2});const b=new THREE.Mesh(new THREE.BoxGeometry(.46,.12,.22),m);b.position.set(i?.25:-.25,CARS[0].roofY+.07,-.1);g.body.add(b);return m;});
   g.root.visible=false;SC.g=g;return g;}
 // 大クラッシュ：短めは FCY（FCY 中にまた起きたらセーフティカー）、実際どおりはセーフティカー
-function cauDeploy(){if(!scMode||SC.on)return;if(scMode===1&&!FCY.on)fcyDeploy();else scDeploy();}
-function fcyDeploy(){if(FCY.on||SC.on||sess!=='race'||state!=='race'||ROLL.fm)return;FCY.on=true;FCY.ph=0;FCY.t=0;FCY.n++;SC.ahead=null;for(const k of karts)k.fcyC=null;
+let FCYR=1; /* β0.674.42 1＝FCY が出ている間の同じ事故（crashSame）は SC に格上げしない・最終周は FCY を出さない（SC と同じ）。0＝前の挙動 */
+function cauDeploy(same){if(!scMode||SC.on)return;if(scMode===1&&!FCY.on)fcyDeploy();else if(FCYR&&scMode===1&&FCY.on&&same)return;else scDeploy();}
+function fcyDeploy(){if(FCY.on||SC.on||sess!=='race'||state!=='race'||ROLL.fm)return;if(FCYR){const ld=ranking().filter(k=>!k.dnf&&!k.finished)[0];if(!ld||ld.lap>=LAPS)return;}FCY.on=true;FCY.ph=0;FCY.t=0;FCY.n++;SC.ahead=null;for(const k of karts)k.fcyC=null;
   telop('FCY','フルコースイエロー　まもなく 80km/h 制限','yellow');radio('FCY が出るぞ。80km/h まで落として、追い越し禁止','fcy',10);sfx('warn');}
 function scDeploy(force,inst){if(!scMode&&!force||SC.on||sess!=='race'||state!=='race'||ROLL.fm)return;const rk=ranking().filter(k=>!k.dnf&&!k.finished);const ld=rk[0];if(!ld||ld.lap>=LAPS)return;
   const fc=FCY.on;FCY.on=false;SC.on=true;SC.t=0;SC.t1=0;SC.lp=0;SC.inLap=false;SC.out=false;SC.ret=false;SC.prk=false;SC.wv=0;SC.fin=false;for(const k of karts)k.wav=0;SC.n++;SC.ahead=null;SC.g0=ld.lap<=1;scMesh(); /* T878⑧ g0＝1周目に出た（スタートの並びは線のすぐ後ろなので、走り出して数秒で先頭は1周目に入っている） */
