@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.36</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.37</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -3059,7 +3059,7 @@ function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+
    CPU の立ち往生 v<3・向き違い hd>1.2 かつ v<8、CPU が待つ前の車 |u|<3、CPU が見る回っている前の車 osl |vl|>|u|×SPB かつ |u|>3 か u<-3、道をふさぐ前の車 |u|<12 かつ hd>SPXH、
    救援 hd>RSQBA かつ gv<RSQBV、課題・採点の横滑り slipDeg v>3 で beta（度・向きつき）。物理（stepKart の beta）と操作の計算（CPU の当て舵・舵の補助・ピットのアクセル）は入れない */
 function motionState(k){const u=k.u,vl=k.vl;return {u,vl,v:Math.hypot(u,vl),gv:Math.hypot(k.vx,k.vz),beta:Math.atan2(Math.abs(vl),u),hd:Math.abs(angDiff(heading(k.idx),k.h))};}
-let MZA=0,MZSP=.8,MZQ=0,MZR=0,MZH=1; /* T1163j 2段目（既定は今と同じ走り）。MZA 1＝「回っている」の角を2本に：横滑りの線（CPU の osl、比 SPB＝約29°）とスピンの線 MZSP（黄旗の .7rad とスピンの数えの SPNA .9rad を同じ値に）。MZQ 1＝CPU が待つ止まった前の車を体の速さの大きさ v で見る（立ち往生 STKV と同じ線にそろう。横へ流れて動いている前の車を待たない）。MZR 1＝救援の速さを対地 gv でなく体の速さ v で見る。MZH 1＝道をふさぐ前の車（SPX>0 の死んだ枝）の横向きの線を YHD に（道との向きの線は YHD 横向き・1.2 逆向きの2本）。0 で前のまま */
+let MZA=1,MZSP=.9,MZQ=0,MZR=1,MZH=1; /* T1163j 2段目（既定は今と同じ走り）。MZA 1＝「回っている」の角を2本に：横滑りの線（CPU の osl、比 SPB＝約29°）とスピンの線 MZSP（黄旗の .7rad とスピンの数えの SPNA .9rad を同じ値に）。MZQ 1＝CPU が待つ止まった前の車を体の速さの大きさ v で見る（立ち往生 STKV と同じ線にそろう。横へ流れて動いている前の車を待たない）。MZR 1＝救援の速さを対地 gv でなく体の速さ v で見る。MZH 1＝道をふさぐ前の車（SPX>0 の死んだ枝）の横向きの線を YHD に（道との向きの線は YHD 横向き・1.2 逆向きの2本）。0 で前のまま */
 /* 状態の名前（呼び出し元はまだ無い。測りと次の段の使う側用）：v<3 は stop、後ろ向き（beta>π/2）は back、beta がスピンの線超は spin、横滑りの線（atan(SPB)）超は slide、道との向きが 1.2 超は wrong、ほかは fwd。線は今使われている物（MZA で変わる） */
 function msName(k,m){m=m||motionState(k);if(m.v<3)return m.hd>1.2?'wrong':'stop';if(m.beta>Math.PI/2)return 'back';if(m.beta>(MZA?MZSP:SPNA))return 'spin';if(m.beta>Math.atan(SPB))return 'slide';return m.hd>1.2?'wrong':'fwd';}
 // 曲率・コーナー判定
