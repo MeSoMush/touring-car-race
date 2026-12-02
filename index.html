@@ -1363,7 +1363,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.34</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.674.35</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -10578,9 +10578,10 @@ const RSV_KEY='popkart_resume',RSV_L=8,RSV_X=new Set(['otTg' /* T894① 相手�
 function rsvOk(){const p=player();return sess==='race'&&!ssOn&&LAPS>=RSV_L&&LAPS<900&&(state==='race'||state==='paused'&&pausedFrom==='race')&&(!ROLL.on||ROLL.green)&&!!p&&!p.finished&&!p.dnf&&karts.length===8&&!bmk;} /* T1064⑨ 性能測定のレースは続きからに書かない */
 function rsvVal(v){if(v==null||typeof v!=='object')return typeof v==='function'?undefined:v;if(ArrayBuffer.isView(v)||v instanceof Set||v instanceof Map||v.isObject3D||v.isMaterial)return undefined;return v;}
 let rsvQ=0;function rsvSoon(){if(rsvQ)return;rsvQ=1;const f=()=>{rsvQ=0;rsvSave();};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1500});else setTimeout(f,0);} /* T425⑦ 周の変わり目のフレームで約55KB を書かない */
+const rsvCl=()=>CORN.length+':'+CORN.reduce((a,c)=>(a*31+c.apex*7+c.s)%1000003,0); /* T1173 角の並びの印（角の区切りを変えると変わる） */
 function rsvSave(){if(!rsvOk())return;try{const ks=karts.map(k=>{const o={};for(const n in k){if(RSV_X.has(n))continue;const v=rsvVal(k[n]);if(v!==undefined)o[n]=v;}return o;});
   const sc={};for(const n in SC){if(n==='g'||n==='ahead')continue;sc[n]=SC[n];}const p=player();
-  const d={v:1,rev:REV,ver:$('tsVer').textContent,at:Date.now(),set:localStorage.getItem('popkart')||'',LAPS,auto:autoPlay?1:0,watch:watchCam!=null?1:0,wr:watchRun?1:0,
+  const d={v:1,rev:REV,ver:$('tsVer').textContent,at:Date.now(),set:localStorage.getItem('popkart')||'',cl:rsvCl(),LAPS,auto:autoPlay?1:0,watch:watchCam!=null?1:0,wr:watchRun?1:0,
     order:karts.map(k=>{const i=DRIVERS.findIndex(x=>x.name===k.dr.name);return i<0?playerChoice:i;}),evSkill,evSet,evDrv,evCar,evCls,gridInfo,
     raceTime,raceT0,env:ENV,rub:Array.from(RUB,x=>+x.toFixed(3)),pud:PUD.map(q=>+q.a.toFixed(2)),sc,fcy:{...FCY},roll:{...ROLL},
     phv:PHYV,cup:CUP?JSON.parse(JSON.stringify(CUP)):null, /* T789 選手権の中身と物理の版も */fast:fastLap?{t:fastLap.t,id:fastLap.k.id}:null,fin:finishOrder.map(k=>k.id),crash:crashTimes.slice(),rw:rwCount,ks,drs:[drsLap,drsCw,drsOn0], /* T945 DRS の「再開から2周」の数え */
@@ -10604,7 +10605,7 @@ function rsvResume0(d){
   newEvent();evSkill=d.evSkill;evSet=d.evSet;evDrv=d.evDrv;evCar=d.evCar||CPU_CAR.slice();evCls=d.evCls;gridOrder=d.order.slice();gridInfo=d.gridInfo||null;ssOn=false;
   if(d.cup&&d.cup.r&&Array.isArray(d.cup.hist)&&(!d.cup.tour||cupHere(d.cup.r)))CUP=d.cup; /* T789 選手権の続き（newEvent が消した後に戻す） */
   rsvNow=true;try{startSession('race');}finally{rsvNow=false;}RDK.cf=karts; /* T917 続きからの後は出来事が後半だけ */
-  LAPS=d.LAPS;karts.forEach((k,i)=>{const o=d.ks[i];for(const n in o)k[n]=o[n];k.prevWheel=null;if(isForm())k.ci=FCI;}); /* T306 フォーミュラの番号が 10→12 に */
+  LAPS=d.LAPS;const clOk=d.cl===rsvCl(); /* T1173 角の番号で持つ覚えは、角の並びが保存した時と同じ時だけ戻す（印の無い古い保存も捨てる） */karts.forEach((k,i)=>{const o=d.ks[i];for(const n in o)k[n]=o[n];if(!clOk)for(const n of['crec','crecP','bmo','erCid','altC'])delete k[n];k.prevWheel=null;if(isForm())k.ci=FCI;}); /* T306 フォーミュラの番号が 10→12 に */
   raceTime=d.raceTime;raceT0=d.raceT0;Object.assign(ENV,d.env);for(let i=0;i<N;i++)RUB[i]=d.rub[i]||0;d.pud.forEach((a,i)=>{if(PUD[i])PUD[i].a=a;});
   Object.assign(SC,d.sc);SC.ahead=null;Object.assign(FCY,d.fcy);Object.assign(ROLL,d.roll);if(SC.on||SC.ret||SC.prk){scMesh();scPos();} /* T945 待機場所に止まった SC も描く */
   if(Array.isArray(d.drs)&&d.drs.length===3){[drsLap,drsCw,drsOn0]=d.drs;if(drsOn0)RDS.drs=1;} /* T945 DRS の「再開から2周」の数えを戻す（前は setupRace の 2周に戻って、SC 明けすぐに使えた） */
