@@ -1274,6 +1274,27 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 @media (max-height:520px) and (min-width:700px){.u2rows{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--u2n,6),auto);grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start}
  .u2 .u2r>.seg.u2v{width:clamp(110px,33%,140px)}.u2 .u2r>.label{flex-basis:120px;font-size:12.5px;line-height:1.3}.u2a{width:28px}
  body.touch #setup .u2 .u2r .label .qj,#setup .u2 .u2r .label .qj{font-size:9.5px;padding:1px 4px;margin:0 0 0 4px;line-height:1.3;min-height:0}} /* 縦の低い横長（スマホ横）は行を2列に：左の列を上から下、次に右の列 */
+
+/* ================= T1215 GARAGE の2段（札の一覧 → 分類） ================= */
+#setup.u2g #garTabs,#setup.u2g #garSub{display:none!important}
+#garHome{display:flex;flex-direction:column;gap:8px;min-width:0}#garHome[hidden],#garPgHd>.u2hd[hidden]{display:none!important}
+#garHome>#garTop{border-top:0;padding-top:0;order:0}#garHome>.u2list{order:2}#garHome>#recLine{order:1}
+#garHome .u2list{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));margin:0;padding:0}#garHome .u2card{min-height:0;padding:8px 12px}
+#garHome .u2card>b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;font-size:15px;letter-spacing:0;line-height:1.25}
+#garHome .u2card>.u2s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#garHome>#garTop{grid-template-columns:auto 1fr auto!important}#garHome>#garTop>*{grid-column:auto!important}
+#gtab0[data-u2show="drv"] #chars{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#gtab0[data-u2show="car"] #carSeg .cpT{height:40px!important}
+#garPgHd .u2hd{margin:0}
+#gtab0[data-u2show="car"]>[data-u2p]:not([data-u2p="car"]),#gtab0[data-u2show="cls"]>[data-u2p]:not([data-u2p="cls"]),#gtab0[data-u2show="drv"]>[data-u2p]:not([data-u2p="drv"]),#gtab0[data-u2show="col"]>[data-u2p]:not([data-u2p="col"]){display:none!important}
+#gtab0[data-u2show="car"] #carSeg{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;align-items:stretch;padding-bottom:6px;scrollbar-width:thin}
+#gtab0[data-u2show="car"] #carSeg>button{flex:0 0 118px!important}
+#gtab0[data-u2show="car"] #carSeg>.cgH{flex:0 0 auto!important;width:auto!important;margin:0!important;writing-mode:vertical-rl;text-orientation:upright;font-size:11px;letter-spacing:0;padding:2px 3px;border-left:2px solid var(--gold);color:var(--muted);white-space:nowrap;align-self:stretch}
+#gtab0[data-u2show="car"] #carNote:not([hidden]):not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.u2 .u2r>canvas{flex:1 0 100%;max-width:440px;height:auto}
+@media (max-height:520px){#garHome{gap:4px}#garHome .u2card{min-height:0;padding:6px 10px}
+#garHome .u2list{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}#garHome .u2card>b{font-size:14px}#garHome .u2card>.u2s{font-size:11px;line-height:1.35;-webkit-line-clamp:1}
+#gtab0[data-u2show="drv"] #chars{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin}#gtab0[data-u2show="car"] #carSeg>button{flex-basis:104px!important}}
 </style>
 
 <div id="game"><canvas id="gl"></canvas></div>
@@ -1409,7 +1430,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.704.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.705.0</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -1454,7 +1475,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
     <p class="kbh kbhK tsk">↑↓ ←→ で選んで Enter　Esc 戻る</p><p class="kbh kbhP tsk">十字キーで選んで A　B 戻る　START 次へ</p>
   </div>
   <section id="setup" class="panel" hidden>
-    <h2>GARAGE<small>車・設定</small><small class="kbh kbhK">↑↓ 項目　←→ 選ぶ　Q E タブ　H 説明　F ☆　Esc <span id="kbhEsc">決定</span></small><small class="kbh kbhP">十字 項目・選ぶ　LB RB タブ　Y 説明　X ☆　B 戻る・閉じる　START 決定・次へ</small><button class="tsB" id="hintBtn" type="button" aria-pressed="false">説明を隠す</button></h2>
+    <h2>GARAGE<small>車・設定</small><small class="kbh kbhK">↑↓ 項目　←→ 選ぶ　Enter 開く　Q E 隣の分類　H 説明　F ☆　Esc <span id="kbhEsc">決定</span></small><small class="kbh kbhP">十字 項目・選ぶ　A 開く　LB RB 隣の分類　Y 説明　X ☆　B 戻る・閉じる　START 決定・次へ</small><button class="tsB" id="hintBtn" type="button" aria-pressed="false">説明を隠す</button></h2>
     <div id="qsAdv" hidden></div>
     <div id="specBox"></div>
     <div id="garTop"><div class="label">遊びやすさ<span class="hint">かんたん＝<b>審判なし（接触しても IP は付かない）</b>・摩耗なし・ダメージは見た目だけ・大クラッシュなし・アシスト強・CPU やさしい・中団スタート・おすすめのセッティング／ほんかく＝審判あり・摩耗とダメージあり・大クラッシュあり・アシスト標準・CPU ふつう・最後尾</span></div><div class="seg" id="presetSeg"><button type="button" data-v="0">かんたん</button><button type="button" data-v="1">ほんかく</button></div><button type="button" class="mini" id="advBtn" aria-expanded="false">くわしい設定</button></div>
@@ -9939,7 +9960,7 @@ addEventListener('keydown',e=>{if(optOn()&&!$('helpScreen').hidden&&$('keyScreen
   if(state==='title'){if(tStage===0){enterMenu();e.preventDefault();return;}
     if(flStep&&!setupOpen&&$('helpScreen').hidden&&$('aboutScreen').hidden){const f=$('flow'),a=document.activeElement; /* ②遊び方・③コース */
       if(e.code==='Escape'||e.code==='Backspace'){flBackGo();e.preventDefault();}else if(/^Arrow/.test(e.code)){flArrow(e.code);e.preventDefault();} /* T642⑧ */else if(e.code==='Enter'||e.code==='Space'){if(f.contains(a)&&a.tagName==='BUTTON')a.click();else navMove(f,1);e.preventDefault();}return;}
-    if(e.code==='Escape'||e.code==='Backspace'&&!setupOpen&&$('helpScreen').hidden&&catCur!=='top'){if(!$('helpScreen').hidden)closeHelp();else if(!setupOpen&&catCur!=='top')catUp();else garEsc();return;} /* 入口の中なら入口の一覧へ戻る */
+    if(e.code==='Escape'||e.code==='Backspace'&&!setupOpen&&$('helpScreen').hidden&&catCur!=='top'){if(!$('helpScreen').hidden)closeHelp();else if(!setupOpen&&catCur!=='top')catUp();else u2GarBack();return;} /* 入口の中なら入口の一覧へ戻る */
     if(!setupOpen&&$('helpScreen').hidden&&(e.code==='ArrowUp'||e.code==='ArrowDown')){menuMove(e.code==='ArrowUp'?-1:1);e.preventDefault();}
     else if(!setupOpen&&$('helpScreen').hidden&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){menuSide(e.code==='ArrowLeft'?-1:1);e.preventDefault();}
     else if(!$('helpScreen').hidden){if(/^Arrow/.test(e.code)){helpNav(/Up|Left/.test(e.code)?-1:1);e.preventDefault();}} /* T642② 前はタイトルから開くと矢印が効かなかった */
@@ -12015,7 +12036,7 @@ function titlePad(edge){const any=[0,1,2,3,8,9,12,13].some(i=>edge(i));
   if(!$('sndScreen').hidden){const ab=$('sndScreen');if(edge(1))sndClose();else if(edge(12)||edge(14))navMove(ab,-1);else if(edge(13)||edge(15))navMove(ab,1);else if(edge(0)){const a=document.activeElement;if(ab.contains(a)&&a.tagName==='BUTTON')a.click();}return;}  
   if(!$('keyScreen').hidden){keyPad(edge);return;}
   if(!$('helpScreen').hidden){helpPad(edge);return;}
-  if(setupOpen){const se=$('setup');if(edge(3)){garRowQJ();return;}if(edge(2)){const a=document.activeElement,b=a&&a.closest&&a.closest('#carSeg button');if(b){const ci=+b.dataset.v;cpFavT(ci);const nb=$('carSeg').querySelector('button[data-v="'+ci+'"]');if(nb)try{nb.focus({preventScroll:true});}catch(_){}return;}} /* T642③ パッドの X＝お気に入り（☆） */if(edge(1))garEsc();else if(edge(4))garTabStep(-1);else if(edge(5))garTabStep(1);else if(edge(14))garSide(-1);else if(edge(15))garSide(1);else if(edge(12))garNav(-1);else if(edge(13))garNav(1);else if(edge(0)){const a=document.activeElement;if(se.contains(a))a.click();}else if(edge(9))$('setupClose').click();return;}
+  if(setupOpen){const se=$('setup');if(edge(3)){garRowQJ();return;}if(edge(2)){const a=document.activeElement,b=a&&a.closest&&a.closest('#carSeg button');if(b){const ci=+b.dataset.v;cpFavT(ci);const nb=$('carSeg').querySelector('button[data-v="'+ci+'"]');if(nb)try{nb.focus({preventScroll:true});}catch(_){}return;}} /* T642③ パッドの X＝お気に入り（☆） */if(edge(1))u2GarBack();else if(edge(4))garTabStep(-1);else if(edge(5))garTabStep(1);else if(edge(14))garSide(-1);else if(edge(15))garSide(1);else if(edge(12))garNav(-1);else if(edge(13))garNav(1);else if(edge(0)){const a=document.activeElement;if(se.contains(a))a.click();}else if(edge(9))$('setupClose').click();return;}
   if(edge(1)&&catCur!=='top')catUp();else if(edge(12))menuMove(-1);else if(edge(13))menuMove(1);else if(edge(14))menuSide(-1);else if(edge(15))menuSide(1);else if(edge(0)){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('mi'))a.click();else menuFocus(catCur==='top'?'goBtn':CATF[catCur]);}else if(edge(9))padStart();} /* T556⑤ 入口に関係なく startBtn を押していた */
 function padStart(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('mi')&&!a.disabled&&a.getClientRects().length){a.click();return;}const b=catCur==='top'?null:$(CATF[catCur]);if(b&&!b.disabled&&b.getClientRects().length){b.click();return;}if(catCur==='top'){$('goBtn').click();return;}menuFocus(CATF[catCur]);toast('このコースでは使えない。↑↓ で選んでください');tone(240,.1,'square',.1);}
 layInit();$('tsTip').textContent=tipTx(TIPS[0]);rsvUi();try{if(sessionStorage.getItem('popkart_rsv')){sessionStorage.removeItem('popkart_rsv');rsvRe=1;setTimeout(rsvResume,200);}else if(!localStorage.getItem('popkart_cupT')&&rsvBack()){location.reload();throw 0;}else if(sessionStorage.getItem('popkart_rsvbk')){sessionStorage.removeItem('popkart_rsvbk');setTimeout(()=>{toast('「続きから」の前の走りの設定（セッティング・アシスト・レースの決まり）に戻しました');toastTimer=4;},600);} /* T1064⑩ 読み込み直した後に一言（総点検の画面の5） */ /* T1064⑩ 続きからのレースの途中でページを閉じた時も、次に開いた時に戻す（カップ戦の続きがある時は戻さない＝読み込み直しで続きが消えないように） */}catch(_){}try{const t=JSON.parse(localStorage.getItem('popkart_cupT')||'null');if(t){localStorage.removeItem('popkart_cupT');setTimeout(()=>cupBoot(t),300);}}catch(_){} /* カップ戦の続き */$('tsCourse').textContent=CRSN+(P2P?'　ステージ ':'　全長 ')+(SLEN/1000).toFixed(2)+'km';
@@ -12244,50 +12265,58 @@ function u2Row(r){if(r.classList.contains('u2r'))return r;r.classList.add('u2r')
       b.addEventListener('click',e=>{e.stopPropagation();r.classList.remove('u2x');u2Step(sg,d,false);});return b;};
     sg.before(mk('‹',-1,'前の値'));sg.after(mk('›',1,'次の値'));}
   if(!r.querySelector('.seg,select,button:not(.qj)'))r.classList.add('u2note');return r;}
-function u2Make(root,groups,o){o=o||{};const sum=o.sum||(r=>typeof gfVal==='function'?gfVal(r):''),scr=o.scroller||root;
+function u2Make(root,groups,o){o=o||{};const sum=o.sum||(r=>typeof gfVal==='function'?gfVal(r):''),scr=o.scroller||root,pRoot=o.pageAt||root;
+  /* T1215 広げた形（GARAGE）：o.listAt＝札の一覧の置き場・o.hdAt＝分類の見出しの置き場・o.pageAt＝行を移す分類の画面の置き場（どれも省くと root）。
+     groups の1つは {n,rows}（行を移す）のほかに {n,ext:1,vis(),sum(),stops(),side(d)}（既にある画面を onOpen で出す）・{n,act(),vis(),sum()}（押すと act）。
+     o.onOpen(i,U)・o.onHome(U)・o.homeStops()（一覧の上の行）・o.side(d)（一覧の上・既にある画面の ←→） */
   root.classList.add('u2');const list=document.createElement('div');list.className='u2list';
   const page=document.createElement('div');page.className='u2page';page.hidden=true;
-  const hd=document.createElement('div');hd.className='u2hd';hd.innerHTML='<button type="button" class="u2back">‹ 一覧へ</button><b class="u2ttl"></b><span class="u2pos"></span>';page.appendChild(hd);
-  const U={cur:-1,last:0,list,page};
+  const hd=document.createElement('div');hd.className='u2hd';hd.innerHTML='<button type="button" class="u2back">‹ 一覧へ</button><b class="u2ttl"></b><span class="u2pos"></span>';
+  const U={cur:-1,last:0,list,page,hd};
   const G=groups.map((g,i)=>{const c=document.createElement('button');c.type='button';c.className='u2card';c.innerHTML='<b></b><span class="u2s"></span>';c.firstChild.textContent=g.n;
-    c.addEventListener('click',e=>open(i,e.detail===0||document.body.classList.contains('kbnav')));list.appendChild(c);
-    const pg=document.createElement('div');pg.className='u2rows';pg.hidden=true;for(const r of g.rows)if(r)pg.appendChild(u2Row(r));page.appendChild(pg);return {g,c,pg};});
-  root.prepend(list,page);
+    c.addEventListener('click',e=>{if(g.act){g.act(e);return;}open(i,e.detail===0||document.body.classList.contains('kbnav'));});list.appendChild(c);
+    let pg=null;if(g.rows){pg=document.createElement('div');pg.className='u2rows';pg.hidden=true;for(const r of g.rows)if(r)pg.appendChild(u2Row(r));}return {g,c,pg};});
+  if(o.hdAt){o.hdAt.appendChild(hd);hd.hidden=true;}else page.appendChild(hd);for(const x of G)if(x.pg)page.appendChild(x.pg);
+  if(o.listAt||o.pageAt){(o.listAt||root).appendChild(list);pRoot.prepend(page);}else root.prepend(list,page);
   const vis=()=>G.map((x,i)=>i).filter(i=>!G[i].c.hidden);
-  const collapse=()=>{for(const r of root.querySelectorAll('.u2r.u2x'))r.classList.remove('u2x');};
-  function sync(){for(const x of G){const rs=[...x.pg.children].filter(u2Shown),h=!rs.some(r=>!r.classList.contains('u2note'));if(x.c.hidden!==h)x.c.hidden=h;
-      const t=rs.map(sum).filter(Boolean).join('・'),el=x.c.lastChild;if(el.textContent!==t){el.textContent=t;x.c.title=x.g.n+'：'+t;}}
-    for(const sg of root.querySelectorAll('.seg.u2v')){const bs=u2Opts(sg),i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'),L=sg.previousElementSibling,R=sg.nextElementSibling;
+  const collapse=()=>{for(const r of pRoot.querySelectorAll('.u2r.u2x'))r.classList.remove('u2x');};
+  function sync(){for(const x of G){let h;if(x.pg){const rs=[...x.pg.children].filter(u2Shown);h=!rs.some(r=>!r.classList.contains('u2note'))||(x.g.vis?!x.g.vis():false);
+        const t=rs.map(sum).filter(Boolean).join('・'),el=x.c.lastChild;if(el.textContent!==t){el.textContent=t;x.c.title=x.g.n+'：'+t;}}
+      else{h=x.g.vis?!x.g.vis():false;let t='';try{t=x.g.sum?String(x.g.sum()||''):'';}catch(_){}const el=x.c.lastChild;if(el.textContent!==t){el.textContent=t;x.c.title=x.g.n+(t?'：'+t:'');}}
+      if(x.c.hidden!==h)x.c.hidden=h;}
+    for(const sg of pRoot.querySelectorAll('.seg.u2v')){const bs=u2Opts(sg),i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'),L=sg.previousElementSibling,R=sg.nextElementSibling;
       if(L&&L.classList.contains('u2a')){const v=bs.length<2||i===0;if(L.disabled!==v)L.disabled=v;}
       if(R&&R.classList.contains('u2a')){const v=bs.length<2||i===bs.length-1;if(R.disabled!==v)R.disabled=v;}}
-    for(const x of G){const n=String(Math.max(1,Math.ceil([...x.pg.children].filter(u2Shown).length/2)));if(x.pg.style.getPropertyValue('--u2n')!==n)x.pg.style.setProperty('--u2n',n);}
-    if(U.cur>=0){const v=vis(),t=(v.indexOf(U.cur)+1)+' / '+v.length,p=hd.lastChild;if(p.textContent!==t)p.textContent=t;}
+    for(const x of G)if(x.pg){const n=String(Math.max(1,Math.ceil([...x.pg.children].filter(u2Shown).length/2)));if(x.pg.style.getPropertyValue('--u2n')!==n)x.pg.style.setProperty('--u2n',n);}
+    if(U.cur>=0){const v=vis().filter(i=>!G[i].g.act),t=(v.indexOf(U.cur)+1)+' / '+v.length,p=hd.lastChild;if(p.textContent!==t)p.textContent=t;}
     if(o.onSync)o.onSync(U);}
-  function stops(){if(U.cur<0)return vis().map(i=>G[i].c);const out=[];
-    for(const r of [...G[U.cur].pg.children].filter(u2Shown))for(const el of r.querySelectorAll('.seg,select,button')){if(el.closest('.label')||el.classList.contains('u2a'))continue;
+  function stops(){if(U.cur<0)return (o.homeStops?o.homeStops():[]).concat(vis().map(i=>G[i].c));const x=G[U.cur];if(!x.pg)return x.g.stops?x.g.stops():[];const out=[];
+    for(const r of [...x.pg.children].filter(u2Shown))for(const el of r.querySelectorAll('.seg,select,button')){if(el.closest('.label')||el.classList.contains('u2a'))continue;
       if(el.classList.contains('seg')){if(el.classList.contains('u2v')){const bs=u2Opts(el),p=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0];if(p)out.push(p);}continue;}
       if(el.parentElement.classList.contains('u2v'))continue;if(el.getClientRects().length&&!el.disabled)out.push(el);}
     return out;}
   function foc(el){if(!el)return;document.body.classList.add('kbnav');try{el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}catch(_){}}
-  function open(i,f){if(!G[i])return;collapse();U.cur=i;U.last=i;list.hidden=true;page.hidden=false;G.forEach((x,j)=>{if(x.pg.hidden!==(j!==i))x.pg.hidden=j!==i;});hd.querySelector('.u2ttl').textContent=G[i].g.n;
-    scr.scrollTop=0;sync();if(o.onOpen)o.onOpen(i,U);if(f)foc(stops()[0]||hd.firstChild);tone(760,.04,'square',.07);}
-  function home(f){collapse();const was=U.cur;U.cur=-1;page.hidden=true;list.hidden=false;sync();scr.scrollTop=0;
+  function open(i,f){const x=G[i];if(!x||x.g.act)return;collapse();U.cur=i;U.last=i;list.hidden=true;if(o.hdAt)hd.hidden=false;page.hidden=!x.pg;G.forEach((y,j)=>{if(y.pg&&y.pg.hidden!==(j!==i))y.pg.hidden=j!==i;});hd.querySelector('.u2ttl').textContent=x.g.n;
+    if(o.onOpen)o.onOpen(i,U);scr.scrollTop=0;sync();if(f)foc(stops().find(e=>e!==hd.firstChild)||hd.firstChild);tone(760,.04,'square',.07);}
+  function home(f){collapse();const was=U.cur;U.cur=-1;page.hidden=true;if(o.hdAt)hd.hidden=true;list.hidden=false;if(o.onHome)o.onHome(U);sync();scr.scrollTop=0;
     if(f){const x=G[was>=0?was:U.last];foc(x&&!x.c.hidden?x.c:stops()[0]);}}
-  function back(){if(root.querySelector('.u2r.u2x')){collapse();return true;}if(U.cur<0)return false;home(true);tone(520,.04,'square',.07);return true;}
-  function cur(st){const a=document.activeElement;let i=st.indexOf(a);if(i<0&&a&&a.closest){const sg=a.closest('.seg.u2v');if(sg)i=st.findIndex(x=>x.parentElement===sg);}return i;}
-  function nav(d){const st=stops();if(!st.length)return;let i=cur(st);
-    if(U.cur<0&&i>=0){const t0=st[0].offsetTop,cols=Math.max(1,st.filter(c=>c.offsetTop===t0).length);let n=i+d*cols;
-      if(n>=st.length)n=Math.floor(i/cols)<Math.floor((st.length-1)/cols)?st.length-1:i;if(n<0)n=i;if(n!==i){foc(st[n]);tone(880,.03,'square',.06);}return;}
+  function back(){if(pRoot.querySelector('.u2r.u2x')){collapse();return true;}if(U.cur<0)return false;home(true);tone(520,.04,'square',.07);return true;}
+  function cur(st){const a=document.activeElement;let i=st.indexOf(a);if(i<0&&a&&a.closest){const g=a.closest('.seg,.chars,.sw,.numc');if(g)i=st.findIndex(x=>x.parentElement===g||g.contains(x));}return i;}
+  function nav(d){const st=stops();if(!st.length)return;let i=cur(st);const a=st[i];
+    if(U.cur<0&&a&&a.classList.contains('u2card')){const cs=st.filter(e=>e.classList.contains('u2card')),ci=cs.indexOf(a),t0=cs[0].offsetTop,cols=Math.max(1,cs.filter(c=>c.offsetTop===t0).length);let n=ci+d*cols;
+      if(n<0){const k=st.indexOf(cs[0])-1;if(k>=0){foc(st[k]);tone(880,.03,'square',.06);}return;}
+      if(n>=cs.length)n=Math.floor(ci/cols)<Math.floor((cs.length-1)/cols)?cs.length-1:ci;if(n!==ci){foc(cs[n]);tone(880,.03,'square',.06);}return;}
     i=i<0?(d>0?0:st.length-1):(i+d+st.length)%st.length;foc(st[i]);tone(880,.03,'square',.06);}
   function side(d){const a=document.activeElement;if(!a||!root.contains(a)){nav(d);return;}
-    if(U.cur<0){const st=stops(),i=st.indexOf(a),n=i+d;if(i>=0&&n>=0&&n<st.length){foc(st[n]);tone(880,.03,'square',.06);}return;}
+    if(U.cur<0){if(a.classList.contains('u2card')){const st=vis().map(i=>G[i].c),i=st.indexOf(a),n=i+d;if(i>=0&&n>=0&&n<st.length){foc(st[n]);tone(880,.03,'square',.06);}}else if(o.side)o.side(d);return;}
+    const x=G[U.cur];if(!x.pg){if(x.g.side)x.g.side(d);else if(o.side)o.side(d);return;}
     if(a.tagName==='SELECT'){const n=a.selectedIndex+d;if(n>=0&&n<a.options.length){a.selectedIndex=n;a.dispatchEvent(new Event('change',{bubbles:true}));tone(880,.03,'square',.06);}return;}
     const sg=a.closest('.seg.u2v');if(sg){u2Step(sg,d,true);return;}
-    const r=a.closest('.u2r');if(r){const bs=stops().filter(x=>x.closest('.u2r')===r),n=bs[bs.indexOf(a)+d];if(n){foc(n);tone(880,.03,'square',.06);}}}
-  function sec(d){if(U.cur<0){nav(d);return;}const v=vis();if(!v.length)return;const k=v.indexOf(U.cur);open(v[((k<0?0:k)+d+v.length)%v.length],true);}
+    const r=a.closest('.u2r');if(r){const bs=stops().filter(y=>y.closest('.u2r')===r),n=bs[bs.indexOf(a)+d];if(n){foc(n);tone(880,.03,'square',.06);}}}
+  function sec(d){const v=vis().filter(i=>!G[i].g.act);if(U.cur<0||!v.length){if(U.cur<0)nav(d);return;}const k=v.indexOf(U.cur);open(v[((k<0?0:k)+d+v.length)%v.length],true);}
   hd.firstChild.addEventListener('click',()=>{home(true);tone(520,.04,'square',.07);});
-  root.addEventListener('click',e=>{if(u2pass)return;const t=e.target;if(!t||!t.closest)return;
-    if(!hideHint){const l=t.closest('.u2r>.label');if(l&&!t.closest('.qj')&&l.querySelector('.hint')){l.classList.toggle('open');return;}} /* 「説明を出す」の時も、OPTIONS の行は名前を押して説明を開く */
+  pRoot.addEventListener('click',e=>{if(u2pass)return;const t=e.target;if(!t||!t.closest)return;
+    if(!hideHint){const l=t.closest('.u2r>.label');if(l&&!t.closest('.qj')&&l.querySelector('.hint')){l.classList.toggle('open');return;}} /* 「説明を出す」の時も、2段の画面の行は名前を押して説明を開く */
     let b=t.closest('.seg.u2v>button');const sg0=!b&&t.classList&&t.classList.contains('u2v')?t:null;if(!b&&!sg0)return;const r=(b||sg0).closest('.u2r');if(!r)return;
     if(sg0){collapse();r.classList.add('u2x');return;}
     const on=b.getAttribute('aria-pressed')==='true',user=e.isTrusted||b===document.activeElement;if(!user)return; /* ほかの処理がボタンを押す時（おすすめでまとめて変える等）はそのまま通す */
@@ -12316,6 +12345,54 @@ try{(()=>{if(typeof MutationObserver!=='function'||!document.querySelector)retur
   optU2=u2Make(tab,groups,{scroller:$('setup')});
   let was=false;new MutationObserver(()=>{const on=document.body.classList.contains('optOn');if(on&&!was){const p=$('u2PreRow');if(p)p.hidden=state!=='title';optU2.home(false);}was=on;}).observe(document.body,{attributes:true,attributeFilter:['class']}); /* 開くたびに札の一覧から */
   optNav=d=>optU2.nav(d);optSide=d=>optU2.side(d);optSec=d=>optU2.sec(d);})();}catch(e){console.warn('u2',e);optU2=null;}
+/* ================= T1215 GARAGE を2段に（札の一覧 → その分類の中身。OPTIONS と同じ部品 u2Make） =================
+   札：車種／カテゴリー・クラス／ドライバー／マイカラー（①車のタブの部品を分けて出す）・駆動とギア〜エンジン（セッティングの行を「名前 ‹ 値 ›」に）・チューン／おすすめ／保存（今の画面のまま）。
+   「遊びやすさ」と「くわしい設定」は札の一覧の上に1回だけ（前は各タブの下）。タブの帯と小さなタブは出さない（setGarTab・garTab の仕組みはそのまま使う）。 */
+let garU2=null;
+function u2GarBack(){if(garU2&&setupOpen&&!optOn()&&garU2.back())return;garEsc();} /* Esc・パッド B：広げた行を畳む → 札の一覧へ → 今までの「戻る・決定」 */
+try{(()=>{if(typeof MutationObserver!=='function'||!document.querySelector)return;const S=$('setup'),t0=$('gtab0'),t1=$('gtab1');if(!S||!t0||!t1||typeof GFOLD==='undefined'||!GFOLD[1])return;
+  const sgt0=setGarTab,gNav0=garNav,gSide0=garSide,gStops0=garStops,os0=openSetup;
+  const home=document.createElement('div');home.id='garHome';const top=$('garTop'),rec=$('recLine');if(top)home.appendChild(top);if(rec)home.appendChild(rec);
+  const hdAt=document.createElement('div');hdAt.id='garPgHd';$('garSub').after(home,hdAt);
+  /* ①車のタブの部品の分け方（data-u2p）：car＝車種・cls＝カテゴリー・クラス・速さの決まり・drv＝ドライバー・col＝マイカラー */
+  for(const c of [...t0.children]){const nx=c.nextElementSibling;const k=c.classList.contains('cfDrv')?'drv':c.classList.contains('cfCol')?'col':(c.classList.contains('cfCls')||c.id==='catSeg'||(nx&&nx.id==='catSeg'))?'cls':'car';c.dataset.u2p=k;}
+  /* セッティングの行（見出しの折りたたみの中）を名前で集める */
+  const all=[];for(const c of [...t1.children]){if(c.tagName==='DETAILS'){for(const d of [...c.children])if(d.tagName==='DIV')all.push(...d.children);}else if(c.tagName==='DIV'&&c.classList.contains('setrow'))all.push(...c.children);}
+  const rows=new Map(),left=new Set(all);for(const r of all){const k=gfLab(r);if(k&&!rows.has(k))rows.set(k,r);}
+  const take=ns=>{const out=[];for(const n of ns){const r=rows.get(n);if(r&&left.has(r)){left.delete(r);out.push(r);}}return out;};
+  const L=n=>{const g=GFOLD[1].find(x=>x[0]===n);return g?g[1]:[];};
+  const tabOn=t=>{const b=$('garTabs').querySelector('[data-t="'+t+'"]');return !!b&&!b.hidden;};
+  const pv=id=>{const e=$(id);const b=e&&[...e.querySelectorAll('button[aria-pressed="true"]')].find(x=>getComputedStyle(x).display!=='none');return b?b.textContent.replace(/☆|★/g,'').replace(/\s+/g,' ').trim():'';};
+  const gs=()=>{const st=gStops0().filter(e=>!e.closest('#garHome')&&!e.closest('#setup>.row'));return st;}; /* 既にある画面の止まり場所（下の「戻る・次へ」は除く。マウスとパッドの START で） */
+  const ext=(n,t,k,sm)=>({n,ext:1,tab:t,k,vis:()=>tabOn(t),sum:sm,stops:gs});
+  const groups=[
+    ext('車種',0,'car',()=>{const b=$('cpCard')&&$('cpCard').querySelector('b');return (b?b.textContent.trim():'')+(pv('catSeg')?'（'+pv('catSeg')+'）':'');}),
+    ext('カテゴリー・クラス',0,'cls',()=>[pv('catSeg'),$('ccSeg')&&!$('ccSeg').hidden?pv('ccSeg'):'',pv('bopSeg')].filter(Boolean).join('・')),
+    ext('ドライバー',0,'drv',()=>{const b=$('chars')&&$('chars').querySelector('[aria-pressed="true"]');if(!b)return '';const n=b.querySelector(':scope>span:not(.face):not(.cls)'),t=b.querySelector('.trt');return [n&&n.textContent.trim(),t&&t.textContent.trim()].filter(Boolean).join('・');}),
+    ext('マイカラー',0,'col',()=>{const n=$('numV');return 'ゼッケン '+(n?n.textContent.trim():'');}),
+    {n:'駆動とギア',rows:take([...L('駆動とギア'),'電子制御デフ'])},{n:'タイヤ',rows:take(L('タイヤ'))},{n:'足回り',rows:take(L('足回り'))},{n:'空力とブレーキ',rows:take(L('空力とブレーキ'))},{n:'エンジン',rows:take(L('エンジン'))}];
+  if(left.size)groups.push({n:'そのほか',rows:[...left]});
+  groups.push(ext('チューン',6,null,()=>'吸排気・ECU・過給機・軽量化・補強・エアロ・タイヤ'),ext('おすすめ',5,null,()=>'車種と駆動方式の速い順・今の設定へのおすすめ'),ext('保存',7,null,()=>'今の設定を枠1〜4に保存・呼び出し'),
+    {n:'表示・操作・音',act:()=>optAny(),vis:()=>tabOn(3),sum:()=>'OPTIONS を開く'});
+  for(const c of [...t1.children])if(c.tagName==='DETAILS'||c.classList.contains('gfbar')||(c.classList.contains('setrow')&&!c.children.length))c.remove(); /* 行を移した後の空の折りたたみ・「全部開く」 */
+  S.classList.add('u2g');t1.classList.add('u2');
+  const hideTabs=()=>{for(let i=0;i<GTN;i++){const g=$('gtab'+i);if(!g.hidden)g.hidden=true;}};
+  garU2=u2Make(S,groups,{scroller:S,listAt:home,hdAt,pageAt:t1,
+    onOpen:(i)=>{const g=groups[i];home.hidden=true;if(g.ext&&g.tab===0)t0.dataset.u2show=g.k;else delete t0.dataset.u2show;sgt0(g.ext?g.tab:1);
+      if(g.k==='car')setTimeout(()=>{const b=$('carSeg')&&$('carSeg').querySelector('button[aria-pressed="true"]');if(b)try{b.scrollIntoView({block:'nearest',inline:'center'});}catch(_){}},0);},
+    onHome:()=>{home.hidden=false;delete t0.dataset.u2show;if(!optOn())hideTabs();},
+    homeStops:()=>{const out=[];let last=null;for(const el of home.querySelectorAll('button,select')){if(el.classList.contains('u2card')||el.classList.contains('qj')||!navOk(el))continue;const g=el.closest(GROW);if(g&&g===last)continue;last=g;
+      if(g){const p=[...g.querySelectorAll('button[aria-pressed="true"]')].find(navOk);out.push(p||el);}else out.push(el);}return out;},
+    side:d=>{const a=document.activeElement;if(a&&S.contains(a)&&(a.tagName==='SELECT'||a.closest(GROW)))gSide0(d);}});
+  /* 今までの入口（①車・予選の後のセッティング・読み込み直し）はそのまま：開いたら札の一覧から。タブを切り替える処理は一覧の間はタブを出さない */
+  setGarTab=function(n,f){sgt0(n,f);if(garU2&&garU2.cur<0&&!optOn())hideTabs();};
+  openSetup=function(){const r=os0.apply(this,arguments);if(garU2)garU2.home(false);return r;};
+  garNav=d=>garU2.nav(d);garSide=d=>garU2.side(d);garTabStep=d=>garU2.sec(d);
+  let was=false;new MutationObserver(()=>{const on=document.body.classList.contains('optOn');if(!on&&was&&setupOpen&&garU2&&garU2.cur<0)hideTabs();was=on;}).observe(document.body,{attributes:true,attributeFilter:['class']}); /* OPTIONS を閉じた時に GARAGE の一覧の後ろへタブを戻さない */
+  $('carNote')&&$('carNote').addEventListener('click',e=>{if(t0.dataset.u2show==='car'&&!e.target.closest('button,a'))$('carNote').classList.toggle('open');}); /* 車の説明は2行に畳み、押すと全部 */
+  $('carSeg')&&$('carSeg').addEventListener('wheel',e=>{const c=$('carSeg');if(t0.dataset.u2show!=='car'||Math.abs(e.deltaX)>Math.abs(e.deltaY)||c.scrollWidth<=c.clientWidth)return;c.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false}); /* 横に並べた車の札はホイールで横へ */
+  if(!S.hidden)garU2.home(false);else hideTabs();})();}catch(e){console.warn('u2g',e);garU2=null;}
+
 
 if(isTouch){const c=$('cstack');c.insertBefore($('pitwork'),$('tele'));c.appendChild($('toast'));} /* T380 スマホはトーストとピット作業も知らせの列に積む */
 
