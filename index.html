@@ -1232,6 +1232,7 @@ body.optOn #sysBar,body.optOn #sysVolPop,body.optOn #sysAsk{display:none!importa
 @media (max-height:400px){#sysBar .tbar-btn{height:calc(34px / var(--hs,1))!important;min-height:calc(34px / var(--hs,1));min-width:calc(34px / var(--hs,1))}#setup .label .qj{display:inline-flex;align-items:center;min-height:32px;margin-top:-9px;box-sizing:border-box}.carTools select{min-height:32px;font-size:13px;box-sizing:border-box}}
 
 /* ================= T1215 2段で選ぶ画面の部品（u2）：札の一覧 → その分類の中身。行は「名前 ‹ 今の値 ›」の1行 ================= */
+.tscreen:not(.optOnly)>#setup.u2g{scroll-padding-bottom:52px} /* 選んだ札・行が下に貼り付いた「戻る・次へ」の帯に隠れない（スマホ横で最後の札が半分隠れた） */
 .u2list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 2px 4px}
 .u2list[hidden],.u2page[hidden],.u2rows[hidden],.u2card[hidden]{display:none!important}
 .u2card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;min-height:104px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px;background:var(--night-2);color:var(--paper);cursor:pointer;font:inherit}
@@ -1430,7 +1431,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.706.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.706.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -12336,7 +12337,7 @@ function u2Make(root,groups,o){o=o||{};const sum=o.sum||(r=>typeof gfVal==='func
     for(const x of G)if(x.pg){const n=String(Math.max(1,Math.ceil([...x.pg.children].filter(u2Shown).length/2)));if(x.pg.style.getPropertyValue('--u2n')!==n)x.pg.style.setProperty('--u2n',n);}
     if(U.cur>=0){const v=vis().filter(i=>!G[i].g.act),t=(v.indexOf(U.cur)+1)+' / '+v.length,p=hd.lastChild;if(p.textContent!==t)p.textContent=t;}
     if(o.onSync)o.onSync(U);}
-  function stops(){if(U.cur<0)return (o.homeStops?o.homeStops():[]).concat(vis().map(i=>G[i].c));const x=G[U.cur];if(!x.pg)return x.g.stops?x.g.stops():[];const out=[];
+  function stops(){if(U.cur<0)return (o.homeStops?o.homeStops():[]).concat(vis().map(i=>G[i].c),o.tailStops?o.tailStops():[]);const x=G[U.cur];if(!x.pg)return x.g.stops?x.g.stops():[];const out=[];
     for(const r of [...x.pg.children].filter(u2Shown))for(const el of r.querySelectorAll('.seg,select,button')){if(el.closest('.label')||el.classList.contains('u2a'))continue;
       if(el.classList.contains('seg')){if(el.classList.contains('u2v')){const bs=u2Opts(el),p=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0];if(p)out.push(p);}continue;}
       if(el.parentElement.classList.contains('u2v'))continue;if(el.getClientRects().length&&!el.disabled)out.push(el);}
@@ -12351,7 +12352,7 @@ function u2Make(root,groups,o){o=o||{};const sum=o.sum||(r=>typeof gfVal==='func
   function nav(d){const st=stops();if(!st.length)return;let i=cur(st);const a=st[i];
     if(U.cur<0&&a&&a.classList.contains('u2card')){const cs=st.filter(e=>e.classList.contains('u2card')),ci=cs.indexOf(a),t0=cs[0].offsetTop,cols=Math.max(1,cs.filter(c=>c.offsetTop===t0).length);let n=ci+d*cols;
       if(n<0){const k=st.indexOf(cs[0])-1;if(k>=0){foc(st[k]);tone(880,.03,'square',.06);}return;}
-      if(n>=cs.length)n=Math.floor(ci/cols)<Math.floor((cs.length-1)/cols)?cs.length-1:ci;if(n!==ci){foc(cs[n]);tone(880,.03,'square',.06);}return;}
+      if(n>=cs.length){if(Math.floor(ci/cols)<Math.floor((cs.length-1)/cols))n=cs.length-1;else{const k=st.indexOf(cs[cs.length-1])+1;if(k>0&&k<st.length){foc(st[k]);tone(880,.03,'square',.06);return;}n=ci;}} /* 最後の段で ↓＝札の後ろの止まり場所（o.tailStops）へ */if(n!==ci){foc(cs[n]);tone(880,.03,'square',.06);}return;}
     i=i<0?(d>0?0:st.length-1):(i+d+st.length)%st.length;foc(st[i]);tone(880,.03,'square',.06);}
   function side(d){const a=document.activeElement;if(!a||!root.contains(a)){nav(d);return;}
     if(U.cur<0){if(a.classList.contains('u2card')){const st=vis().map(i=>G[i].c),i=st.indexOf(a),n=i+d;if(i>=0&&n>=0&&n<st.length){foc(st[n]);tone(880,.03,'square',.06);}}else if(o.side)o.side(d);return;}
@@ -12412,7 +12413,7 @@ try{(()=>{if(typeof MutationObserver!=='function'||!document.querySelector)retur
   const gs=()=>{const st=gStops0().filter(e=>!e.closest('#garHome')&&!e.closest('#setup>.row'));return st;}; /* 既にある画面の止まり場所（下の「戻る・次へ」は除く。マウスとパッドの START で） */
   const ext=(n,t,k,sm)=>({n,ext:1,tab:t,k,vis:()=>tabOn(t),sum:sm,stops:gs});
   const groups=[
-    ext('車種',0,'car',()=>{const b=$('cpCard')&&$('cpCard').querySelector('b');return (b?b.textContent.trim():'')+(pv('catSeg')?'（'+pv('catSeg')+'）':'');}),
+    Object.assign(ext('車種',0,'car',()=>{const b=$('cpCard')&&$('cpCard').querySelector('b');return (b?b.textContent.trim():'')+(pv('catSeg')?'（'+pv('catSeg')+'）':'');}),{vis:()=>tabOn(0)&&!document.body.classList.contains('form')}), /* フォーミュラは車の一覧を出さない（body.form）ので札も出さない。車は「カテゴリー・クラス」のクラスで選ぶ */
     ext('カテゴリー・クラス',0,'cls',()=>[pv('catSeg'),$('ccSeg')&&!$('ccSeg').hidden?pv('ccSeg'):'',pv('bopSeg')].filter(Boolean).join('・')),
     ext('ドライバー',0,'drv',()=>{const b=$('chars')&&$('chars').querySelector('[aria-pressed="true"]');if(!b)return '';const n=b.querySelector(':scope>span:not(.face):not(.cls)'),t=b.querySelector('.trt');return [n&&n.textContent.trim(),t&&t.textContent.trim()].filter(Boolean).join('・');}),
     ext('マイカラー',0,'col',()=>{const n=$('numV');return 'ゼッケン '+(n?n.textContent.trim():'');}),
@@ -12427,11 +12428,14 @@ try{(()=>{if(typeof MutationObserver!=='function'||!document.querySelector)retur
     onOpen:(i)=>{const g=groups[i];home.hidden=true;if(g.ext&&g.tab===0)t0.dataset.u2show=g.k;else delete t0.dataset.u2show;sgt0(g.ext?g.tab:1);
       if(g.k==='car')setTimeout(()=>{const b=$('carSeg')&&$('carSeg').querySelector('button[aria-pressed="true"]');if(b)try{b.scrollIntoView({block:'nearest',inline:'center'});}catch(_){}},0);},
     onHome:()=>{home.hidden=false;delete t0.dataset.u2show;if(!optOn())hideTabs();},
-    homeStops:()=>{const out=[];let last=null;for(const el of home.querySelectorAll('button,select')){if(el.classList.contains('u2card')||el.classList.contains('qj')||!navOk(el))continue;const g=el.closest(GROW);if(g&&g===last)continue;last=g;
+    homeStops:()=>{const out=[],hb=$('hintBtn');if(hb&&navOk(hb))out.push(hb);let last=null;for(const el of home.querySelectorAll('button,select')){if(el.classList.contains('u2card')||el.classList.contains('qj')||!navOk(el))continue;const g=el.closest(GROW);if(g&&g===last)continue;last=g;
       if(g){const p=[...g.querySelectorAll('button[aria-pressed="true"]')].find(navOk);out.push(p||el);}else out.push(el);}return out;},
+    tailStops:()=>[...S.querySelectorAll(':scope>.row button')].filter(navOk), /* 戻る・決定（次へ）・不具合報告。パッド・矢印だけでも届く */
     side:d=>{const a=document.activeElement;if(a&&S.contains(a)&&(a.tagName==='SELECT'||a.closest(GROW)))gSide0(d);}});
   /* 今までの入口（①車・予選の後のセッティング・読み込み直し）はそのまま：開いたら札の一覧から。タブを切り替える処理は一覧の間はタブを出さない */
-  setGarTab=function(n,f){sgt0(n,f);if(garU2&&garU2.cur<0&&!optOn())hideTabs();};
+  setGarTab=function(n,f){if(garU2&&setupOpen&&!optOn()){if(f){const i=groups.findIndex(g=>g.ext&&g.tab===n&&!g.k);if(i>=0&&!garU2.list.children[i].hidden){garU2.open(i,true);return;}} /* 一覧の「おすすめ … くわしく」など */
+      if(n===3&&!f&&typeof optAny==='function'){optAny();return;}} /* 読み込み直した後（公道の通行など OPTIONS の行）は OPTIONS を重ねて開く */
+    sgt0(n,f);if(garU2&&garU2.cur<0&&!optOn())hideTabs();};
   openSetup=function(){const r=os0.apply(this,arguments);if(garU2)garU2.home(false);return r;};
   garNav=d=>garU2.nav(d);garSide=d=>garU2.side(d);garTabStep=d=>garU2.sec(d);
   let was=false;new MutationObserver(()=>{const on=document.body.classList.contains('optOn');if(!on&&was&&setupOpen&&garU2&&garU2.cur<0)hideTabs();was=on;}).observe(document.body,{attributes:true,attributeFilter:['class']}); /* OPTIONS を閉じた時に GARAGE の一覧の後ろへタブを戻さない */
