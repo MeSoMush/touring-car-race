@@ -1431,7 +1431,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.708.1</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.708.2</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -8288,7 +8288,7 @@ function trfAvoid(k,u,lane,W){const sK=trfS(k),lo0=-W+1.4,hi0=W-1.4,iv=[];let sa
  for(const t of trfV(k)){if(!t.on||t.xs)continue; /* 横道の車は信号の所（sigCap）で見る */const ds=trfD(t.s-sK);if(ds<-(t.hz+2.5))continue;
   if(t.dir>0){if(ds>Math.max(30,(u-t.v)*4+30,t.hw?(u*u-t.v*t.v)/(2*HWBR)+60:0))continue;same=1;} /* 首都高は止まれる道のりより先まで見る */else if(ds>(k.trfP?(u+t.v)*1.6+20:(u+t.v)*4.5+30))continue;
   const w=t.hx+.95+(t.dir>0?(t.hw?HWSM+(ko&&Math.sign(t.lat-k.lat)===ko?Math.min(HWCX,HWCK*u*u*kmx):0):1):.9)+ /* T553 首都高：カーブで外へふくらむ側の一般車は、速さ²×曲がり具合に合わせて広く空ける（時速 200km 超えで半径 600m のカーブに入ると、ハンドルが追いつくまでに 1〜1.5m 外へ流れ、真ん中の車… */(t.dir<0&&CRS.free&&RAD[t.i]<40?1.2:0); /* 街の直角の角の対向車は広く */ /* 抜く時の横のゆとり 1m（0.6m では狙う点と車の位置のずれでこすった） */const lb=t.hw&&t.lnT!==t.ln?KPS*laneY(t.i,t.lnT):t.lat; /* 車線を変えようとしている一般車は、入る先の車線も塞ぐ */iv.push([Math.min(t.lat,lb)-w,Math.max(t.lat,lb)+w,t,ds]);}
- if(XSH&&CRS.trf&&!CRS.trf.hw)for(const t of TRF){if(!t.on||!t.xs||!t.hit||Math.abs(t.s)>=SGE+t.hz+1)continue;const i0=k.idx,dx=t.x-k.x,dz=t.z-k.z,ds=dx*FX[i0]+dz*FZ[i0];if(ds<-(t.hx+2.5)||ds>u*u/8+40)continue;const la=k.lat+dx*NX[i0]+dz*NZ[i0],o=t._xo||(t._xo={});Object.assign(o,{on:1,dir:1,v:XSV,hw:0,hx:t.hz,hz:t.hx,lat:la,latO:0,s:sK+ds,i:wrap(i0+Math.round(ds/SP)),ln:0,lnT:0,hit:1,xo:1});const w=o.hx+.95+1;iv.push([la-w,la+w,o,ds]);same=1;} /* T1163②-2 XSH：交差点の中に止まった横道の車（長さが道を横切る＝道の横の幅は車の長さの半分 hz） */
+ if(XSH&&CRS.trf&&!CRS.trf.hw)for(const t of TRF){if(!t.on||!t.xs||!t.hit||Math.abs(t.s)>=SGE+t.hz+1)continue;const i0=k.idx,dx=t.x-k.x,dz=t.z-k.z,ds=dx*FX[i0]+dz*FZ[i0];if(ds<-(t.hx+2.5)||ds>u*u/8+40)continue;const la=k.lat+dx*NX[i0]+dz*NZ[i0],o=t._xo||(t._xo={});Object.assign(o,{on:1,dir:1,v:XSV,hw:0,hx:t.hz,hz:t.hx,lat:la,latO:0,s:sK+ds,i:wrap(i0+Math.round(ds/SP)),ln:0,lnT:0,hit:1,xo:1});const w=o.hx+.95+.35;iv.push([la-w,la+w,o,ds]);same=1;} /* T1163 横道の車は帯が広い。ゆとりを詰め、空いた側を抜ける */ /* T1163②-2 XSH：交差点の中に止まった横道の車（長さが道を横切る＝道の横の幅は車の長さの半分 hz） */
  const hwH=CRS.trf&&CRS.trf.hw?hwPass(k,u,lane,lo0,hi0,gk):null; /* T821 */
  if(!iv.length){k.trfP=0;return {l:hwH??lane,c:1e9};}
  iv.sort((a,b)=>a[0]-b[0]);const mkG=f=>{const g=[];let x=lo0;for(const v of iv){if(f&&!f(v))continue;if(v[0]>x)g.push([x,Math.min(v[0],hi0)]);x=Math.max(x,v[1]);if(x>=hi0)break;}if(x<hi0)g.push([x,hi0]);return g;};
