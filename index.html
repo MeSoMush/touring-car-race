@@ -1431,7 +1431,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.709.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.709.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -8388,28 +8388,64 @@ function sprayStep(k,g,on,fx,fz,dt){const RS=RSF[rsCur]||RSF[0],w=ENV.wet*(RS.wk
 /* T375 後半 フロントガラスの雨粒とワイパー（運転席・車載視点だけ。… */
 const WS={cv:null,cx:null,d:[],t:0,ph:-1,sd:12345,on:false,w:0,h:0,acc:0};
 function wsRnd(){WS.sd=(WS.sd*16807)%2147483647;return WS.sd/2147483647;}
-function wsStep(dt){const e=ENV,p=plrSafe();
+let WIPW=1,WIPA=2.6,WIPY=.075,WIPK=.14; /* T1219 ワイパー：WIPW＝1往復の秒、WIPA＝振る角度（rad）、WIPY＝軸の高さ（ガラスの付け根から m。低いとダッシュの縁に隠れて止まった腕が見えない）、WIPK＝止まる位置の上向きの角度（rad）。止まっている間の長さは雨の強さで（強い雨は続けて） */
+function wsStep(dt){const e=ENV;
   if(!WS.cv){try{WS.cv=document.getElementById('wsc');WS.cx=WS.cv&&WS.cv.getContext&&WS.cv.getContext('2d');}catch(_){WS.cx=null;}if(!WS.cx){WS.cv=WS.cv||{};return;}}
   if(!WS.cx)return;const cm=camEff(),ck=isCk(cm)||cm===3&&DIR.sub==='onboard';
-  const live=WSD>0&&ck&&p&&(state==='race'||state==='countdown'||state==='finished'||state==='paused')&&e.rain>.05;
+  const st=WSD>0&&(state==='race'||state==='countdown'||state==='finished'||state==='paused')&&e.rain>.05;
+  const G=cm===5&&CK.g&&CK.v&&CK.k&&CK.wg&&CK.wg.k===CK.k?CK.wg:null; /* T1219 運転席（屋根・ガラスのある室内）：雨粒とワイパーはフロントガラスの面の絵に（柱・ダッシュ・屋根の縁の奥。車の揺れ・頭の向きでガラスと一緒に動く）。観戦・オートでも映している車の室内で */
+  if(CK.wg&&CK.wg.m)CK.wg.m.visible=!!(G&&st);
+  if(G&&st){if(WS.on){WS.on=false;WS.cv.style.display='none';WS.d.length=0;}wsGlass(G,CK.k,dt,state!=='paused');return;}
+  const p=plrSafe(),live=st&&ck&&p;
   if(!live){if(WS.on){WS.on=false;WS.cv.style.display='none';WS.d.length=0;WS.ph=-1;}return;}
   if(!WS.on){WS.on=true;WS.cv.style.display='block';}
   const W=Math.max(2,innerWidth>>1),H=Math.max(2,innerHeight>>1);if(WS.w!==W||WS.h!==H){WS.w=WS.cv.width=W;WS.h=WS.cv.height=H;}
   const u=Math.abs(p.u),run=state!=='paused';
   if(run){WS.acc+=dt*WSD*e.rain*(.35+u/28);while(WS.acc>=1&&WS.d.length<WSM){WS.acc-=1;const r=1.2+wsRnd()*2.6;WS.d.push({x:wsRnd()*W,y:wsRnd()*H*.82,r:r*(H/360),a:0});}if(WS.acc>1)WS.acc=1;
    for(const d of WS.d){d.a=Math.min(1,d.a+dt*4);d.y+=dt*(u<6?6:-u*.12)*(H/360);d.x+=dt*(d.x-W/2)*(u/600);} // 止まると下へ、走ると風で上と外へ流れる
-   WS.d=WS.d.filter(d=>d.y>-8&&d.y<H+8&&d.x>-8&&d.x<W+8);
-   WS.t+=dt;const per=WSP*(e.rain>.6?.55:1);if(WS.ph<0&&WS.t>=per){WS.ph=0;WS.t=0;}
-   if(WS.ph>=0){WS.ph+=dt/.62;if(WS.ph>=1)WS.ph=-1;}}
-  const g=WS.cx;g.clearRect(0,0,W,H);let dY=H;const ckD=cm===5&&CK.g&&CK.k===p&&CK.dy!=null&&!p.g.formula; /* T1011 運転席：ガラスの付け根を画面に写した高さ dY より上だけに描く（前は腕の付け根が画面の左下で、ダッシュボードやハンドルの上にも腕が描かれた）。車載（ボンネットの上）・中継の車載・フォーミュラはガラスが無いので腕を描かない */
-  if(ckD){try{const q=new THREE.Vector3(CK.ex||0,CK.dy,CK.dz);ckHold.localToWorld(q);q.project(camera);if(q.z<1&&isFinite(q.y))dY=Math.max(H*.2,Math.min(H,(1-q.y)/2*H));}catch(_){}}
-  g.save();if(ckD){g.beginPath();g.rect(0,0,W,dY);g.clip();}
-  const px=W*.3,py=dY+H*.02,R=Math.max(H*.3,dY*1.02),ang=WS.ph<0||!ckD?null:Math.PI*(1-Math.sin(Math.min(1,WS.ph)*Math.PI)*.82); // ワイパーの軸は左下、行って戻る
-  if(ang!=null){const ca=Math.cos(ang),sa=Math.sin(ang);WS.d=WS.d.filter(d=>{const dx=d.x-px,dy=py-d.y,dist=Math.hypot(dx,dy);if(dist>R)return true;const da=Math.atan2(dy,dx);return Math.abs(da-ang)>.09;});
-   g.strokeStyle='rgba(12,14,16,.85)';g.lineWidth=Math.max(2,H*.012);g.beginPath();g.moveTo(px,py);g.lineTo(px+ca*R,py-sa*R);g.stroke();}
+   WS.d=WS.d.filter(d=>d.y>-8&&d.y<H+8&&d.x>-8&&d.x<W+8);}
+  const g=WS.cx;g.clearRect(0,0,W,H); /* T1219 ここはレンズ・シールドの水滴（車載・中継の車載・フォーミュラ）。ワイパーの腕は描かない（ガラスのある運転席は wsGlass） */
   const nt=TOD[e.tod]&&TOD[e.tod].night;
   for(const d of WS.d){const al=d.a*(nt?.3:.42);g.fillStyle=`rgba(${nt?'150,160,175':'205,215,228'},${al*.55})`;g.beginPath();g.ellipse(d.x,d.y,d.r,d.r*.85,0,0,6.283);g.fill();
-   g.fillStyle=`rgba(255,255,255,${al*.7})`;g.beginPath();g.arc(d.x-d.r*.3,d.y-d.r*.35,d.r*.28,0,6.283);g.fill();}g.restore();}
+   g.fillStyle=`rgba(255,255,255,${al*.7})`;g.beginPath();g.arc(d.x-d.r*.3,d.y-d.r*.35,d.r*.28,0,6.283);g.fill();}}
+/* T1219 フロントガラスの面の雨粒とワイパー。G＝ckWsMk で作ったガラスの面（大きさ m：下の幅 wb・上の幅 wt・斜めの高さ hg）。
+   雨粒はガラスの上の位置（x＝横 m、y＝付け根からの高さ m）で持ち、止まると下へ・走ると風で上と外へ流れる。ワイパーは付け根の真ん中を軸に、助手席側へ寝かせた位置から振り、通った所の雨粒を消す */
+function wsGlass(G,p,dt,run){const e=ENV,u=Math.abs(p.u||0),hg=G.hg,wy=y=>(G.wb+(G.wt-G.wb)*Math.max(0,Math.min(1,y/hg)))/2;
+  if(run){G.acc+=dt*WSD*e.rain*(.35+u/28)*1.6;while(G.acc>=1&&G.d.length<WSM*2){G.acc-=1;const y=wsRnd()*hg;G.d.push({x:(wsRnd()*2-1)*wy(y),y,r:.004+wsRnd()*.007,a:0});}if(G.acc>1)G.acc=1;
+   const vy=-.03+u*.0065,vx=u*.004;
+   for(const d of G.d){const k=d.r/.007;d.a=Math.min(1,d.a+dt*4);d.y+=dt*vy*k;d.x+=dt*vx*k*d.x/Math.max(.1,wy(d.y));}
+   G.d=G.d.filter(d=>d.y>-.01&&d.y<hg+.01&&Math.abs(d.x)<wy(d.y)+.01);
+   G.t+=dt;const rest=e.rain>.6?.12:e.rain>.3?.7:WSP;if(G.ph<0&&G.t>=rest)G.ph=0;if(G.ph>=0){G.ph+=dt/WIPW;if(G.ph>=1){G.ph=-1;G.t=0;}}}
+  const f=G.ph<0?0:(1-Math.cos(2*Math.PI*G.ph))/2,th=G.pk+G.dir*WIPA*f;
+  if(run&&th!==G.th0){const lo=Math.min(th,G.th0)-.04,hi=Math.max(th,G.th0)+.04;
+   G.d=G.d.filter(d=>{const dx=d.x-G.px,dy=d.y-G.py,r=Math.hypot(dx,dy);if(r>G.L+d.r||r<G.L*.2)return true;let a=Math.atan2(dy,dx);if(a<-Math.PI/2)a+=2*Math.PI;return a<lo||a>hi;});}
+  G.th0=th;
+  const g=G.cx,W=G.cv.width,H=G.cv.height,PX=(x,y)=>(x/wy(y)+1)/2*W,PY=y=>(1-y/hg)*H;g.clearRect(0,0,W,H);
+  const nt=TOD[e.tod]&&TOD[e.tod].night;
+  for(const d of G.d){const al=d.a*(nt?.55:.75),X=PX(d.x,d.y),Y=PY(d.y),rx=d.r*W/(2*wy(d.y)),ry=d.r*H/hg;
+   g.fillStyle=`rgba(${nt?'150,160,175':'200,210,224'},${al*.55})`;g.beginPath();g.ellipse(X,Y,rx,ry,0,0,6.283);g.fill();
+   g.fillStyle=`rgba(255,255,255,${al*.75})`;g.beginPath();g.ellipse(X-rx*.3,Y-ry*.35,rx*.3,ry*.3,0,0,6.283);g.fill();}
+  // ワイパーの腕（軸から 25% までは細い腕、その先はゴムの刃）
+  const ca=Math.cos(th),sa=Math.sin(th),seg=(r0,r1,w,col)=>{g.strokeStyle=col;g.lineWidth=Math.max(2,w*H/hg);g.lineCap='round';g.beginPath();for(let i=0;i<=8;i++){const r=r0+(r1-r0)*i/8,x=G.px+ca*r,y=G.py+sa*r;if(i)g.lineTo(PX(x,y),PY(y));else g.moveTo(PX(x,y),PY(y));}g.stroke();};
+  seg(0,G.L*.3,.014,'rgba(16,17,20,.97)');seg(G.L*.2,G.L,.026,'rgba(8,9,11,.97)');seg(G.L*.22,G.L*.98,.006,'rgba(70,74,80,.9)');
+  g.fillStyle='rgba(16,17,20,.97)';g.beginPath();g.ellipse(PX(G.px,G.py),PY(G.py),.022*W/(2*wy(G.py)),.022*H/hg,0,0,6.283);g.fill();
+  G.tex.needsUpdate=true;}
+/* T1219 フロントガラスの面（運転席の室内 ckBuildC・ckBuildN から）。Q＝[付け根の −x 側, 付け根の +x 側, 上の +x 側, 上の −x 側]（柱の線）。
+   目から見て 3% 奥へずらし、柱・ダッシュ・屋根の縁の後ろに置く（雨粒が柱や室内に付かない）。ex＝運転席の横（ワイパーは反対の助手席側に寝かせる） */
+function ckWsMk(grp,E,Q,ex,p){try{
+  const [B0,B1,T1,T0]=Q,wb=B0.distanceTo(B1),wt=T0.distanceTo(T1),hg=B0.clone().add(B1).distanceTo(T0.clone().add(T1))/2;
+  if(!(wb>.3&&wt>.2&&hg>.15))return;
+  const N=10,pos=[],uv=[],ix=[],P=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3();
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const s=i/N,t=j/N;A.lerpVectors(B0,B1,s);B.lerpVectors(T0,T1,s);P.lerpVectors(A,B,t).sub(E).multiplyScalar(1.03).add(E);pos.push(P.x,P.y,P.z);uv.push(s,t);}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;ix.push(a,b,d,a,d,c);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ix);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=Math.max(128,Math.min(512,Math.round(512*hg/((wb+wt)/2))));const cx=cv.getContext('2d');if(!cx)return;
+  const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+  const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});mat.userData.lin=1;
+  const m=new THREE.Mesh(geo,mat);m.renderOrder=5;m.visible=false;m.userData.keep=1;grp.add(m);
+  const py=Math.min(WIPY,hg*.12),L=Math.max(.2,Math.min((hg-py)*.92,wt/2+.05,wb/2-.04)),pk=ex>0?Math.PI-WIPK:WIPK;
+  CK.wg={m,cv,cx,tex,wb,wt,hg,k:p,d:[],acc:0,t:0,ph:-1,px:0,py,L,pk,dir:ex>0?-1:1,th0:pk};
+ }catch(_){CK.wg=null;}}
 /* T375 後半 まわりのかげり：見通し（visOf）が悪いほど画面の外側を暗く。… */
 let visvA=-1;function visvStep(){const el=document.getElementById('visv');if(!el||!el.style)return;const on=(state==='race'||state==='countdown'||state==='finished'||state==='paused');
   const a=on?Math.max(0,Math.min(1,VVG*(1-visOf())/.45)):0,q=Math.round(a*50)/50;if(q!==visvA){visvA=q;el.style.opacity=q;el.style.visibility=q>0?'visible':'hidden';}} /* T425⑥ 0 の時は重ねる絵からも外す */
@@ -8652,7 +8688,7 @@ let CKV=1;var handL=2; // handL：0＝右 1＝左 2＝車種で自動（ワゴ�
 function lhdOf(ci){return handL===2?[5,8,9,10,11,14,15].includes(ci|0):handL===1;} // 関数にして先に使えるように（車を作る所からも呼ぶ）
 let CKP2=1,CKHP=.5,CKHS=.32,CKTH=15,CKLA=.16,CKSL=.35,CKYK=60,CKYC=11,CKYJ=.018,CKHL=.6,CKLG=.0045,CKMS=1.1,CKMF=30; // 屋根の縁の見上げ角・コーナーで先を見る量（ヨーレート×秒）・横すべりの向きを見る割合・頭の向きのばね・ねばり・向きを変えた瞬間に頭が残る量・頭を水平に保つ割合・横Gで頭が外へ動く量（m/(m/s²)）・鏡の大きさの倍率・ドアミラーの横の画角
 function ckPre(){if(ckPC)return;const p=karts.find(k=>k.isPlayer);if(!p||!p.g||p.g.formula||!CKV)return;ckPC=1;try{ckBuildX(p,ckFov(),innerWidth/innerHeight);ckScene.environment=scene.environment;renderer.compile(ckScene,camera);}catch(_){}} /* T458 初めて運転席に切り替えた時の止まり（2〜4秒）をレースの準備へ */
-function ckDispose(){CK.cv3=null;CK.pod=0;if(!CK.g)return;if(CK.g.parent)CK.g.parent.remove(CK.g);CK.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&!o.material.map.isRenderTargetTexture&&!o.userData.rt)o.material.map.dispose();if(!o.material.userData.keep)o.material.dispose();}});}
+function ckDispose(){CK.cv3=null;CK.pod=0;CK.wg=null; /* T1219 */if(!CK.g)return;if(CK.g.parent)CK.g.parent.remove(CK.g);CK.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&!o.material.map.isRenderTargetTexture&&!o.userData.rt)o.material.map.dispose();if(!o.material.userData.keep)o.material.dispose();}});}
 // 鏡の映像を描く先（ドアミラー2枚。ルームミラーは mirRT を使う）
 const ckRT=[0,1].map(()=>{const r=new THREE.WebGLRenderTarget(320,192,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});r.texture.encoding=THREE.sRGBEncoding;r.texture.wrapS=THREE.RepeatWrapping;r.texture.repeat.x=-1;r.texture.offset.x=1;return r;});
 const ckMCam=[0,1].map(()=>{const c=new THREE.PerspectiveCamera(20,1.7,.3,250); /* T441 見える距離 400→250m（遠い車は MIRD＝200m で隠している） */terrCam(c);return c;});
@@ -8765,6 +8801,7 @@ function ckBuildC(p,f,asp){
      m.kind=s>0?1:2;m.side=s;m.near=near;mirs.push(m);}}
   /* T371② HUD：カメラの目 Ec からハンドルの方へ、ダッシュの上の縁より CKHU.a 度上を見た線が、ガラス（yt＝ガラスの上の線）に当たる所の 1cm 手前 */
   let HU;{const aX=Math.atan2(ex-cx,zS-cz),aV=Math.atan2(yR-cy,zR-cz)+CKHU.a*D,tx=Math.tan(aX),ty=Math.tan(aV);let zg=zR+.15;for(let z=zH;z<=zW;z+=.01){if(yt(z)<=cy+(z-cz)*ty){zg=z;break;}}zg=Math.max(zR+.05,zg-.01);HU=ckHudMk(grp,Ec,V(cx+(zg-cz)*tx,cy+(zg-cz)*ty,zg));}
+  ckWsMk(grp,E,[PBr(-1),PBr(1),PTr(1),PTr(-1)],ex,p); /* T1219 */
   mergeByMaterial(grp); /* T425⑤ 室内の部品を材質ごとに1つの形へ（描画の回数を減らす） */
   linAll(grp);grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;});
   ckHold.add(grp);
@@ -8872,6 +8909,7 @@ function ckBuildN(p,f,asp){
       for(let k=0;k<3;k++){pa.push(a.getX(i+k),a.getY(i+k),a.getZ(i+k));if(cc)ca.push(cc.getX(i+k),cc.getY(i+k),cc.getZ(i+k));else ca.push(1,1,1);}}
      if(g0!==q.geo)g0.dispose();if(pa.length)mesh(pa,isP&&hm?hm:blk,isP&&hm?ca:null);}}}
   const HU=ckHudMk(grp,E,V(ex,yW+(yT-yW)*.14,zW-(zW-zT)*.14-.012));
+  ckWsMk(grp,E,[pB(-1),pB(1),pT(1),pT(-1)],ex,p); /* T1219 */
   mergeByMaterial(grp);linAll(grp);grp.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;});
   ckHold.add(grp);CK.ex=ex;CK.ey=ey;CK.ez=ez;
   Object.assign(CK,{g:grp,k:p,ci,wheel:rot,wsg:-1,cv,tex,cv2,tex2,t2:0,key2:'',t:0,key:'',vkey:f.toFixed(1)+'|'+asp.toFixed(2)+'|'+handL+'|'+mirOn,v:1,mirs,mf:0,mor:[],mw:0,real:1,rear:REAR,
@@ -11599,7 +11637,7 @@ function flNextGo(){const m=flMode(flM);
   if(!flRv(m)&&REV){flSave();layPick(0);return;} /* 課題・0-400m などは順回りだけ */
   const cat=m.id==='ss'&&fSurf===0?'st':m.cat;if(cat==='off'&&fSurf>0){offSurf=fSurf;try{localStorage.setItem('popkart_os',String(offSurf));}catch(_){}}
   const bt=$(flBtn(m));if(!bt||bt.disabled){const e=bt&&bt.querySelector('em');toast((e&&e.textContent)||'このコースでは使えない');return;}
-  catCur=cat;$('tmRun').dataset.cat=cat;if(flStep==='crs'&&flPreOf(m)){flOpen('pre');tone(760,.05,'square',.08);return;}flClose();flHold=1;try{bt.click();}finally{flHold=0;}flLast=flM;}
+  catCur=cat;$('tmRun').dataset.cat=cat;if(flStep==='crs'&&flPreOf(m)){flOpen('pre');tone(760,.05,'square',.08);return;}const st0=flStep;flClose();flHold=1;try{bt.click();}finally{flHold=0;}flLast=flM;if(state==='title'&&!setupOpen&&$('chScreen').hidden&&$('flow').hidden)flOpen(st0);} /* T1220 走り出さなかった時（続きからの保存の確認など）は流れの画面へ戻す。前は閉じたままで古い入口（はじめる › STREET のコース一覧）が出ていた */
 /* T570①：流れ（②〜④）の外から走り出したら、終わった後に前の④へ戻さない（タイトルの上で流れの外を押したら flLast を消す） */
 let flHold=0;$('titleScreen').addEventListener('click',e=>{if(!flHold&&!optOn()&&!qsFlow&&!e.target.closest('#flow'))flLast=null;},true); /* T676② 予選の後のセッティングの中を押しても消さない */ /* T660① ポーズ・結果の OPTIONS の重ねを押しても消さない */
 /* T557 段階3 ④出走前の1画面（配置図：左に 路面・天気／周回など／一般車の量、右に その遊び方の決まり）。… */
