@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.8</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.9</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -4756,6 +4756,13 @@ let FRFC=1.09,FRFX=.7; /* T488 何でもありの1周の燃料の目安＝クラ
 const frAccK=t=>frFp(t)/(4.9*Math.pow(t/61,.45)*PWS*fpLo(t));
 const frLapK=(ci,wet)=>{const k='f'+ci+(wet?1:0)+roadSurf;if(frLapK[k]!=null)return frLapK[k];const t=topFree(ci,TN0),m=CARR[ci]&&CARM[ci]?CARR[ci]/CARM[ci]:1;return frLapK[k]=lapEstX(t,KST.g,KST.df,m/frAccK(t),wet)/lapEstX(t,KST.g,KST.df,1,wet);};
 const tnLapK=(ci,a,wet)=>{const k='k'+ci+a.join('')+(wet?1:0)+roadSurf;return tnLapK[k]??(tnLapK[k]=tnLap(ci,a,wet)/tnLap(ci,TN0,wet));}; // チューンで1周が何倍になるか（予選の見積もり）
+let TNGL=1;const TNGA=[0,.065,0,0],TNGB=[0,.05,.16,.16],TNGA0={FF:0,FR:0,'4WD':.02,MR:.08},TNGB0={FF:-.29,FR:.10,'4WD':-.35,MR:-.07}; /* T1249 の続き（2026-12-10）：タイムアタックの金の線だけ、チューンの馬力・グリップの量で直す（旗 TNGL、0＝前のまま）。
+   測り（pk_out/tuning_std/判定表_チューン2.md、β0.715.7）：金÷オートのベストが、チューンの量の対数に一次で動く（段の「中」と「最大」で効き方が同じ）。打ち消す向きに (馬力の比)^−a×(グリップの比)^−b を掛ける。
+   路面ごと（舗装・砂利・雪・氷〈氷は雪の値。未測定〉）：砂利は馬力 a=.065・グリップ b=.05、雪は b=.16（馬力はほぼ効かない）。舗装は駆動で向きが違う（TNGA0・TNGB0。FF・4WD はグリップを上げると金が厳しくなる＝b が負で、直しは金を甘くする向き）。
+   軽さだけのチューンは今の tnLapK で合っている（±0.5%）ので直さない。舗装の雨（濡れ）は未測定なので直さない。MR＝エンジンが真ん中の車（駆動は問わない。測ったハイパーカーは前をモーターで少し回す4WD）の値でハイパーカー1台の測り、RR は FR の値 */
+function tnGoldK(rS){if(!TNGL||isForm())return 1;const ci=carOf(playerChoice);if(!(freeOn()&&ENG[ci]))return 1;if(!rS&&(ENV.wet||0)>.5)return 1;const a=tnOf(ci);if(a.every(v=>!v))return 1;
+ const F=tnFx(ci,a),F0=tnFx(ci,TN0),d=drvFit(ci,setDrv),dv=layOf(ci)==='RM'?'MR':DRV_KEYS[d]||'FR',A=(rS?TNGA[rS]:TNGA0[dv])||0,B=(rS?TNGB[rS]:TNGB0[dv])||0;
+ return Math.pow(F.p/F0.p,-A)*Math.pow(F.g*F.gr/(F0.g*F0.gr),-B);}
 // おすすめ編成：全部の組み合わせ（3^6）を見積もり、レースの周回とタイヤの減り（摩耗）も入れて、いちばん速い組み合わせ。差がわずかなら段階の低い方。fix＝変えない種類（今の値）
 function tuneRec(ci,fix,mine){const own=!!(mine&&ECO.p),L=lapsEff(),wk=!wearMode||sess==='ta'?0:L<=12?wearMode:wearMode===1?Math.max(WLM,Math.pow(12/L,1.5)):1.5,wet=wxSel===2,key=[ci,L,wk,wet,roadSurf,fix?fix.join(''):'',own?JSON.stringify(tnOwn[ci]||0):''].join('_');
   if(tuneRec.c&&tuneRec.c[key])return tuneRec.c[key].slice();const base=tnOf(ci),w5=.1,TT=RECT*L*.3;let best=null;
@@ -6476,7 +6483,7 @@ const TAC=[1.022,1.031,1.035,1.035,1.04,1.03],TAS2=[1,1.16 /* T728 砂利のグ�
 const TAX=[[1,1,1,1.024,0.972],[1,1,1,1,1],[1,0.991,0.935,0.943,1],[0.992,0.988,0.955,0.967,1],[1,1.016,0.971,0.931,1.016],[1.021,1.046,1.014,0.984,0.959]]; /* T717 クラス×路面（舗装・砂利・雪・氷・濡れた舗装）の直し。… */
 const TACR={7:.975};const TAH={"4":{"0":{"0":1.059,"2":1.06,"3":1.021,"d":1.059}},"12":{"0":{"0":1.022,"2":1.033,"3":1.017,"d":1.022}},"17":{"0":{"0":1.043,"2":1.06,"3":1.035,"d":1.043}},"18":{"0":{"0":1.008,"2":1.041,"3":1.009,"d":1.009}},"21":{"0":{"0":1.103,"2":1.134,"3":1.063,"d":1.103},"w":{"0":1.051}},"22":{"0":{"0":1.071,"2":1.064,"3":1.018,"d":1.064}},"23":{"0":{"0":1.019,"2":1.047,"3":1.014,"d":1.019}}}; /* T1249 背の高い車の金の線：車→路面（0 舗装・1 砂利・w 雨の舗装）→コース番号の掛け算（d＝測っていないコース）。今のオートのベスト÷傾かない形のベスト（β0.715.3、pk_out/t1249）。2輪が浮いて横の力が出ない分＝物理そのものなので目標の方を直す。首都高 7・8 と雪・氷は 1 */
 function tahK(rS){const c=TAH[myCar];if(!c||CRSI===7||CRSI===8)return 1;const t=c[ENV.wet>.5&&!(roadSurf|0)?"w":rS];return t?t[CRSI]??t.d??1:1;} /* T936 ツーリングのコース7（首都高）：見込み qEst0 がオートのベストより約4%遅く出る（ほかのコースは ±1%）ので、金÷ベストを 1.045〜1.069 → ほかのコースと同じ約1.03 に（2026-11-21、t577/ta。見込みの直しは T899） */
-function taMedT(){const rS=roadSurf===RICE&&CRS.imx&&CRS.icy?2:roadSurf|0; /* T732 峠の氷は雪の目安で */const k=(isForm()?(TAF[ccChoice]||[])[CRSI]||1.03 /* T923 */:(TAC[ccChoice]||1.03)*(TACR[CRSI]||1)*tahK(rS)*((TAX[ccChoice]||[])[ENV.wet>.5&&!(roadSurf|0)?4:rS]||1))*(TAS2[rS]||1)*(!isForm()&&setDrv===2?TAS4[rS]||1:1)*(1+TAW*Math.min(1,ENV.wet||0)),g=Math.ceil(((qEst0(playerChoice,false)+.25)*k)*10)/10,f=fdRun&&!dyOn?FDM:[1.03,1.07];return [g,Math.ceil(g*f[0]*10)/10,Math.ceil(g*f[1]*10)/10];}
+function taMedT(){const rS=roadSurf===RICE&&CRS.imx&&CRS.icy?2:roadSurf|0; /* T732 峠の氷は雪の目安で */const k=(isForm()?(TAF[ccChoice]||[])[CRSI]||1.03 /* T923 */:(TAC[ccChoice]||1.03)*(TACR[CRSI]||1)*tahK(rS)*((TAX[ccChoice]||[])[ENV.wet>.5&&!(roadSurf|0)?4:rS]||1))*(TAS2[rS]||1)*(!isForm()&&setDrv===2?TAS4[rS]||1:1)*(1+TAW*Math.min(1,ENV.wet||0)),g=Math.ceil(((qEst0(playerChoice,false)+.25)*k*tnGoldK(rS))*10)/10 /* T1249 の続き：チューンの量の直し（tnGoldK） */,f=fdRun&&!dyOn?FDM:[1.03,1.07];return [g,Math.ceil(g*f[0]*10)/10,Math.ceil(g*f[1]*10)/10];}
 const FDM=[1.10,1.20]; /* T577③ FIRST DRIVE（はじめての1周）だけ銀＝金×1.10・銅＝金×1.20（ふだんは ×1.03・×1.07。… */
 const taMedOf=t=>!taMed||!(t>0)?0:t<=taMed[0]+1e-9?3:t<=taMed[1]+1e-9?2:t<=taMed[2]+1e-9?1:0,taLv=()=>ghost?taMedOf(ghost.t):0;
 // 目標のゴーストの走り：レーシングライン（IL）を、曲がれる速さ（VP、ブレーキの手前の減速込み）と加速の上限でなぞった1周を、メダルの時間にそろえて伸び縮み
