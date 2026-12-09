@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.1</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.2</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -2499,7 +2499,8 @@ function buildTruck(s,opt={}){mats();const g=new THREE.Group();const cab=buildCa
  g.userData={L:s.L,W:s.W,H:s.H};return g;}
 
 /* ---------- フォーミュラ（屋根もフェンダーも無い） ---------- */
-function buildFormula(s,opt={}){mats();const g=new THREE.Group();const L=s.L,z0=L/2,dz=d=>z0-d;const COL=opt.color??0xc8202a;
+function buildFormula(s,opt={}){mats();const g=new THREE.Group();const WB=s.WB||3.5,DL=3.5-WB,L=WB+1.9,KA=s.ka!=null?s.ka:1.6,Zf=KA+1.1,wN=DL>1e-6?Math.max(-.5,Math.min(1.5,(1.6-KA)/DL)):.5; /* T1244 見た目の車軸の間を段ごとの実車の値 WB に（前の車軸＝前端から1.1m・後ろの車軸＝1.1+WB。基準の3.5mからの縮み DL を、鼻〜運転席の前（wN の割合）とエンジンカバー（残り）で受け持ち、運転席〜その横は動かさない＝運転手の位置は同じ。後ろの羽は丸ごと前へ。前の車軸の位置 ka は走りの計算の前の車軸〜重心の距離） */
+ const M=d=>d<=1.1?d:d<=2.2?1.1+(d-1.1)*(1.1-wN*DL)/1.1:d<=3?d-wN*DL:d<=4.6?3-wN*DL+(d-3)*(1.6-(1-wN)*DL)/1.6:d-DL,dz=d=>Zf-M(d);const COL=opt.color??0xc8202a;
  const paint=paintMat(COL,false),paintV=paintMat(COL);
  const add=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;};
  const box=(w,h,l,m,x,y,z,rx,ry,rz)=>add(new THREE.BoxGeometry(w,h,l),m,x,y,z,rx||0,ry||0,rz||0);
@@ -2508,7 +2509,7 @@ function buildFormula(s,opt={}){mats();const g=new THREE.Group();const L=s.L,z0=
  const part=(d0,d1,st,hw,bt,tp,x0=0,mat=paintV)=>{const ds=[];for(let d=d0;d<d1;d+=st)ds.push(d);ds.push(d1);
   const S=ds.map(d=>ring.map(p=>new V(x0+p[0]*hw(d),bt(d)+p[1]*(tp(d)-bt(d)),dz(d))));const geo=loft(S);
   const c=new Float32Array(geo.attributes.position.count*3).fill(1);geo.setAttribute('color',new THREE.BufferAttribute(c,3));return add(geo,mat);};
- const fA=1.1,rA=4.6; // 前と後ろの車軸（前端からの距離）
+ const fA=1.1,rA=1.1+WB; // 前と後ろの車軸（前端からの距離。T1244 後ろは車軸の間 WB で決める）
  // ノーズと運転席の殻（細長い）：前の羽の上から運転席の後ろまで
  part(.12,3.0,.04,curve([[.12,.05],[.6,.1],[1.4,.17],[2.0,.25],[2.3,.29],[3.0,.3]]),curve([[.12,.17],[1,.14],[1.8,.12],[3,.12]]),
    curve([[.12,.25],[.6,.33],[1.4,.48],[1.95,.6],[2.25,.64],[2.9,.66],[3.0,.66]]));
@@ -2523,7 +2524,7 @@ function buildFormula(s,opt={}){mats();const g=new THREE.Group();const L=s.L,z0=
   part(2.55,4.2,.05,curve([[2.55,.18],[2.7,.27],[3.3,.27],[3.8,.22],[4.2,.1]]),()=>.11,curve([[2.55,.42],[2.7,.52],[3.3,.54],[3.8,.44],[4.2,.3]]),x0);
   box(.34,.24,.03,MAT.black,x0,.35,dz(2.56));}
  // 床・前と後ろの羽
- box(1.45,.03,2.6,MAT.carbon,0,.06,dz(3.4));
+ box(1.45,.03,M(4.7)-M(2.1),MAT.carbon,0,.06,Zf-(M(2.1)+M(4.7))/2);
  box(1.9,.02,.42,MAT.carbon,0,.09,dz(.3));box(1.7,.02,.16,paint,0,.15,dz(.46),.32,0,0);box(1.6,.02,.12,MAT.carbon,0,.2,dz(.56),.55,0,0);
  for(const sg of[1,-1]){box(.02,.22,.52,paint,sg*.95,.17,dz(.33));box(.02,.62,.58,paint,sg*.47,.66,dz(5.05));}
  box(.92,.025,.32,MAT.carbon,0,.9,dz(5.02),-.15,0,0);box(.92,.02,.17,paint,0,.98,dz(5.2),-.45,0,0);box(.86,.02,.2,MAT.carbon,0,.46,dz(4.98),-.1,0,0);
@@ -2532,11 +2533,11 @@ function buildFormula(s,opt={}){mats();const g=new THREE.Group();const L=s.L,z0=
  // ミラー：横のポッドの前の上に短い足で立てる
  for(const sg of[1,-1]){const x=sg*.58;box(.025,.1,.025,MAT.carbon,x,.6,dz(2.78));box(.16,.07,.05,paint,x,.67,dz(2.76));box(.13,.05,.006,MAT.chrome,x,.67,dz(2.76)-.026);}
  // タイヤ・足（上下2本の腕）
- const W=s.W,wls=[];for(const [d,r,tw] of[[fA,.34,.3],[rA,.36,.4]])for(const sg of[1,-1]){const x=sg*(W/2-tw/2);const p=new THREE.Group();p.position.set(x,r,dz(d));g.add(p);wls.push(p);
+ const W=s.W,wls=[];for(const [d,r,tw] of[[fA,.34,.3],[rA,.36,.4]])for(const sg of[1,-1]){const x=sg*(W/2-tw/2);const p=new THREE.Group();p.position.set(x,r,Zf-d);g.add(p);wls.push(p);
    add(new THREE.CylinderGeometry(r,r,tw,32),MAT.rubber,0,0,0,0,0,Math.PI/2,p);add(new THREE.CylinderGeometry(r*.6,r*.6,.02,24),MAT.rimDark,sg*(tw/2-.03),0,0,0,0,Math.PI/2,p);
    add(new THREE.TorusGeometry(r*.6,.012,6,24),MAT.rim,sg*(tw/2-.02),0,0,0,Math.PI/2,0,p);
-   const bx=d<2?.12:.2,hx=Math.abs(x)-tw/2-.04;for(const [y0,y1] of[[r+.1,d<2?.42:.5],[r-.1,.16]]){const len=hx-bx;box(len,.022,.07,MAT.carbon,sg*(bx+len/2),(y0+y1)/2,dz(d),0,0,Math.atan2(y0-y1,len)*sg);}}
- g.userData={L,W,H:s.H,occ:[],wheels:wls,hide:[hg]};g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;}
+   const bx=d<2?.12:.2,hx=Math.abs(x)-tw/2-.04;for(const [y0,y1] of[[r+.1,d<2?.42:.5],[r-.1,.16]]){const len=hx-bx;box(len,.022,.07,MAT.carbon,sg*(bx+len/2),(y0+y1)/2,Zf-d,0,0,Math.atan2(y0-y1,len)*sg);}}
+ g.userData={L,W,H:s.H,occ:[],wheels:wls,hide:[hg],fz:z=>Zf-M(2.7-z) /* T1244 基準の形（全長5.4・前の車軸 z=1.6）の z を、この段の形の z へ */};g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;}
 function resolve(s){if(s.base!=null){const b=SPECS.find(x=>x.id===s.base);s=Object.assign({},b,s,{wing:s.wingOff?null:b.wing,grp:s.grp,id:s.id,name:s.name,en:s.en,ref:s.ref});}return s;}
 // 乗員が収まるまでキャビンを広げる（屋根を上げる・横の内側への倒れを減らす・屋根を後ろへ伸ばす）
 function fitCabin(s){s=Object.assign({},s);if(!s.gh)return s;s.gh=s.gh.slice();let log={roof:0,width:0,len:0};
@@ -4985,12 +4986,12 @@ function nbDecTex(num,dr){const hx=c=>'#'+('000000'+((c==null?0xffffff:c)>>>0).t
     g.fillStyle=ac;g.fillRect(128,0,128,64);g.fillStyle='#101012';g.fillRect(128,0,12,64);g.fillRect(244,0,12,64);
     g.fillStyle='rgba(10,10,12,.92)';g.fillRect(128,64,128,64);g.fillStyle=ac;g.fillRect(128,116,128,12);g.fillStyle='#f4f4f0';g.font='italic bold 30px sans-serif';g.fillText(spn,192,88,120);});}
 const _nbT=new Map();
-function nbTpl(id,col,pl){const sp=CAR_SPECS.find(x=>x.id===id),of=!pl&&!!(CarModel.OFEN&&CarModel.OFEN[id]),key=(sp&&sp.band?id+':'+col:''+id)+(of?':f':''); /* T686 pl＝一般車・路駐（オーバーフェンダーを付けない）。付ける形は鍵に :f を足して分ける */ /* T639 鍵は車種だけ（色は塗装の材質で付けるので。… */let T=_nbT.get(key);if(T)return T;const raw=CarModel.makeVehicle(sp,{color:col,ofen:of});const ud=raw.userData,ws=(ud.wheels||[]).slice(),hs=(ud.hide||[]).slice();
+function nbTpl(id,col,pl){const sp=typeof id==='string'?FSP(id):CAR_SPECS.find(x=>x.id===id),of=!pl&&!!(CarModel.OFEN&&CarModel.OFEN[id]),key=(sp&&sp.band?id+':'+col:''+id)+(of?':f':''); /* T686 pl＝一般車・路駐（オーバーフェンダーを付けない）。付ける形は鍵に :f を足して分ける */ /* T639 鍵は車種だけ（色は塗装の材質で付けるので。… */let T=_nbT.get(key);if(T)return T;const raw=CarModel.makeVehicle(sp,{color:col,ofen:of});const ud=raw.userData,ws=(ud.wheels||[]).slice(),hs=(ud.hide||[]).slice();
   for(const w of ws)if(w.parent)w.parent.remove(w);for(const h of hs)if(h.parent)h.parent.remove(h); /* T617② 運転席の視点で隠す物（フォーミュラのヘルメット） */const MT=CarModel.MAT;let paint=null,paintN=null;raw.traverse(o=>{if(o.isMesh&&!paint&&o.material&&o.material.vertexColors&&o.material.clearcoat)paint=o.material;if(o.isMesh&&!paintN&&o.material&&!o.material.vertexColors&&o.material.clearcoat&&o.material.roughness===.36&&o.material.clearcoatRoughness===.06)paintN=o.material;});
   const flat=g=>{const out=[];for(const m of g.children)if(m.isMesh){m.geometry.userData.shared=1;out.push({geo:m.geometry,mat:m.material});}return out;};
   const body=flat(CarModel.merge(raw));for(const k in MT)if(MT[k]&&MT[k].userData)MT[k].userData.shared=1;const wheels=ws.map(w=>{const pos=w.position.clone();w.position.set(0,0,0);w.updateMatrixWorld(true);const ms=flat(CarModel.merge(w));ms.sort((a,b)=>(b.mat===MT.rubber)-(a.mat===MT.rubber));for(const q of ms)q.mat.userData.shared=1;return {pos,ms};});for(const q of body)if(q.mat!==paint&&q.mat!==paintN)q.mat.userData.shared=1;
   const hide=[];for(const h of hs){h.updateMatrixWorld(true);for(const q of flat(CarModel.merge(h))){q.mat.userData.shared=1;hide.push(q);}}
-  T={body,wheels,hide,paint,paintN,L:ud.L,W:ud.W,H:ud.H,occ:ud.occ||[],sp};_nbT.set(key,T);return T;}
+  T={body,wheels,hide,paint,paintN,L:ud.L,W:ud.W,H:ud.H,occ:ud.occ||[],sp,fz:ud.fz};_nbT.set(key,T);return T;}
 function makeKart(dr,num,ci){ci=ci||0;if(nbOn(ci)&&nbCM())try{return makeKartN(dr,num,ci,ci);}catch(e){console.error('新しい車体を作れなかった（前の形で作る）',e);}return makeKart0(dr,num,ci);}
 /* T617 新しい車体の車（makeKart0 と同じ物を返す）。… */
 /* T650② 新しい車体の塗装の作り置きを写す。スマホは T130 の PHY と同じくクリアコートなしの標準の材質に */
@@ -5016,17 +5017,17 @@ function makeKartN(dr,num,ci,id){
   /* T618 ゼッケン・ストライプ・ステッカー（形は車種ごとの作り置き、絵は車ごと）。… */
   let dg=null,dtx=null;if(NBDEC&&!dr.plain)try{const ge=nbDecGeo(T);if(ge){dtx=nbDecTex(num,dr);const m=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({map:dtx,roughness:.5,metalness:.05,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.castShadow=false;dg=new THREE.Group();dg.add(m);body.add(dg);}}catch(e){console.error('T618 ゼッケンを貼れなかった',e);dg=null;}
   let blob=null;if(!SHADOWS){blob=new THREE.Mesh(new THREE.PlaneGeometry(T.W*1.15,T.L*1.05),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.05;root.add(blob);}
-  if(T.sp.formula){ /* T617② フォーミュラ（前の形 makeFormula にあった作りを新しい形の寸法へ） */
+  if(T.sp.formula){ /* T617② フォーミュラ（前の形 makeFormula にあった作りを新しい形の寸法へ） */ const Z=T.fz||(z=>z); /* T1244 段ごとの車軸の間に合わせた z */
    for(const q of T.hide||[]){const m=new THREE.Mesh(q.geo,mp(q.mat));m.castShadow=SHADOWS;m.userData.keep=1;body.add(m);heads.push(m);}
    const ad=(geo,mat,x,y,z,rx=0,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.castShadow=false;body.add(m);return m;};
-   fl.position.set(0,.34,-2.12);ad(new THREE.BoxGeometry(.12,.06,.03),tl,0,.3,-2.07); /* 炎と雨のライト（エンジンカバーの後ろの端） */
-   const otm=new THREE.MeshBasicMaterial({color:0x0b2624,toneMapped:false});otm.userData.e=0;ad(new THREE.BoxGeometry(.26,.05,.16),otm,0,F16Y,-.32);ad(new THREE.BoxGeometry(.1,.13,.025),otm,0,.78,-2.2); /* T895① オーバーテイクのランプ（空気取り入れ口の上・後ろの翼の支柱） */
+   fl.position.set(0,.34,Z(-2.12));ad(new THREE.BoxGeometry(.12,.06,.03),tl,0,.3,Z(-2.07)); /* 炎と雨のライト（エンジンカバーの後ろの端） */
+   const otm=new THREE.MeshBasicMaterial({color:0x0b2624,toneMapped:false});otm.userData.e=0;ad(new THREE.BoxGeometry(.26,.05,.16),otm,0,F16Y,Z(-.32));ad(new THREE.BoxGeometry(.1,.13,.025),otm,0,.78,Z(-2.2)); /* T895① オーバーテイクのランプ（空気取り入れ口の上・後ろの翼の支柱） */
    const nt=canvasTex(128,128,g=>{g.fillStyle='#f4f4f0';g.fillRect(8,8,112,112);g.fillStyle='#111';g.font='bold 78px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(num),64,68);});
    const nm=new THREE.MeshStandardMaterial({map:nt,roughness:.5,transparent:true,polygonOffset:true,polygonOffsetFactor:-2});
-   ad(new THREE.PlaneGeometry(.22,.22),nm,0,F16N[1],F16N[0],-Math.PI/2+F16N[2]);for(const sg of[1,-1])ad(new THREE.PlaneGeometry(.3,.3),nm,sg*F16S[0],F16S[1],F16S[2],0,sg*Math.PI/2); /* ゼッケン（鼻の上・エンジンカバーの横） */
-   {const st1=sponsorMat(SPONSORS[(((+num)||0)*7+(dr.name.length||0))%SPONSORS.length],dr.accent);for(const sg of[1,-1])ad(new THREE.PlaneGeometry(.62,.15),st1,sg*F16P[0],F16P[1],F16P[2],0,sg*Math.PI/2);}
+   ad(new THREE.PlaneGeometry(.22,.22),nm,0,F16N[1],Z(F16N[0]),-Math.PI/2+F16N[2]);for(const sg of[1,-1])ad(new THREE.PlaneGeometry(.3,.3),nm,sg*F16S[0],F16S[1],Z(F16S[2]),0,sg*Math.PI/2); /* ゼッケン（鼻の上・エンジンカバーの横） */
+   {const st1=sponsorMat(SPONSORS[(((+num)||0)*7+(dr.name.length||0))%SPONSORS.length],dr.accent);for(const sg of[1,-1])ad(new THREE.PlaneGeometry(.62,.15),st1,sg*F16P[0],F16P[1],Z(F16P[2]),0,sg*Math.PI/2);}
    linAll(root);scene.add(root);
-   return {root,body,wheels,disc,discG:0,wheelS:new THREE.Object3D(),flames,headParts:heads,tail:tl,head:hl,otm,paint,paintBase:paint.color.clone(),dmgShown:0,car:FCI,own:[paint,paintN,tl,hl,disc,flameMat,otm,nt,nm].filter(Boolean),hlx:.3,hly:.3,hlz:2.3,formula:1,camF:-.42,camY:1.16,nb:1,nbT:T,dec:null};}
+   return {root,body,wheels,disc,discG:0,wheelS:new THREE.Object3D(),flames,headParts:heads,tail:tl,head:hl,otm,paint,paintBase:paint.color.clone(),dmgShown:0,car:FCI,own:[paint,paintN,tl,hl,disc,flameMat,otm,nt,nm].filter(Boolean),hlx:.3,hly:.3,hlz:Z(2.3),formula:1,camF:Z(-.42),camY:1.16,nb:1,nbT:T,dec:null};}
   if(pl){const pg=[pl,pl];linAll(root);scene.add(root);return {root,body,wheels,disc,discG:0,wheelS:new THREE.Object3D(),flames,headParts:heads,tail:tl,head:hl,paint,paintBase:paint.color.clone(),dmgShown:0,car:ci,camF:c.camF,camY:c.camY,own:[paint,paintN,tl,hl,disc,pl,flameMat,dtx].filter(Boolean),hlx:T.W/2-.3,hly:.68,hlz:T.L/2+.08,nb:1,nbT:T,dec:dg,pl:pg};}
   linAll(root);scene.add(root);
   return {root,body,wheels,disc,discG:0,wheelS:new THREE.Object3D(),flames,headParts:heads,tail:tl,head:hl,paint,paintBase:paint.color.clone(),dmgShown:0,car:ci,camF:c.camF,camY:c.camY,own:[paint,paintN,tl,hl,disc,flameMat,dtx].filter(Boolean),hlx:T.W/2-.3,hly:.68,hlz:T.L/2+.08,nb:1,nbT:T,dec:dg};}
@@ -5369,7 +5370,9 @@ function makeFormula(dr,num){
   heads.forEach(m=>m.userData.keep=1);mergeByMaterial(body);linAll(root);scene.add(root);
   return {root,body,wheels,disc,discG:0,wheelS:new THREE.Object3D(),flames,headParts:heads,tail:tl,head:hl,otm,paint,paintBase:paint.color.clone(),dmgShown:0,car:FCI,own,hlx:.3,hly:.3,hlz:2.3,formula:1,camF:-.42,camY:1.16};}
 let F16Y=1.0,F16N=[1.0,.565,.12],F16S=[.235,.74,-.85],F16P=[.775,.36,-.55]; /* T617② フォーミュラも新しい形（作れなかった時と OPTIONS「前の車体」は makeFormula）。F16〜＝ランプの高さ・ゼッケン（鼻の z・y・傾き／横の x・y・z）・スポンサー（x・y・z）の位置 */
-function mkFormula(dr,num){if(nbMode&&nbCM())try{return makeKartN(dr,num,FCI,33);}catch(e){console.error('新しいフォーミュラを作れなかった（前の形で作る）',e);}return makeFormula(dr,num);}
+const FAF=.535; /* T1244 前の車軸〜重心の距離÷車軸の間（走りの計算の ka÷kl。applyCar が前の重さの割合を保って段の wb に伸ばすので段によらず同じ） */
+function FSP(id){const F=fcl(+id.slice(1)),wb=F.wb||3.5;return Object.assign({},CAR_SPECS.find(x=>x.id===33),{L:wb+1.9,WB:wb,ka:wb*FAF});} /* T1244 段ごとの見た目の仕様（車軸の間は FCL の wb・全長は車軸の間＋鼻1.1m＋お尻0.8m） */
+function mkFormula(dr,num){if(nbMode&&nbCM())try{return makeKartN(dr,num,FCI,'F'+(FCL[ccChoice]?ccChoice:1));}catch(e){console.error('新しいフォーミュラを作れなかった（前の形で作る）',e);}return makeFormula(dr,num);}
 const makeCar=(dr,num,ci)=>carLod(ci===FCI?mkFormula(dr,num):makeKart(dr,num,ci));
 // 軽量化：車の細かい部品（絵の付いた板・運転席・ホイールの中・キャリパー）を「細部」の組 g.det へ移す。
 // 遠い車（LODD m より先。望遠ほど遠くまで）とミラーでは細部を描かない。タイヤの部品は1つにまとめ、小さな部品・細部は影を落とさない
