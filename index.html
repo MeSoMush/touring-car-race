@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -7315,12 +7315,13 @@ function rtTurn(k,dt,c){const iK=Math.round(RTRK/SP),iE=Math.round(RTRE/SP),[cx,
    どれも操作（舵・アクセル・ブレーキ・サイド）だけ。引く／離すは、速さ・島の先までの距離・車の向き・回る速さ・横滑りを見て決める（位置や時間の決め打ちなし）。
    手引きのサイドの無い車（フォーミュラ）はサイドを使わない。ほかの車が近い時（手前 LZZ m〜駐車場の中）は使わず今の回り方（接触を増やさない）。 */
 let LZT=1,LZM=2.49,LZC=3.53,LZK1=1.12,LZK2=1.22,LZG1=50,LZG2=57,LZTAU=0.12,LZR1=11,LZAM=22,LZBK=.8,LZBT=0.29,LZTW=1.35,LZTM=0.47,LZBO=2.97,LZAX=27,LZZ=60,LZGJ=1,LZAR=2.5,LZOV=1.5,LZGX=110,LZP=.7,LZKV=1.11,LZK3=1.29,LZG3=30,LZTM3=0.41,LZKV3=1.71,LYM=3.5,LYC=1.31,LYV=1.07,LYL0=5.52,LYL1=0.46,LYX=132,LYD=0.93,LYT0=0.46,LYT1=0.39,LZIN=.9,LZIG=.3,LYE0=.3,LYE1=.9,LYG=1.5,LZGEO=null,LZMD=null;
+let LZF=1,LZRX=30; /* T1240 サイドを引いている間に回る速さの目安（°/秒）。超えた間はサイドを緩める（握り直す運転手の操作）。LZF=1＝ESC の効いていない車だけ（ESC 入りは前と同じ）／2＝全部の車／0＝前と同じ */
 function lzGeo(){if(LZGEO)return LZGEO;const q=CRS.rt,[cx,cz,ux,uz]=RTC,iK=Math.round(RTRK/SP),iE=Math.round(RTRE/SP),A=(x,z)=>(x-cx)*ux+(z-cz)*uz+q.h,Bq=(x,z)=>-(x-cx)*uz+(z-cz)*ux;let iA=iK;for(let i=iK;i<=iE;i++)if(RAD[i]<RAD[iA])iA=i;
  const s=-(OUTS[iA]||1),P=[];let aL=-1e9;for(let i=iK;i<=iE;i++){const x=TX[i]+NX[i]*s*WL[i],z=TZ[i]+NZ[i]*s*WL[i],a=A(x,z);P.push([a,Bq(x,z)]);if(a>aL)aL=a;} /* 島の側の白線の点：いちばん先＝aL、その 7〜14m 手前の横の幅＝bL、入口側の横の向き＝sb */
  let bs=0,bn=0,sb=0;for(const p of P)if(p[0]<aL-7&&p[0]>aL-14){bs+=Math.abs(p[1]);bn++;if(!sb)sb=Math.sign(p[1]);}return LZGEO={s,iK,iE,iA,aL,bL:bn?bs/bn:WL[iA],sb:sb||1};}
 function lzNoHb(k){const c=k.kc??ccChoice;return k.ci===FCI||!!(k.st&&k.st.t==='F')||!!(SPEC[k.ci]&&SPEC[k.ci].nhb)||c===2||c===4;} /* T1214 車種の印 nhb と GT3（2）・GT1（4）クラス */ /* 手引きのサイドブレーキが現実に無い車 */
 /* 形の使い分け（車種別の測りから。駆動＝k.fs、軸距＝SPEC、路面＝RSI、雨＝ENV.wet）：フォーミュラ（手引きのサイドが無い車）＝今のまま／雪＝サイド（2）／雨＝サイド（1）、軸距の短い 4WD だけ形 0（サイドだと CPU が壁に触れた）／砂利：FF と軸距の短い 4WD＝今のまま・ほか＝サイド（2）／乾いた舗装：4WD で軸距 2.6m 以上＝サイド（2）・ほか＝今のまま。形 0（サイド無しで小さく回る線）は LZMD=0 で試せる */
-function lzMode(k,srf,wet){if(LZMD!=null)return LZMD;if(lzNoHb(k))return -1;if(!k.isPlayer&&(srf>=1||wet))return -1; /* T1214 相手の CPU は滑る路面で壁に当たるので使わない */const fs=k.fs??0,p=SPEC[k.ci]||SPEC[0],ff=fs>.8,rd=fs<.2,sw=(p.wb||2.6)<2.6;if(srf>=2)return 2;if(srf===1)return ff||!rd&&sw?-1:2;if(wet)return !ff&&!rd&&sw?0:1;return !ff&&!rd&&!sw?2:-1;}
+function lzMode(k,srf,wet){if(LZMD!=null)return LZMD;if(lzNoHb(k))return -1;const fs=k.fs??0,p=SPEC[k.ci]||SPEC[0],ff=fs>.8,rd=fs<.2,sw=(p.wb||2.6)<2.6;if(srf>=2)return 2;if(srf===1)return ff||!rd&&sw?-1:2;if(wet)return !ff&&!rd&&sw?0:1;return !ff&&!rd&&!sw?2:-1;}
 function lzTurn(k,dt,c){const G=lzGeo(),i=k.idx;let b=k.lzB;
  if(!b){if(i<G.iK||i>G.iK+3||cau()||k.u<8)return c;b=k.lzB={ph:0,t:0,s:0,md:0,gl:0};
   for(const o of karts){if(o===k||o.gone||o.dnf)continue;const so=o.idx*SP;if(so>RTRK-LZZ&&so<RTRE+40){b.ph=-1;return c;}}
@@ -7349,7 +7350,7 @@ function lzTurn(k,dt,c){const G=lzGeo(),i=k.idx;let b=k.lzB;
   else{const [tx,tz]=tin(8+u*.25,bl,G.aL-10),st=steerTo(k,tx,tz,u);return sd>aT-Math.max(a,LZAM)?{steer:st,accel:false,thr:0,brake:true,brk:LZBK,drift:false}:{steer:st,accel:true,thr:1,brake:false,brk:0,drift:false};}}
  if(b.ph===1){if(Math.abs(angDiff(k.h,b.h0))*57.3>=LZR1||b.t>.6){b.ph=2;b.t=0;}else return {steer:b.s,accel:false,thr:0,brake:LZBT>.02,brk:LZBT,drift:false,pb:1};} /* 切って向きが変わり始めたら引く */
  if(b.ph===2){b.dc=b.dc==null?b.gl:b.dc+((b.vp-v)/dt-b.dc)*Math.min(1,dt/.2);b.vp=v;const aS=a+(va>0?va*va/(2*Math.max(1.5,b.dc)):0); /* 滑っている間の実際の減速から、先へ進むのが止まる所 aS を見込む。島の先 aT＋LZOV を越えそうな間は離さない（向きが LZGX° まで） */
-  if(rot+Math.abs(k.r)*57.3*LZTAU>=G1&&(aS<=aT+LZOV||rot>=LZGX)||b.t>2.5||b.t>.3&&v<2.5){b.ph=3;b.t=0;}else return {steer:b.s,accel:false,thr:0,brake:false,brk:0,drift:true,pb:1};} /* 向き＋回る速さの先読みが G1° に届いたら離す */
+  if(rot+Math.abs(k.r)*57.3*LZTAU>=G1&&(aS<=aT+LZOV||rot>=LZGX)||b.t>2.5||b.t>.3&&v<2.5){b.ph=3;b.t=0;}else return {steer:b.s,accel:false,thr:0,brake:false,brk:0,drift:!(LZF>0&&(LZF>1||!(k.isPlayer?stbSel:AIST||eqEsc(k)))&&Math.abs(k.r)*57.3>LZRX),pb:1};} /* 向き＋回る速さの先読みが G1° に届いたら離す。T1240 ESC の効いていない車は、回る速さが LZRX を超えた間は緩める */
  const [tx,tz]=bq>1&&a<G.aL+LZAR?W(G.aL+LZAR,0):tout(8+u*.2,G.bL+LZBO,LZAX),w=angDiff(Math.atan2(tx-k.x,tz-k.z),k.h),aa=cl(w+be,-SLK,SLK); /* 島の先を回り込んでから出口の車線へ */
  if(b.t>9||a<-3&&i>G.iA){b.ph=-1;return c;}
  if(bq>1&&va>1.5&&a+va*va/(2*Math.max(1.5,b.dc??b.gl))>aT+LZOV+1)return {steer:cl(stI(k,aa,dM,be),-1,1),accel:false,thr:0,brake:true,brk:LZBK,drift:false,pb:1}; /* 離したあとも先へ行き過ぎそうならブレーキ */
