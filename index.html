@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.23</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.24</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -10477,12 +10477,13 @@ function cpRaw(ci,fr,dv,c,tn){const E=ENG[ci]||{ps:300},S=SPEC[ci]||SPEC[0],dk=D
   const tb=fr?!!(E.tb||TF.tb):!!E.tb,kd=fr?(tb?2:E.ev?4:E.st?3:E.hr?0:1):tqKind(ci),bk=fr?1:CLB[c];
   let mm=(fr&&CARR[ci]?CARR[ci]:CARM[ci])*((DRV[dk]||{}).ms||1)*(fr?1:bopMk(ci));if(tb)mm*=1+tbKg(ci,setK,setIC)/1250;mm*=K.m;if(TF)mm+=TF.kg/1250;
   const top=fr?topFree(ci,tn||TN0):CC[c].top,Fp=(fr?frFp(top):4.9*Math.pow(top/61,.45)*PWS*fpLo(top)*(CPW[c]??1))*TKB[kd]/TKB[bk]*(fr?1:S.pw||1);
-  let te=top*Math.sqrt(TKB[kd]/TKB[bk]*(fr?1:S.pw||1)/(((CAE[ci]||{}).cd||1)*(TF?TF.cd:1)));if(VMAX&8&&fr){if(VMAX&1)te/=Math.cbrt(VCDK);const Kq=E.ev?0:ctqK(ci);if(Kq>0)te=Math.min(te,REDLINE/Kq/CPK.vt);}if(fr&&S.vmx)te=Math.min(te,S.vmx/3.6/CPK.vt);
+  let te=top*Math.sqrt(TKB[kd]/TKB[bk]*(fr?1:S.pw||1)/(((CAE[ci]||{}).cd||1)*(TF?TF.cd:1)));if(VMAX&8&&fr&&VMAX&1)te/=Math.cbrt(VCDK);const capGear=VMAX&8&&fr?gearCapKmh(ci,top):0; /* T1258 第2段：回転の上限は補正のあと cpStat で */if(fr&&S.vmx)te=Math.min(te,S.vmx/3.6/CPK.vt);
   const A=Fp/mm,gr=K.g,df=K.df*((CAE[ci]||{}).df||1),fp=frontPct(ci,dk)/100,sh=dk==='FF'?fp-.08:dk==='4WD'?1:(1-fp+.08)*(S.rg||1),tr=gr*sh;
   const bG=K.g*(1+AERO*df*16*16/G);
-  return {kg:Math.round(mm*1250/10)*10,ps:Math.round(E.ps*(TF?TF.p:1)),top:te*3.6*CPK.vt,et:CPK.et*Math.pow(A,-CPK.ep),t100:CPK.t0+CPK.t1/A,t1r:Math.pow(A,-.9)*Math.pow(tr,-.3),lat:CPK.la*gr*(1+AERO*df*33.3*33.3/G),b100:CPK.b0+CPK.b1*27.78*27.78/(2*bG*G),A,tr};}
+  return {kg:Math.round(mm*1250/10)*10,ps:Math.round(E.ps*(TF?TF.p:1)),top:te*3.6*CPK.vt,cap:capGear,et:CPK.et*Math.pow(A,-CPK.ep),t100:CPK.t0+CPK.t1/A,t1r:Math.pow(A,-.9)*Math.pow(tr,-.3),lat:CPK.la*gr*(1+AERO*df*33.3*33.3/G),b100:CPK.b0+CPK.b1*27.78*27.78/(2*bG*G),A,tr};}
+const gearCapKmh=(ci,top)=>{const E=ENG[ci];if(!E||E.ev)return 0;let K=ctqOf(ci,1,1,false)?ctqK(ci):0;if(!(K>0))K=SHIFT_UP/top;return REDLINE/K*3.6;}; /* T1258 第2段：実際のゲームのギア（最終減速・最上段の比・タイヤの外径・回転の上限）で REDLINE に届く速さ km/h */
 function cpStat(ci,fr,dv,c,tn){const r=cpRaw(ci,fr,dv,c,tn),M=fr?CPM0:CPM1,m=M&&M[ci],o={ci,fr,dl:drvLabel(ci,dv),kg:r.kg,ps:r.ps,top:r.top,et:r.et,t100:r.t100,lat:r.lat,b100:r.b100};
-  if(m){const b=cpRaw(ci,fr,CPD0[ci],CPC0[ci],null);CPMK.forEach((k,i)=>{o[k]=m[i]*(k==='t100'?r.t1r/b.t1r:r[k]/b[k]);});}return o;}
+  if(m){const b=cpRaw(ci,fr,CPD0[ci],CPC0[ci],null);CPMK.forEach((k,i)=>{o[k]=m[i]*(k==='t100'?r.t1r/b.t1r:r[k]/b[k]);});}if(r.cap>0&&o.top>r.cap)o.top=r.cap;return o;}
 /* 今の決まり（何でもあり／そろえた・クラス）での値。自分の車は今の駆動方式、ほかは既定。そろえたモードで今のクラスに出られない車は、押した時に替わるクラス（clsNear）で */
 const cpDv=ci=>ci===myCar?drvFit(ci,setDrv):drvAllowed(ci)[0],cpCl=ci=>clsOK(ci)?ccChoice:clsNear(ci);
 function cpTop(ci,tn){try{return Math.round(cpStat(ci,1,cpDv(ci),cpCl(ci),tn).top/5)*5;}catch(_){return Math.round(topFree(ci,tn)*3.6);}} /* T655 何でもありの最高速（カードの「約〇km/h」と同じ 5km/h 刻み） */
