@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.24</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.25</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -10482,8 +10482,10 @@ function cpRaw(ci,fr,dv,c,tn){const E=ENG[ci]||{ps:300},S=SPEC[ci]||SPEC[0],dk=D
   const bG=K.g*(1+AERO*df*16*16/G);
   return {kg:Math.round(mm*1250/10)*10,ps:Math.round(E.ps*(TF?TF.p:1)),top:te*3.6*CPK.vt,cap:capGear,et:CPK.et*Math.pow(A,-CPK.ep),t100:CPK.t0+CPK.t1/A,t1r:Math.pow(A,-.9)*Math.pow(tr,-.3),lat:CPK.la*gr*(1+AERO*df*33.3*33.3/G),b100:CPK.b0+CPK.b1*27.78*27.78/(2*bG*G),A,tr};}
 const gearCapKmh=(ci,top)=>{const E=ENG[ci];if(!E||E.ev)return 0;let K=ctqOf(ci,1,1,false)?ctqK(ci):0;if(!(K>0))K=SHIFT_UP/top;return REDLINE/K*3.6;}; /* T1258 第2段：実際のゲームのギア（最終減速・最上段の比・タイヤの外径・回転の上限）で REDLINE に届く速さ km/h */
+const CPVM=[[226.3,245.3,246],[235.7,242,242],[248,262.5,271.8],[304.8,315.5,321.7],[225.2,247,249.3],[238,253.1,259],[223.2,236.1,243.5],[240.9,255.7,268.3],[280,280,280],[303.8,303.9,303.9],[275.9,306,313.7],[287.4,303.8,316.3],[153,159.9,162.1],[191.4,212.5,218.7],[222.9,230.2,232.1],[352.9,390.8,424.9],[161,165.1,165.1],[156.5,162.4,166.6],[137,144.4,144.4],[248.6,263,275],[217.6,231.2,238.7],[179.3,191.4,202.9],[226.4,240.5,245.3],[133.4,147,158.3],[270,270.1,270.1]]; /* T1258 第3段：何でもありの最高速（km/h）の実測。各車のチューンなし・全部1段・全部2段（pk_out/tvmax2/meas.jsonl・平らな試験場の測り）。目安は今のチューンの式の値 s を、この3点の間（外は端の傾き）で折れ線に写す */
+const cpVm=(ci,dv,c,s)=>{const v=CPVM[ci];if(!v)return 0;const a=[0,1,2].map(t=>cpRaw(ci,1,dv,c,[t,t,t,t,t,t]).top),i=s<a[1]?0:1,d=a[i+1]-a[i],sl=d>1e-6?(v[i+1]-v[i])/d:0;return Math.max(v[0]*.5,v[i]+sl*(s-a[i]));};
 function cpStat(ci,fr,dv,c,tn){const r=cpRaw(ci,fr,dv,c,tn),M=fr?CPM0:CPM1,m=M&&M[ci],o={ci,fr,dl:drvLabel(ci,dv),kg:r.kg,ps:r.ps,top:r.top,et:r.et,t100:r.t100,lat:r.lat,b100:r.b100};
-  if(m){const b=cpRaw(ci,fr,CPD0[ci],CPC0[ci],null);CPMK.forEach((k,i)=>{o[k]=m[i]*(k==='t100'?r.t1r/b.t1r:r[k]/b[k]);});}if(r.cap>0&&o.top>r.cap)o.top=r.cap;return o;}
+  if(m){const b=cpRaw(ci,fr,CPD0[ci],CPC0[ci],null);CPMK.forEach((k,i)=>{o[k]=m[i]*(k==='t100'?r.t1r/b.t1r:r[k]/b[k]);});}if(fr){const t=cpVm(ci,dv,c,r.top);if(t>0)o.top=t;}if(r.cap>0&&o.top>r.cap)o.top=r.cap;return o;}
 /* 今の決まり（何でもあり／そろえた・クラス）での値。自分の車は今の駆動方式、ほかは既定。そろえたモードで今のクラスに出られない車は、押した時に替わるクラス（clsNear）で */
 const cpDv=ci=>ci===myCar?drvFit(ci,setDrv):drvAllowed(ci)[0],cpCl=ci=>clsOK(ci)?ccChoice:clsNear(ci);
 function cpTop(ci,tn){try{return Math.round(cpStat(ci,1,cpDv(ci),cpCl(ci),tn).top/5)*5;}catch(_){return Math.round(topFree(ci,tn)*3.6);}} /* T655 何でもありの最高速（カードの「約〇km/h」と同じ 5km/h 刻み） */
