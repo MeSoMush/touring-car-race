@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.16　試し版（並べ比べ2）</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.715.16　試し版（並べ比べ3）</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -12766,20 +12766,38 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
   const st=Math.max(-1,Math.min(1,lin(g.st))),thr=g.keep?keep:Math.max(0,Math.min(1,lin(g.thr))),brk=Math.max(0,Math.min(1,lin(g.brk)));return {steer:st,accel:thr>0,thr,brake:brk>0,brk,drift:false};}
  const brkSeg=c=>{const b=c.seg.filter(q=>q.brk[0]>0||q.brk[1]>0);return b.length?[Math.min(...b.map(q=>q.a)),Math.max(...b.map(q=>q.b))]:null;};
  /* 自分の車の入力を差し替え：速さ合わせ → 台本 */
+ /* 道の上の形のハンドル＝オートの運転手の道なりの舵（アクセル・ブレーキは台本のまま） */
+ const rs=(c,p,dt)=>{if(!c.set.road)return 0;const a=aiControl(p,dt);return Math.max(-1,Math.min(1,+a.steer||0));};
+ const rem=p=>{const d=((TA.rc.s-p.idx+N)%N)*SP;return d>L/2?0:d;};
+ /* 角を選ぶ：半径 35〜90m で手前の直線が長い角（無ければ手前の直線が一番長い角） */
+ function pickC(){const RLO=window.__RLO||35,RHI=window.__RHI||90;const a=CORN.map(C=>{let n=0;while(n<400&&!CORNER[wrap(C.s-n-1)])n++;return {C,st:n*SP,s:C.s,r:C.r};}).filter(x=>x.s*SP>150);
+  const b=a.filter(x=>x.r>=RLO&&x.r<=RHI&&x.st>=90);return (b.length?b:a).sort((x,y)=>y.st-x.st)[0];}
+ const selV=()=>{try{const v=sessionStorage.getItem('tauto_crs');return v==null?'auto':v;}catch(e){return 'auto';}};
+ /* 走る場所：null＝広い地面（景色を描かない）・番号＝そのコースの角の道の上。おまかせ＝違いが道の上でも出る2行だけ角 */
+ const selCrs=c0=>{const v=selV();if(v==='')return null;if(v==='auto'){if(c0.rec)return null;return c0.nm.indexOf('WSPF（FF のブレーキを離した後')===0?0:c0.nm.indexOf('砂利の滑りの形')===0?2:null;}return +v;};
+ const placeNm=c0=>{const v=c0.rec?null:selCrs(c0);return v==null?'広い地面（線は10mおき）':COURSES[v].name+' の角（道の上・壁あり。ハンドルは道なり・速さは角に合わせる）';};
+ let flat=null,flatS=-1;const _rr=renderer.render.bind(renderer);
+ renderer.render=function(sc,cam){const on=TA.C&&!TA.C.set.road&&chOn===TA.idx&&sc===scene&&(state==='race'||state==='countdown'||state==='finished'||state==='results'||state==='paused');if(!on)return _rr(sc,cam);const p=player();if(!p||!p.g)return _rr(sc,cam);
+  const srf=TA.C.set.srf||0;if(!flat||flatS!==srf){if(flat)scene.remove(flat);flatS=srf;const col=['#55575c','#a58a62','#dfe5ec','#b9d3e6'][srf],ln=['#8d9098','#d8c098','#aab6c6','#7fa5c2'][srf];
+   const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle=ln;g.fillRect(0,0,w,6);g.fillRect(0,0,6,h);},true);t.repeat.set(160,160);
+   flat=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600,160,160),new THREE.MeshBasicMaterial({map:t}));flat.rotation.x=-Math.PI/2;scene.add(flat);}
+  flat.position.set(Math.round(p.x/10)*10,p.g.root.position.y-.03-(window.__FY||0),Math.round(p.z/10)*10);flat.visible=true;
+  const keep=new Set([flat,p.g.root,TA.gm,skidMesh,rutMesh,sky,cam]),off=[];for(const o of sc.children){if(!o.visible||keep.has(o)||o.isLight||o.type==='Object3D'&&!o.children.length)continue;off.push(o);o.visible=false;}
+  try{_rr(sc,cam);}finally{for(const o of off)o.visible=true;flat.visible=false;}};
  const _pc=playerControl;playerControl=function(dt){if(!TA.C||chOn!==TA.idx||state!=='race')return _pc(dt);const c=TA.C,p=player();if(!p)return _pc(dt);
   const V=(c.set.v||100)/3.6,S=TA.S;
   if(TA.ph==='prep'){const tq=Math.min(c.set.pt??1,p.u<V-2?1:Math.max(0,Math.min(1,(V-p.u)*2+.3))); /* pt＝速さ合わせのアクセルの上限（砂利の大馬力で回らないように） */if(Math.abs(p.u-V)<.6){S.hT+=dt;S.thS+=tq;S.thN++;}else if(S.hT<.3){S.hT=0;S.thS=0;S.thN=0;}
-   S.pT+=dt;if(S.hT>=(c.set.hold??1)||S.pT>45){S.keep=S.thN?S.thS/S.thN:tq;S.t0=raceTime;S.v0=p.u*3.6;S.pOk=S.pT<=45;TA.ph='run';S.x0=p.x;S.z0=p.z;S.h0=p.h;
+   S.pT+=dt;if(c.set.road?(rem(p)<=V*1.5||S.pT>45):(S.hT>=(c.set.hold??1)||S.pT>45)){S.keep=S.thN?S.thS/S.thN:tq;S.t0=raceTime;S.v0=p.u*3.6;S.pOk=S.pT<=45;TA.ph='run';S.x0=p.x;S.z0=p.z;S.h0=p.h;
     if(TA.rec){TA.recA=[];try{telop('ここから'+c.T+'秒、手で運転してください','ハンドル・アクセル・ブレーキを記録します（サイドとシフトは記録しません）','green');}catch(_){}}}
-   return {steer:0,accel:true,thr:tq,brake:false,brk:0,drift:false};}
+   return {steer:rs(c,p,dt),accel:true,thr:tq,brake:false,brk:0,drift:false};}
   if(TA.ph==='run'){const t=raceTime-S.t0;rec(p,t,S);const bq=TA.rec?null:brkSeg(c);if(t>=c.T||(bq&&t>bq[0]+.3&&Math.hypot(p.u,p.vl||0)*3.6<1.5)){ /* 止まった＝横向きも含めた速さで見る（横に滑っている時に前向きの速さだけで止まったと見ないように） */ /* ブレーキで止まったらそこで本を締める（止まったままだと課題が「スピン」と見て終わるため） */TA.ph='end';finish(p);return {steer:0,accel:false,thr:0,brake:true,brk:1,drift:false};}
    let q;if(TA.rec){ /* 手の記録：人の入力（確かめでは recFake）から、再生できる3つ（ハンドル・アクセル・ブレーキ）だけを使って走り、その値を記録する */const h=TA.recFake?TA.recFake(t):_pc(dt)||{};const th=h.accel?(h.thr!=null?+h.thr:1):0,bk=h.brake?(h.brk!=null?+h.brk:1):0;
     q={steer:Math.max(-1,Math.min(1,+h.steer||0)),accel:th>0,thr:th,brake:bk>0,brk:bk,drift:false};TA.recA.push([+t.toFixed(4),+q.steer.toFixed(3),+th.toFixed(3),+bk.toFixed(3)]);}
-   else q=inp(c,t,S.keep);S.last=q;ghostAt(t,p);return q;}
+   else{q=inp(c,t,S.keep);if(c.set.road)q.steer=rs(c,p,dt);}S.last=q;ghostAt(t,p);return q;}
   return {steer:0,accel:false,thr:0,brake:true,brk:1,drift:false};};
  /* 広場と同じ止め方（再生の間の自分の車だけ。壁・コース外・周の数えが効かない） */
- const _pp=pdPin;pdPin=function(k){if(TA.C&&k.isPlayer&&chOn===TA.idx&&(state==='race'||state==='countdown'||state==='finished')){if(TA.pin<0)TA.pin=k.idx;k.prevIdx=k.idx=TA.pin;k.lat=0;return true;}return _pp(k);};
- const _la=lateralAt;lateralAt=function(){if(TA.C&&chOn===TA.idx&&(state==='race'||state==='finished'))return 0;return _la.apply(this,arguments);}; /* 再生の間はカメラを壁の内側へ押し戻さない（車はコースの外の広い所を走る） */
+ const _pp=pdPin;pdPin=function(k){if(TA.C&&!TA.C.set.road&&k.isPlayer&&chOn===TA.idx&&(state==='race'||state==='countdown'||state==='finished')){if(TA.pin<0)TA.pin=k.idx;k.prevIdx=k.idx=TA.pin;k.lat=0;return true;}return _pp(k);};
+ const _la=lateralAt;lateralAt=function(){if(TA.C&&!TA.C.set.road&&chOn===TA.idx&&(state==='race'||state==='finished'))return 0;return _la.apply(this,arguments);}; /* 再生の間はカメラを壁の内側へ押し戻さない（車はコースの外の広い所を走る） */
  const _cl=chgLoad;chgLoad=function(){const r=_cl.apply(this,arguments);if(TA.C&&chOn===TA.idx)ghost=null;return r;}; /* 課題のゴーストは出さない（前の本は自前の箱で） */
  function rec(p,t,S){const b=Math.atan2(p.vl,Math.max(Math.abs(p.u),.5))*D,r=p.r*D;const c=S.last||{steer:0,thr:0,brk:0};
   S.a.push([+t.toFixed(4),+p.x.toFixed(3),+p.z.toFixed(3),+p.h.toFixed(4),+b.toFixed(2),+r.toFixed(2),+(p.u*3.6).toFixed(2),+(p.vsR||0).toFixed(3),+(p.vbR||0).toFixed(3),+c.steer.toFixed(3),+(c.accel?c.thr:0).toFixed(3),+(c.brake?c.brk:0).toFixed(3),+(Math.abs(p.ay||0)/9.8).toFixed(3)]);}
@@ -12787,7 +12805,7 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
  function ghostAt(t,p){const P=TA.P;try{if(!TA.gm){TA.gm=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.3,4.4),new THREE.MeshBasicMaterial({color:0x1f6fff,transparent:true,opacity:.72,depthWrite:false}));try{TA.gm.add(new THREE.LineSegments(new THREE.EdgesGeometry(TA.gm.geometry),new THREE.LineBasicMaterial({color:0xbfe0ff})));}catch(_){}scene.add(TA.gm);} /* 芝の上でも見えるよう濃い青＋明るい縁（apply4 は薄い水色 .38） */
    if(!P||!P.a.length){TA.gm.visible=false;return;}let i=Math.round(t*60);if(i>=P.a.length)i=P.a.length-1;const q=P.a[i];
    /* 前の本の走り出し（時刻0）の位置からの動きを、この本の時刻0の位置に重ねる（速さ合わせの終わりの所が本ごとに少しずれるため） */
-   const S=TA.S,dh=S.h0-P.h0,cx=Math.cos(dh),sx=Math.sin(dh),dx=q[1]-P.x0,dz=q[2]-P.z0;TA.gm.position.set(S.x0+dx*cx+dz*sx,.65,S.z0-dx*sx+dz*cx);TA.gm.rotation.set(0,q[3]+dh,0);TA.gm.visible=true;TA.vis=(TA.vis||0)+1;}catch(e){}}
+   const S=TA.S,dh=S.h0-P.h0,cx=Math.cos(dh),sx=Math.sin(dh),dx=q[1]-P.x0,dz=q[2]-P.z0;if(TA.C.set.road){TA.gm.position.set(q[1],(p.g&&p.g.root?p.g.root.position.y:0)+.65,q[2]);TA.gm.rotation.set(0,q[3],0);}else{TA.gm.position.set(S.x0+dx*cx+dz*sx,.65,S.z0-dx*sx+dz*cx);TA.gm.rotation.set(0,q[3]+dh,0);}TA.gm.visible=true;TA.vis=(TA.vis||0)+1;}catch(e){}}
  function hideG(){try{if(TA.gm)TA.gm.visible=false;}catch(e){}}
  /* 本の結果の数字 */
  function sum(c,S){const a=S.a,bs=brkSeg(c);let bm=0,rm=0,am=0,sp=0,arm=1,slT=0,stSp=null,rel=null,dist=0,stop=null,uB=null,uE=null;
@@ -12802,7 +12820,7 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
   return {t10:tS!=null&&!bs?(t10!=null?+(t10-tS).toFixed(2):'流れない'):null,bm:+bm.toFixed(1),rm:+rm.toFixed(1),am:+am.toFixed(2),sp,slT:+slT.toFixed(2),stSp,rel:bs?(rel==null?'>'+(c.T-bs[1]).toFixed(1):rel):null,bAf:bs?+bAf.toFixed(1):null,stop,stT:stop!=null?S.stT:null,dd:bs?S.dd:null,dPk:bs?S.dPk:null,uB:uB!=null?+uB.toFixed(1):null,du:bs&&uB!=null&&uE!=null?+(uB-uE).toFixed(1):null,dist:+dist.toFixed(1),tEnd:a.length?a[a.length-1][0]:0,v0:+S.v0.toFixed(1),keep:+S.keep.toFixed(3),pOk:S.pOk};}
  function finish(p,why){const c=TA.C,S=TA.S,m=sum(c,S),P=TA.B||TA.P;let dif=null;m.why=why||null; /* 差は最初の本（今のまま）と比べる */
   if(P&&P.a.length){dif=[];const tP=P.a[P.a.length-1][0],tS=S.a.length?S.a[S.a.length-1][0]:0;for(let t=.5;t<=Math.min(c.T,tP,tS)+1e-6;t+=.5){ /* どちらかの本が途中で終わった後は比べない */const i=Math.min(Math.round(t*60),S.a.length-1),j=Math.min(Math.round(t*60),P.a.length-1);if(i<0||j<0)continue;
-    const q=S.a[i],o=P.a[j],dh=S.h0-P.h0,cx=Math.cos(dh),sx=Math.sin(dh),dx=o[1]-P.x0,dz=o[2]-P.z0,gx=S.x0+dx*cx+dz*sx,gz=S.z0-dx*sx+dz*cx;
+    const q=S.a[i],o=P.a[j],dh=S.h0-P.h0,cx=Math.cos(dh),sx=Math.sin(dh),dx=o[1]-P.x0,dz=o[2]-P.z0,gx=c.set.road?o[1]:S.x0+dx*cx+dz*sx,gz=c.set.road?o[2]:S.z0-dx*sx+dz*cx;
     dif.push([+t.toFixed(1),+(q[4]-o[4]).toFixed(1),+(q[5]-o[5]).toFixed(1),+Math.hypot(q[1]-gx,q[2]-gz).toFixed(1)]);}}
   const e={v:TA.cur,ok:true,m,dif,n:S.a.length,vis:TA.vis||0};TA.res.push(e);
   TA.log.push('本'+TA.res.length+' 終わり：'+vS(e.v)+'　時刻0の速さ '+m.v0+'km/h（アクセルの平均 '+m.keep+'）　横滑りの最大 '+m.bm+'°　ヨーの最大 '+m.rm+'°/秒　回った '+m.sp+'回　後輪の滑り '+m.slT+'秒'+(m.rel!=null?'　離してから転がり出すまで '+m.rel+'秒':'')+'　点 '+e.n+'　箱が見えた '+e.vis+'コマ');
@@ -12829,7 +12847,9 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
   try{const p=player();TA.log.push('本'+(TA.k+1)+' 設定：車 '+myCar+'（'+CARS[myCar].name+'）駆動 '+['FF','FR','4WD'][drvFit(myCar,setDrv)]+' 路面 '+roadSurf+' アシスト '+ASSIST[assistLv].name+' ESC '+stbSel+' チューン '+JSON.stringify(tnOf(myCar))+' 何でもあり '+(bopMode?'×':'○')+' 力 '+(p?Math.round(p.Fp):'?')+'　旗 '+getF(c));}catch(e){TA.log.push('設定を読めない：'+e);}
   try{telop(TA.rec?'並べ比べ　手の記録':'並べ比べ　本'+(TA.k+1)+'/'+c.seq.length,TA.rec?'まっすぐ '+(c.set.v||100)+'km/h まで自動で上げます。合図が出たら手で運転':'この本は '+vs(v)+'。まっすぐ '+(c.set.v||100)+'km/h まで上げてから台本を再生'+(TA.P?'　半透明の箱＝前の本（'+vs(TA.P.v)+'）':''),'green');}catch(e){}
   show();}
- function start(ci,rec){const c0=L[ci];if(!c0)return;const c=rec?Object.assign({},c0,{seq:[c0.seq[0]],lab:c0.lab?[c0.lab[0]]:null}):c0;TA.rec=!!rec;TA.abort=null;TA.base=c0;TA.B=null;TA.recRow=null;TA.lst=0;TA.C=c; /* 記録は今のままの1本だけ */TA.ci=ci;TA.k=0;TA.res=[];TA.P=null;TA.log=[];TA.miss=c.flag.filter(n=>!has(n));TA.f0=c.flag.map(n=>has(n)?eval(n):null); /* 始める前の旗の値（終わったら戻す） */
+ function start(ci,rec){const c0=L[ci];if(!c0)return;let c=rec?Object.assign({},c0,{seq:[c0.seq[0]],lab:c0.lab?[c0.lab[0]]:null}):c0;
+  const FAC=window.__FAC||1.25,sc=rec||c0.rec?null:selCrs(c0);if(sc!=null){const k=pickC();TA.rc=k;const mu=[11,7,3.8,1.8][c.set.srf||0],v=Math.max(35,Math.min(120,Math.round(FAC*Math.sqrt(mu*Math.max(k.r,15))*3.6))),run=Math.min(260,k.st+40,k.s*SP-10);
+   c=Object.assign({},c,{set:Object.assign({},c.set,{crs:sc,road:1,v,from:Math.round(k.s*SP-run)})});TA.rcLog='選んだ角：始め '+Math.round(k.s*SP)+'m・半径 '+Math.round(k.r)+'m・手前の直線 '+Math.round(k.st)+'m・長さ '+Math.round(((k.C.e-k.s+N)%N)*SP)+'m';}TA.rec=!!rec;TA.abort=null;TA.base=c0;TA.B=null;TA.recRow=null;TA.lst=0;TA.C=c; /* 記録は今のままの1本だけ */TA.ci=ci;TA.k=0;TA.res=[];TA.P=null;TA.log=[];TA.miss=c.flag.filter(n=>!has(n));if(TA.rcLog)TA.log.push(TA.rcLog);TA.f0=c.flag.map(n=>has(n)?eval(n):null); /* 始める前の旗の値（終わったら戻す） */
   const o={};for(const q in MAP)if(c.set[q]!=null)o[MAP[q]]=c.set[q];if(c.set.as===2&&c.set.stb==null)o.stbSel=0;
   if(c.set.tn){const t={};try{Object.assign(t,tuneSv);}catch(_){}t[c.set.cr!=null?c.set.cr:myCar]=c.set.tn.slice();o.tuneSv=t;o.bopMode=0;o.ECO={p:0,g:0};} /* 部品を集めるモード（ECO.p。新しい保存では自動で入る）だと持っていない段が外れるので、再生の間だけ「全部持っている」に */ /* チューンは「何でもあり」の時だけ効く */
   for(const n of ['csxSel','slSel','manualMode'])if(has(n))o[n]=n==='manualMode'?false:0; /* 手の運転の補助を切る（カウンター・滑りのアクセル補助・手のシフト） */
@@ -12858,8 +12878,10 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
    if(!w.length)w.push('何も踏まない');return g.a+'〜'+g.b+'秒：'+w.join('・');}).join('　／　');}
  function labs(c){return c.seq.map((v,i)=>c.lab&&c.lab[i]||(v===0?'OFF':v===1?'ON':'値'+v));}
  function tbl(){const th=x=>'<th style="text-align:left;padding:2px 5px;color:#9aa3b2;font-weight:500;border-bottom:1px solid #333a46">'+x+'</th>',td=x=>'<td style="padding:3px 5px;border-bottom:1px solid #222831;vertical-align:top">'+x+'</td>',bt=(a,t,col)=>'<button type="button" '+a+' style="background:#2a3240;color:#fff;border:2px solid '+col+';border-radius:4px;font:700 12px sans-serif;padding:3px 8px;cursor:pointer;white-space:nowrap;margin-bottom:3px">'+t+'</button>';
-  let h='<table style="border-collapse:collapse;font-size:12px;margin-top:4px"><tr>'+th('')+th('名前')+th('車')+th('チューン')+th('路面')+th('コース')+th('入力（台本）')+th('旗')+'</tr>';
-  L.forEach((c,i)=>{h+='<tr'+(c.rec?' style="background:#16202c"':'')+'>'+td(bt('data-ta="'+i+'"','▶ 再生','#d9b44a')+'<br>'+(c.rec?bt('data-tadel="'+i+'"','✕ 記録を消す','#6a4a4a'):bt('data-tarec="'+i+'"','✋ 手で記録','#4a7a9a')))+td('<b>'+c.nm+'</b>'+(c.see?'<br><span style="color:#9aa3b2">見る所：'+c.see+'</span>':'')+(c.when?'<br><span style="color:#6f7888">記録：'+c.when+'</span>':''))+td(carNm(c))+td(tnNm(c))+td(SRN[c.set.srf||0]+'・アシスト'+ASN[c.set.as!=null?c.set.as:1])+td(crsNm(c))+td(c.rec?'時速'+(c.set.v||100)+'kmに合わせてから、手で走った入力 '+c.T+'秒（'+c.seg.length+'区間）':scrJa(c))+td(c.flag.join(',')+'<br><span style="color:#9aa3b2">'+labs(c).join('→')+'</span>')+'</tr>';});
+  const sv=selV(),op=(v,t)=>'<option value="'+v+'"'+(sv===String(v)?' selected':'')+'>'+t+'</option>';
+  let h='<div style="margin:4px 0;font-size:13px">走る場所：<select id="taCrs" style="background:#1b2029;color:#fff;border:2px solid #d9b44a;border-radius:4px;font:700 13px sans-serif;padding:2px 6px">'+op('auto','おまかせ（違いが見えやすい場所を行ごとに）')+op(0,'HIGASHI RACEWAY の角（道の上・壁あり）')+op(2,'AOGIRI HILLS の角（道の上・壁あり）')+op('','広い地面（景色なし・線は10mおき）')+'</select> <span style="color:#9aa3b2;font-weight:500;font-size:11px">角の道の上＝ハンドルは車の動きに合わせてお手本の運転手が道なりに切り、アクセルとブレーキは台本のまま（速さは角に合わせる）。広い地面＝ハンドルも台本のまま</span></div>';
+  h+='<table style="border-collapse:collapse;font-size:12px;margin-top:4px"><tr>'+th('')+th('名前')+th('車')+th('チューン')+th('路面')+th('走る場所')+th('入力（台本）')+th('旗')+'</tr>';
+  L.forEach((c,i)=>{h+='<tr'+(c.rec?' style="background:#16202c"':'')+'>'+td(bt('data-ta="'+i+'"','▶ 再生','#d9b44a')+'<br>'+(c.rec?bt('data-tadel="'+i+'"','✕ 記録を消す','#6a4a4a'):bt('data-tarec="'+i+'"','✋ 手で記録','#4a7a9a')))+td('<b>'+c.nm+'</b>'+(c.see?'<br><span style="color:#9aa3b2">見る所：'+c.see+'</span>':'')+(c.when?'<br><span style="color:#6f7888">記録：'+c.when+'</span>':''))+td(carNm(c))+td(tnNm(c))+td(SRN[c.set.srf||0]+'・アシスト'+ASN[c.set.as!=null?c.set.as:1])+td(placeNm(c))+td(c.rec?'時速'+(c.set.v||100)+'kmに合わせてから、手で走った入力 '+c.T+'秒（'+c.seg.length+'区間）':scrJa(c))+td(c.flag.join(',')+'<br><span style="color:#9aa3b2">'+labs(c).join('→')+'</span>')+'</tr>';});
   return h+'</table><div style="color:#9aa3b2;font-weight:500;font-size:11px;margin-top:3px">✋ 手で記録＝その行と同じ車・路面で速さを自動で合わせた後、合図から決まった秒数だけ手で運転して、その入力を表のいちばん下に足します（このブラウザに5件まで）。足した行の ▶ で今のまま→直しを同じ入力で再生します</div>';}
  /* 終わった時の差の数字（左＝最初の本＝今のまま、右へ直しの本） */
  function cmp(){const c=TA.C,R=TA.res;if(!c||R.length<2)return '';const M=R.map(x=>x.m),bs=brkSeg(c),L2=[],r0=x=>Math.round(x);
@@ -12879,14 +12901,14 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
   return '<div style="margin-top:6px;padding:5px 6px;background:#141922;border:1px solid #d9b44a;border-radius:4px"><b style="color:#d9b44a">差の数字</b>　<span style="color:#9aa3b2">左＝今のまま（'+c.flag.join(',')+'='+R[0].v+'）・右＝'+R.slice(1).map(x=>vs(x.v)+'（'+c.flag.join(',')+'='+x.v+'）').join('・')+'</span><table style="border-collapse:collapse;font-size:13px;margin-top:2px">'+hd+L2.join('')+'</table><span style="color:#9aa3b2">今のままといちばん違った時：'+mxs.join('／')+'</span></div>';}
  function compact(run){try{const b=document.getElementById('taBox'),cv=document.getElementById('taCv'),hd=document.getElementById('taHd');if(b){b.style.maxWidth=run?'min(420px,calc(50vw - 10px))':'min(940px,calc(100vw - 20px))';b.style.padding=run?'3px 6px':'6px 8px';b.style.font=run?'700 11px/1.4 sans-serif':'700 13px/1.5 sans-serif';b.style.background=run?'rgba(8,10,14,.78)':'rgba(8,10,14,.94)';}if(cv){cv.style.width=run?'260px':'400px';cv.style.height=run?'52px':'90px';}if(hd)hd.style.display=run?'none':'';}catch(_){}} /* 走っている間は箱を小さく（幅は画面の半分まで・説明は隠す） */
  function show(){const c=TA.C;if(!c)return;openBox(true);const run=TA.k<c.seq.length;compact(run);try{const e=document.getElementById('taList');if(e)e.style.display=run||!TA.lst?'none':'';}catch(_){} /* 走っている間と終わった時は条件の表を隠す（終わった時は差の数字を先に見せ、表はボタンで） */
-  let h='<b>'+c.nm+'</b>'+(!run&&c.see?'<br><span style="color:#9aa3b2">見る所：'+c.see+'</span>':'')+(TA.miss&&TA.miss.length?'<br><span style="color:#f88">この版に無い旗：'+TA.miss.join(',')+'</span>':'');
-  h+=run?'<br>'+(TA.rec?'手の記録 ':'本'+(TA.k+1)+'/'+c.seq.length+' '+vs(c.seq[TA.k]))+(TA.ph==='prep'?'（速さ合わせ）':TA.ph==='run'?(TA.rec?'（手で運転して記録中 ':'（再生中 ')+(TA.S.a.length?TA.S.a[TA.S.a.length-1][0].toFixed(1):'0.0')+'／'+c.T+'秒）':'')+(TA.P&&!TA.rec?'<br><span style="color:#7fb2ff">青い箱＝前の本（'+vs(TA.P.v)+'）</span>':''):'<br><b style="color:#9fe39f">おわり</b>'+(TA.abort?'<div style="margin-top:4px;color:#f88">比べられませんでした：'+TA.abort+'（条件の速さ・アクセルの上限 pt を見直す）</div>':'')+(TA.rec?'<div style="margin-top:4px;color:#cfd5df">'+(TA.recRow?'記録しました：<b>'+TA.recRow+'</b>。条件の表のいちばん下の ▶ 再生で、同じ入力を今のまま→直しで走らせます':'記録できませんでした（短すぎる）')+'</div>':cmp())+'<button type="button" onclick="window.__ta.list()" style="margin-top:5px;background:#1b2029;color:#fff;border:2px solid #4a5262;border-radius:4px;font:700 12px sans-serif;padding:3px 10px;cursor:pointer">'+(TA.lst?'条件の表をたたむ':'条件の表を出す（もう一度・ほかの条件）')+'</button>';
+  let h='<b>'+c.nm+'</b>'+(!c.set.road&&TA.k<c.seq.length?'<br><span style=\"color:#9fe39f\">広い地面（線は10mおき）</span>':'')+(c.set.road?'<br><span style="color:#9fe39f">'+COURSES[CRSI].name+'の角（時速'+c.set.v+'km・ハンドルは道なり）</span>':'')+(!run&&c.see?'<br><span style="color:#9aa3b2">見る所：'+c.see+'</span>':'')+(TA.miss&&TA.miss.length?'<br><span style="color:#f88">この版に無い旗：'+TA.miss.join(',')+'</span>':'');
+  if(run){try{const n=document.getElementById('pnote');if(n&&!c.set.road)n.hidden=true;}catch(_){}}h+=run?'<br>'+(TA.rec?'手の記録 ':'本'+(TA.k+1)+'/'+c.seq.length+' '+vs(c.seq[TA.k]))+(TA.ph==='prep'?'（速さ合わせ）':TA.ph==='run'?(TA.rec?'（手で運転して記録中 ':'（再生中 ')+(TA.S.a.length?TA.S.a[TA.S.a.length-1][0].toFixed(1):'0.0')+'／'+c.T+'秒）':'')+(TA.P&&!TA.rec?'<br><span style="color:#7fb2ff">青い箱＝前の本（'+vs(TA.P.v)+'）</span>':''):'<br><b style="color:#9fe39f">おわり</b>'+(TA.abort?'<div style="margin-top:4px;color:#f88">比べられませんでした：'+TA.abort+'（条件の速さ・アクセルの上限 pt を見直す）</div>':'')+(TA.rec?'<div style="margin-top:4px;color:#cfd5df">'+(TA.recRow?'記録しました：<b>'+TA.recRow+'</b>。条件の表のいちばん下の ▶ 再生で、同じ入力を今のまま→直しで走らせます':'記録できませんでした（短すぎる）')+'</div>':cmp())+'<button type="button" onclick="window.__ta.list()" style="margin-top:5px;background:#1b2029;color:#fff;border:2px solid #4a5262;border-radius:4px;font:700 12px sans-serif;padding:3px 10px;cursor:pointer">'+(TA.lst?'条件の表をたたむ':'条件の表を出す（もう一度・ほかの条件）')+'</button>';
   out(h);draw();}
  function openBox(v){try{const b=document.getElementById('taBox');if(b)b.style.display=v?'':'none';}catch(_){}}
  function poll(){if(!TA.C)return;if(TA.ph==='run'||TA.ph==='prep'){if(!TA._sh||now()-TA._sh>400){TA._sh=now();show();}}
   if(TA.wait&&(state==='results'||state==='finished')&&now()-TA.tEnd>1500)go();
   if(TA.fin&&now()-TA.tEnd>2500){TA.fin=0;TA.done=1;try{TA.C.flag.forEach((n,i)=>{const v=TA.f0[i];if(v==null)return;if(n==='GVK'&&has('gvkSet'))gvkSet(+v);else if(has(n))eval(n+'=+v');});}catch(_){}try{chQuit();}catch(e){TA.log.push('chQuit：'+e);}try{toTitle();}catch(e){TA.log.push('toTitle：'+e);}try{if(TA.gm)TA.gm.visible=false;}catch(_){}show();}} /* 全部の本が終わったら課題を閉じて設定を元に戻し（chQuit）、タイトルへ。差の数字の箱はタイトルの上に残す */
- function arm(ci,rec){/* ボタン：コースを合わせて読み込み直してから始める */const c=L[ci];try{sessionStorage.setItem('tauto4',JSON.stringify({ci,rec:rec?1:0}));}catch(e){}if(c.set.crs!=null&&typeof CRSI!=='undefined'&&CRSI!==c.set.crs){try{const o=JSON.parse(localStorage.getItem('popkart')||'{}')||{};o.crs=c.set.crs;localStorage.setItem('popkart',JSON.stringify(o));}catch(e){}location.search='?crs='+c.set.crs;return;}location.reload();}
+ function arm(ci,rec){/* ボタン：コースを合わせて読み込み直してから始める */const c0=L[ci],sc=rec||c0.rec?null:selCrs(c0),c=sc==null?c0:{set:Object.assign({},c0.set,{crs:sc})};try{sessionStorage.setItem('tauto4',JSON.stringify({ci,rec:rec?1:0}));}catch(e){}if(c.set.crs!=null&&typeof CRSI!=='undefined'&&CRSI!==c.set.crs){location.search='?crs='+c.set.crs;return;}location.reload();}
  try{const b=sessionStorage.getItem('tauto4');if(b){sessionStorage.removeItem('tauto4');TA.boot=JSON.parse(b);TA.tBoot=now();}}catch(e){}
  function bootPoll(){try{const o=document.getElementById('taOpen'),bx=document.getElementById('taBox');if(o)o.style.display=state==='title'&&bx&&bx.style.display==='none'?'':'none';}catch(_){} /* タイトルの間だけ右上の入口を出す */if(TA.boot&&state==='title'&&now()-TA.tBoot>1500){const b=TA.boot;TA.boot=null;start(b.ci,b.rec);}poll();}
  if(!window.__TANOINT)setInterval(bootPoll,100);
@@ -12901,6 +12923,7 @@ window.__ta=(function(){const L=[{"nm":"WSPF（FF のブレーキを離した後
 <script>/* tauto 並べ比べの箱：表の ▶ → 読み込み直し → 速さ合わせ → 台本を旗の値ごとに再生 */
 (function(){var T=window.__ta,box=document.getElementById('taList'),bx=document.getElementById('taBox');if(!T||!box)return;
 box.innerHTML=T.tbl();box.onclick=function(e){var c=e.target.closest&&e.target,b=c.closest('button[data-ta]'),r=c.closest('button[data-tarec]'),d=c.closest('button[data-tadel]');if(b)T.arm(+b.getAttribute('data-ta'));else if(r)T.arm(+r.getAttribute('data-tarec'),1);else if(d)T.recDel(+d.getAttribute('data-tadel'));};
+box.onchange=function(e){if(e.target&&e.target.id==='taCrs'){try{sessionStorage.setItem('tauto_crs',e.target.value);}catch(_){}box.innerHTML=T.tbl();}};
 document.getElementById('taHide').onclick=function(){bx.style.display='none';};
 var op=document.getElementById('taOpen');op.onclick=function(e){e.stopPropagation();bx.style.display='';op.style.display='none';};
 var go=document.getElementById('taBtn');if(go)go.addEventListener('click',function(e){e.stopPropagation();bx.style.display=bx.style.display==='none'?'':'none';},true);
