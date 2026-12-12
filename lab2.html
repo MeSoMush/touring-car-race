@@ -12834,12 +12834,6 @@ const FL=[
 ['BFLX','前輪の減速を摩擦の円に',1,'物理'],['EBPK','ブレーキ中のエンブレ（0〜2）',2,'物理'],['SHEB','変速中はエンブレなし',1,'物理'],['DFBK','ブレーキ中のデフ',1,'物理'],
 ['CLKB','ブレーキ時のクラッチ',1,'物理'],['LKHY','ロックの止まり続け',1,'物理'],['MSV','止まりの判定を体の速さで',1,'物理'],
 ['stbSel','安定の補正 ESC（自分の車）',1,'補助'],['assistLv','アシスト（0強 1標準 2なし）',2,'補助'],['csxSel','カウンター補助（0〜3）',3,'補助']];
-/* T1280 旗の「公開してよい／隠す」の印（1か所の表）。1＝公開してよい（画面に出す）、0＝隠す。既定は全部 0＝隠す側。表に無い旗も隠す。
-   隠す旗は画面（旗の一覧・変えた旗の札）に出さない。中の仕組み（お膳立てアドレスの旗の指定など）は今までどおり動く。
-   LAB_SHOW_ALL＝true にすると全部出す（開発用の作りの時だけ。build2.js へ環境変数 LAB_ALL=1 を渡すと差し替わる。公開する物は false のまま）。 */
-const LAB_SHOW_ALL=false;
-const LAB_PUB={ESCN:0,WSPB:0,WSPE:0,WSPF:0,WSPG:0,WSPY:0,WSPC:0,WSPD:0,BFLX:0,EBPK:0,SHEB:0,DFBK:0,CLKB:0,LKHY:0,MSV:0,stbSel:0,assistLv:0,csxSel:0};
-const pubOK=n=>LAB_SHOW_ALL||LAB_PUB[n]===1;
 const rd=n=>eval(n),wr=(n,__lv)=>{eval(n+'=__lv');};
 const DEF={};for(const f of FL){try{DEF[f[0]]=rd(f[0]);}catch(e){f.dead=1;}}
 const live=FL.filter(f=>!f.dead);
@@ -12866,9 +12860,9 @@ function build(){if(ui)return;const st=D.createElement('style');st.textContent=c
  const mk=(t,id,x)=>{const e=D.createElement(t);e.id=id;if(x)e.innerHTML=x;D.body.appendChild(e);return e;};
  const badge=mk('div','labBadge','試験場');const chips=mk('div','labChips');const tab=mk('button','labTab','試');tab.type='button';tab.title='試験場';
  const panel=mk('div','labPanel');panel.hidden=true;
- let h='<h4>試験場 <span>'+(live.some(f=>pubOK(f[0]))?'押すと切り替わる・青の線は補助':'')+'</span><span id="labVer"></span></h4><div id="labRd"></div><div id="labGrid">',sec='';
- for(const f of live){if(!pubOK(f[0]))continue;h+='<button type="button"'+(f[3]==='補助'?' class="as"':'')+' data-n="'+f[0]+'"><b>'+f[0]+'<i></i></b><em>'+f[1]+'</em></button>';}
- if(!live.some(f=>pubOK(f[0])))h+='<p style="grid-column:1/3;margin:2px 0 6px;font:11px/1.4 sans-serif;color:#aab">走りの設定の切り替えは、いまは非公開です。</p>';h+='</div><div id="labFt"><button type="button" id="labRst">既定に戻す</button><button type="button" id="labCls">閉じる</button><button type="button" id="labOff">試験を終える</button></div><div id="labFt2"><button type="button" id="labL2">コーナーの組み合わせコース（試験場2）…</button></div>';
+ let h='<h4>試験場 <span>押すと切り替わる・青の線は補助</span><span id="labVer"></span></h4><div id="labRd"></div><div id="labGrid">',sec='';
+ for(const f of live){h+='<button type="button"'+(f[3]==='補助'?' class="as"':'')+' data-n="'+f[0]+'"><b>'+f[0]+'<i></i></b><em>'+f[1]+'</em></button>';}
+ h+='</div><div id="labFt"><button type="button" id="labRst">既定に戻す</button><button type="button" id="labCls">閉じる</button><button type="button" id="labOff">試験を終える</button></div><div id="labFt2"><button type="button" id="labL2">コーナーの組み合わせコース（試験場2）…</button></div>';
  panel.innerHTML=h;
  const stop=e=>e.stopPropagation();for(const el of [panel,tab])for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','wheel'])el.addEventListener(t,stop);
  tab.addEventListener('click',()=>setOpen(!open));
@@ -12881,7 +12875,7 @@ function build(){if(ui)return;const st=D.createElement('style');st.textContent=c
  panel.querySelector('#labVer').textContent=(D.getElementById('tsVer')||{}).textContent||'';}
 function paint(){if(!ui)return;let ch='';
  for(const f of live){const n=f[0],v=getV(n),b=ui.grid.querySelector('[data-n="'+n+'"]');if(b){b.querySelector('i').textContent=(f[2]===1?(v?'ON ':'OFF '):'')+v;b.classList.toggle('on',!!v);b.classList.toggle('chg',v!==DEF[n]);}
-  if(v!==DEF[n]&&pubOK(n))ch+='<b>'+n+' '+DEF[n]+'→'+v+'</b>';}
+  if(v!==DEF[n])ch+='<b>'+n+' '+DEF[n]+'→'+v+'</b>';}
  ui.chips.innerHTML=ch;}
 function tick(){if(!ui||!on)return;try{const k=(typeof karts!=='undefined'&&karts.find&&(karts.find(x=>x.isPlayer)||karts[0]))||null;
  ui.rd.textContent=k?('速 '+(Math.hypot(k.u||0,k.vl||0)*3.6).toFixed(0)+'km/h　横G '+((k.ay||0)/9.8).toFixed(2)+'　向き '+(((k.h||0)*57.3)%360).toFixed(0)+'°'):'（走っていません）';
@@ -12894,7 +12888,7 @@ const v=D.getElementById('tsVer');
 if(v)v.addEventListener('click',()=>{const t=Date.now();tapT=tapT.filter(x=>t-x<3000);tapT.push(t);if(!on&&tapT.length>=7){tapT=[];enter();}});
 window.addEventListener('keydown',e=>{if(on&&e.key==='0'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))setOpen(!open);});
 setInterval(tick,250);
-window.__lab={max:Object.fromEntries(live.map(f=>[f[0],f[2]])),get on(){return on;},get open(){return open;},set:setV,get:getV,tick,paint,flags:live.map(f=>f[0]),def:DEF,enter,leave,setOpen,pub:pubOK};
+window.__lab={max:Object.fromEntries(live.map(f=>[f[0],f[2]])),get on(){return on;},get open(){return open;},set:setV,get:getV,tick,paint,flags:live.map(f=>f[0]),def:DEF,enter,leave};
 if(SS.getItem(K_ON)==='1'){try{const o=JSON.parse(SS.getItem(K_FL)||'{}');for(const n in o)if(DEF[n]!==undefined)wr(n,o[n]);}catch(e){}const wasOpen=SS.getItem(K_OP)!=='0';enter();setOpen(wasOpen);}
 }catch(e){try{console.warn('lab',e);}catch(_){}}})();
 
@@ -13008,8 +13002,7 @@ const K_JOB='labx:l2job',K_LAST='labx:l2last';
 const CAR_IDS=[8,11,1,14,12],SRF=[[1,'砂利'],[0,'舗装'],[2,'雪']],STR=[['straight:40','直線 40m'],['straight:80','直線 80m'],['straight:150','直線 150m'],['straight:300','直線 300m'],['real:900','元の道そのまま（コーナーの900m手前から）']],
  LAPSEL=[10,50,100,300,500],SPD=[['1','×1（ふつうの速さ）'],['5','×5'],['20','×20'],['60','×60'],['max','最速（コマを見て自動）']],CAMS=[[0,'後方（追従）'],[2,'遠め（追従）'],[6,'ドローン']];
 /* ★リンク先の定数（ここ1か所だけ差し替える）。main＝本体（ゲーム）へ戻るアドレス、select＝試験場の選び画面（T1294 で作る。決まったらここに入れる。null の間は「準備中」と出す） */
-/* T1294 左上のリンクの行き先（公開した本体。選び画面は本体へ ?lab=1 を付けて開く） */
-const LAB_LINKS={main:'https://mesomush.github.io/touring-car-race/',select:'https://mesomush.github.io/touring-car-race/?lab=1'};
+const LAB_LINKS={main:'./',select:null};
 const ADDR_FILE=null; /* お膳立てアドレスの頭（null＝今開いているページ）。公開ページの名前が変わったらここへ入れる */
 const SEAMS=[['auto','自動（折り返しが出る時だけ）'],['1','する（いつも）'],['0','しない（元の作り）']];
 const DEFOPT={q:9,a:7,b:8,pre:'straight:150',car:8,srf:1,seed:1,laps:100,spd:'20',cam:0,seam:'auto',bg:'off',trail:0};
@@ -13042,7 +13035,7 @@ const sel=(id,arr,v)=>'<select id="'+id+'">'+arr.map(a=>'<option value="'+a[0]+'
 const NOGO={6:1,11:1}; /* 周回路にすると車が走り出せない（測りの道具＝台本でも同じ。山の高さの絵が元の位置のまま）コース */
 /* ---------- 選ぶ画面 ---------- */
 const dlg=mk('div','l2Dlg');dlg.hidden=true;
-function dlgHtml(){const cs=TAB.map(t=>[t.q,t.q+' '+t.name+'（コーナー '+t.crn.length+' 個'+(t.crs.rt?'・往復':'')+(NOGO[t.q]?'・いまは選べません':'')+'）',!!NOGO[t.q]]);
+function dlgHtml(){const cs=TAB.map(t=>[t.q,t.q+' '+t.name+'（コーナー '+t.crn.length+' 個'+(t.crs.rt?'・往復':'')+(NOGO[t.q]?'・未対応：走り出せない':'')+'）',!!NOGO[t.q]]);
  const lp=LAPSEL.includes(+opt.laps)?LAPSEL:LAPSEL.concat([+opt.laps]).sort((a,b)=>a-b);
  return '<div id="l2Box"><h3>コーナーの組み合わせコース（試験場2）</h3><p class="s">選んだコーナーだけを、直線と元の道でつないだ周回コースを作り、オート運転が何周も走って見せます。</p><div class="g">'
  +'<label>① コース</label>'+sel('l2q',cs,NOGO[opt.q]?9:opt.q)
@@ -13050,7 +13043,7 @@ function dlgHtml(){const cs=TAB.map(t=>[t.q,t.q+' '+t.name+'（コーナー '+t.
  +'<label>③ コーナー間の直線</label>'+sel('l2pre',STR,opt.pre)
  +'<label>④ 車</label>'+sel('l2car',CAR_IDS.map(i=>[i,i+' '+carName(i)]),opt.car)
  +'<label>⑤ 路面</label>'+sel('l2srf',SRF,opt.srf)
- +'<label>⑥ ランダムの種（同じ数字なら同じ走り）</label><input id="l2seed" type="number" min="1" max="999999" step="1" value="'+(+opt.seed||1)+'">'
+ +'<label>⑥ 乱数の種</label><input id="l2seed" type="number" min="1" max="999999" step="1" value="'+(+opt.seed||1)+'">'
  +'<label>周回数</label>'+sel('l2laps',lp.map(n=>[n,n+' 周']),opt.laps)
  +'<label>再生の速さ</label>'+sel('l2spd',SPD,opt.spd)
  +'<label>カメラ</label>'+sel('l2cam',CAMS,opt.cam)
@@ -13146,16 +13139,40 @@ function syncUrl(){if(!J)return;try{const q=buildUrl(J.cfg,curFlags(),1);if(loca
 const nav=mk('div','l2Nav');nav.hidden=true;stopEv(nav);
 nav.innerHTML='<a id="l2NavMain" href="'+esc(LAB_LINKS.main)+'">← 本体へ戻る</a>'+(LAB_LINKS.select?'<a id="l2NavSel" href="'+esc(LAB_LINKS.select)+'">試験場の選び画面</a>':'<span id="l2NavSel" title="準備中です">試験場の選び画面（準備中）</span>');
 /* ---------- 背景を消す（道・壁・ガードレール・縁石・車だけを残す）・走行線 ---------- */
-const BGC={sky:0x0d1015,road:{0:0x70757d,1:0xb08a52,2:0xe8f0fa,3:0x86cdf2}}; /* 暗い単色の背景／路面別の道の色（舗装＝灰・砂利＝土色・雪＝白・氷＝水色） */
+const BGC={sky:0x0d1015,ground:0x3d6b3b,road:{0:0x70757d,1:0xb08a52,2:0xe8f0fa,3:0x86cdf2}}; /* 暗い単色の背景／路面別の道の色（舗装＝灰・砂利＝土色・雪＝白・氷＝水色） */
 const BG={on:false,hid:[],done:false,ms:[]};
 function bgScan(){if(BG.done)return;BG.done=true;const keep=new Set();try{keep.add(skidMesh);keep.add(rutMesh);}catch(e){}try{for(const k of karts)if(k.g&&k.g.root)keep.add(k.g.root);}catch(e){}
- for(const c of scene.children.slice()){if(c.isLight||c.isCamera||keep.has(c)||(c.userData&&c.userData.bgKeep))continue;let any=false;c.traverse(x=>{if(x.isMesh||x.isSprite||x.isPoints||x.isLine)any=true;});if(any)BG.hid.push(c);}}
-function bgApply(){if(!J)return;bgScan();const off=J.cfg.bg!=='on';BG.on=off;
+ for(const c of scene.children.slice()){if(c.isLight||c.isCamera||keep.has(c)||(c.userData&&c.userData.bgKeep))continue;if(c.isMesh&&c.material&&c.material===SNW.gm){c.userData.bgGround=1;continue;} /* T1299 地面は残す（消すと道の外が真っ黒で、穴に見える） */let any=false;c.traverse(x=>{if(x.isMesh||x.isSprite||x.isPoints||x.isLine)any=true;});if(any)BG.hid.push(c);}}
+
+/* T1299 背景を消す時の地面の下げ：地面は網の目（7〜12m）で丘の高さを近似するので、丘では道・縁石・砂利の上に地面が出る（最大 1m 超）。道の面より上に出た所だけ、その三角の頂点を下げる（背景を出す時・本体は触らない） */
+function groundFix(){if(BG.gfix||!SNW.gm)return;BG.gfix={tri:0,lowered:0,maxDrop:0,pass:0};
+ const gm=scene.children.find(c=>c.isMesh&&c.material===SNW.gm);if(!gm)return;gm.updateMatrixWorld(true);
+ const GP=gm.geometry.attributes.position,GI=gm.geometry.index.array,e=gm.matrixWorld.elements,nV=GP.count;
+ const wx=new Float64Array(nV),wz=new Float64Array(nV),wy=new Float64Array(nV),z0=new Float64Array(nV),drop=new Float64Array(nV);
+ for(let k=0;k<nV;k++){const x=GP.getX(k),y=GP.getY(k),z=GP.getZ(k);wx[k]=e[0]*x+e[4]*y+e[8]*z+e[12];wz[k]=e[2]*x+e[6]*y+e[10]*z+e[14];wy[k]=e[1]*x+e[5]*y+e[9]*z+e[13]+TH(wx[k],wz[k]);z0[k]=z;}
+ const C=8,GG=new Map(),nT=GI.length/3;
+ for(let t=0;t<nT;t++){const a=GI[3*t],b=GI[3*t+1],c=GI[3*t+2];const x0=Math.min(wx[a],wx[b],wx[c]),x1=Math.max(wx[a],wx[b],wx[c]),zz0=Math.min(wz[a],wz[b],wz[c]),zz1=Math.max(wz[a],wz[b],wz[c]);
+  for(let cx=Math.floor(x0/C);cx<=Math.floor(x1/C);cx++)for(let cz=Math.floor(zz0/C);cz<=Math.floor(zz1/C);cz++){const q=cx*100003+cz;let L=GG.get(q);if(!L)GG.set(q,L=[]);L.push(t);}}
+ const RT=[];for(const o of scene.children){if(!o.isMesh||o.isInstancedMesh||o===gm||!o.geometry||!o.geometry.attributes.position)continue;o.updateMatrixWorld(true);const P=o.geometry.attributes.position,I=o.geometry.index?o.geometry.index.array:null,m=o.matrixWorld.elements,n=I?I.length:P.count;
+  const V=k=>{const x=P.getX(k),y=P.getY(k),z=P.getZ(k);const X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],Z=m[2]*x+m[6]*y+m[10]*z+m[14];return [X,Y,Z];};
+  for(let t=0;t+2<n;t+=3){const a=V(I?I[t]:t),b=V(I?I[t+1]:t+1),c=V(I?I[t+2]:t+2);if(Math.max(a[1],b[1],c[1])>.6||Math.min(a[1],b[1],c[1])<-.01)continue;if(Math.abs((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]))<1e-9)continue;RT.push([a[0],a[2],b[0],b[2],c[0],c[2],a[1]+TH(a[0],a[2]),b[1]+TH(b[0],b[2]),c[1]+TH(c[0],c[2])]);}}
+ const RG=new Map();RT.forEach((t,id)=>{const x0=Math.min(t[0],t[2],t[4]),x1=Math.max(t[0],t[2],t[4]),zz0=Math.min(t[1],t[3],t[5]),zz1=Math.max(t[1],t[3],t[5]);for(let cx=Math.floor(x0/C);cx<=Math.floor(x1/C);cx++)for(let cz=Math.floor(zz0/C);cz<=Math.floor(zz1/C);cz++){const q=cx*100003+cz;let L=RG.get(q);if(!L)RG.set(q,L=[]);L.push(id);}});
+ const bary=(t,x,z)=>{const d=(t[3]-t[5])*(t[0]-t[4])+(t[4]-t[2])*(t[1]-t[5]);if(Math.abs(d)<1e-12)return null;const u=((t[3]-t[5])*(x-t[4])+(t[4]-t[2])*(z-t[5]))/d,v=((t[5]-t[1])*(x-t[4])+(t[0]-t[4])*(z-t[5]))/d;return [u,v,1-u-v];};
+ const gy=k=>wy[k]-drop[k];
+ for(let pass=0;pass<10;pass++){const want=new Float64Array(nV);let hit=0;
+  const chk=(x,z,ry,fixAll)=>{const L=GG.get(Math.floor(x/C)*100003+Math.floor(z/C));if(!L)return;for(const t of L){const a=GI[3*t],b=GI[3*t+1],c=GI[3*t+2];const w=bary([wx[a],wz[a],wx[b],wz[b],wx[c],wz[c]],x,z);if(!w||w[0]<-.02||w[1]<-.02||w[2]<-.02)continue;const g=w[0]*gy(a)+w[1]*gy(b)+w[2]*gy(c);if(g>ry-.02){const dd=g-ry+.05;hit++;want[a]=Math.max(want[a],dd);want[b]=Math.max(want[b],dd);want[c]=Math.max(want[c],dd);}}};
+  for(const t of RT){for(let q=0;q<3;q++)chk(t[2*q],t[2*q+1],t[6+q]);chk((t[0]+t[2]+t[4])/3,(t[1]+t[3]+t[5])/3,(t[6]+t[7]+t[8])/3);for(let q=0;q<3;q++){const r2=(q+1)%3;chk((t[2*q]+t[2*r2])/2,(t[2*q+1]+t[2*r2+1])/2,(t[6+q]+t[6+r2])/2);for(const f of [.25,.75])chk(t[2*q]*(1-f)+t[2*r2]*f,t[2*q+1]*(1-f)+t[2*r2+1]*f,t[6+q]*(1-f)+t[6+r2]*f);}}
+  for(let k=0;k<nV;k++){const L=RG.get(Math.floor(wx[k]/C)*100003+Math.floor(wz[k]/C));if(!L)continue;for(const id of L){const t=RT[id],w=bary(t,wx[k],wz[k]);if(!w||w[0]<-.02||w[1]<-.02||w[2]<-.02)continue;const ry=w[0]*t[6]+w[1]*t[7]+w[2]*t[8],g=gy(k);if(g>ry-.02)want[k]=Math.max(want[k],g-ry+.05);}}
+  let n=0;for(let k=0;k<nV;k++)if(want[k]>0){drop[k]+=want[k];n++;}BG.gfix.pass=pass+1;if(!n)break;}
+ let lo=0,mx=0;for(let k=0;k<nV;k++){if(drop[k]>0){lo++;if(drop[k]>mx)mx=drop[k];GP.setZ(k,z0[k]-drop[k]);}}
+ GP.needsUpdate=true;gm.geometry.computeBoundingSphere();gm.frustumCulled=false;Object.assign(BG.gfix,{tri:RT.length,lowered:lo,maxDrop:+mx.toFixed(2)});}
+function bgApply(){if(!J)return;bgScan();const off=J.cfg.bg!=='on';BG.on=off;if(off){try{groundFix();}catch(e){try{console.warn('lab2 groundFix',e);}catch(_){}}}
  for(const c of BG.hid)c.traverse(x=>{if(off){if(x.__bgm===undefined)x.__bgm=x.layers.mask;x.layers.set(1);}else if(x.__bgm!==undefined){x.layers.mask=x.__bgm;x.__bgm=undefined;}});
+ {const g=SNW.gm;if(g){if(off&&!g.__bgs){g.__bgs={map:g.map};g.map=null;g.needsUpdate=true;}else if(!off&&g.__bgs){g.map=g.__bgs.map;g.__bgs=null;g.needsUpdate=true;}}}
  for(const m of [roadMat,stripM]){if(!m)continue;if(off&&!m.__bgs){m.__bgs={map:m.map,bump:m.bumpMap};m.map=null;m.bumpMap=null;m.needsUpdate=true;}else if(!off&&m.__bgs){m.map=m.__bgs.map;m.bumpMap=m.__bgs.bump;m.__bgs=null;m.needsUpdate=true;}}}
-try{const _r0=renderer.render;renderer.render=function(sc,cm){if(BG.on&&sc===scene){const bg=scene.background,fg=scene.fog,b0=bg&&bg.isColor?bg.clone():null,d0=fg?fg.density:0,col=BGC.road[+J.cfg.srf]??BGC.road[0],ms=[roadMat,stripM].filter(Boolean),c0=ms.map(m=>m.color.clone());
+try{const _r0=renderer.render;renderer.render=function(sc,cm){if(BG.on&&sc===scene){const bg=scene.background,fg=scene.fog,b0=bg&&bg.isColor?bg.clone():null,d0=fg?fg.density:0,col=BGC.road[+J.cfg.srf]??BGC.road[0],ms=[roadMat,stripM].filter(Boolean),c0=ms.map(m=>m.color.clone()),gm=SNW.gm,gc0=gm?gm.color.clone():null;if(gm)gm.color.setHex(BGC.ground).convertSRGBToLinear();
    if(b0)bg.setHex(BGC.sky).convertSRGBToLinear();if(fg)fg.density=0;for(const m of ms)m.color.setHex(col).convertSRGBToLinear();
-   try{return _r0.call(this,sc,cm);}finally{if(b0)bg.copy(b0);if(fg)fg.density=d0;ms.forEach((m,i)=>m.color.copy(c0[i]));}}
+   try{return _r0.call(this,sc,cm);}finally{if(b0)bg.copy(b0);if(fg)fg.density=d0;ms.forEach((m,i)=>m.color.copy(c0[i]));if(gm)gm.color.copy(gc0);}}
   return _r0.call(this,sc,cm);};}catch(e){try{console.warn('lab2 bg',e);}catch(_){}}
 const TRL={line:null,pos:null,n:0,max:6000,lx:1e9,lz:1e9,ly:0,hw:.11};
 function trlInit(){const pos=new Float32Array(TRL.max*18),g=new THREE.BufferGeometry(),a=new THREE.BufferAttribute(pos,3);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('position',a);g.setDrawRange(0,0);
@@ -13235,11 +13252,9 @@ function bootJob(){if(!J)return;run.hidden=false;buildRun();paintRun();
   paintRun();syncUrl();},250);}
 setInterval(()=>{try{nav.hidden=!(J||(window.__lab&&window.__lab.on));}catch(e){}},300);
 window.__lab2={open:openDlg,get job(){return J;},get rec(){return REC;},summary:J?summary:()=>null,report:J?reportText:()=>'',applySpd,cycleSpd,start:startJob,make:makeJob,
- onDone(){applySpd();try{if(spdMode!=='1'){spdMode='1';spdMul=1;}}catch(e){}paintRun();},get opt(){return opt;},get tab(){return TAB;},parse:parseUrl,build:buildUrl,flagsNow:curFlags,bg:bgApply,trl:trlStep,get trail(){return TRL;},get bgInfo(){return {on:BG.on,hidden:BG.hid.length};},links:LAB_LINKS};
+ onDone(){applySpd();try{if(spdMode!=='1'){spdMode='1';spdMul=1;}}catch(e){}paintRun();},get opt(){return opt;},get tab(){return TAB;},parse:parseUrl,build:buildUrl,flagsNow:curFlags,bg:bgApply,trl:trlStep,get trail(){return TRL;},get bgInfo(){return {on:BG.on,hidden:BG.hid.length,gfix:BG.gfix||null};},links:LAB_LINKS};
 if(J)bootJob();
 urlStart();
-/* T1294 試験場2のページを開いた時（仕事もアドレスの指定も無い時）は、7回押さなくても『角の組み合わせコース』の選び画面を出す。ページの入口は本体の選び画面から来る */
-try{if(!J&&!(location.search&&location.search!=='?')){const L=window.__lab;if(L){if(!L.on)L.enter();L.setOpen(false);}setTimeout(()=>{try{if(!J&&dlg.hidden)openDlg();}catch(e){}},400);}}catch(e){}
 }catch(e){try{console.warn('lab2',e);}catch(_){}}})();
 requestAnimationFrame(frame);
 })();
