@@ -13146,16 +13146,39 @@ function syncUrl(){if(!J)return;try{const q=buildUrl(J.cfg,curFlags(),1);if(loca
 const nav=mk('div','l2Nav');nav.hidden=true;stopEv(nav);
 nav.innerHTML='<a id="l2NavMain" href="'+esc(LAB_LINKS.main)+'">← 本体へ戻る</a>'+(LAB_LINKS.select?'<a id="l2NavSel" href="'+esc(LAB_LINKS.select)+'">試験場の選び画面</a>':'<span id="l2NavSel" title="準備中です">試験場の選び画面（準備中）</span>');
 /* ---------- 背景を消す（道・壁・ガードレール・縁石・車だけを残す）・走行線 ---------- */
-const BGC={sky:0x0d1015,road:{0:0x70757d,1:0xb08a52,2:0xe8f0fa,3:0x86cdf2}}; /* 暗い単色の背景／路面別の道の色（舗装＝灰・砂利＝土色・雪＝白・氷＝水色） */
+const BGC={sky:0x0d1015,ground:0x3d6b3b,road:{0:0x70757d,1:0xb08a52,2:0xe8f0fa,3:0x86cdf2}}; /* 暗い単色の背景／路面別の道の色（舗装＝灰・砂利＝土色・雪＝白・氷＝水色） */
 const BG={on:false,hid:[],done:false,ms:[]};
 function bgScan(){if(BG.done)return;BG.done=true;const keep=new Set();try{keep.add(skidMesh);keep.add(rutMesh);}catch(e){}try{for(const k of karts)if(k.g&&k.g.root)keep.add(k.g.root);}catch(e){}
- for(const c of scene.children.slice()){if(c.isLight||c.isCamera||keep.has(c)||(c.userData&&c.userData.bgKeep))continue;let any=false;c.traverse(x=>{if(x.isMesh||x.isSprite||x.isPoints||x.isLine)any=true;});if(any)BG.hid.push(c);}}
-function bgApply(){if(!J)return;bgScan();const off=J.cfg.bg!=='on';BG.on=off;
+ for(const c of scene.children.slice()){if(c.isLight||c.isCamera||keep.has(c)||(c.userData&&c.userData.bgKeep))continue;if(c.isMesh&&c.material&&c.material===SNW.gm){c.userData.bgGround=1;continue;} /* T1299 地面は残す */let any=false;c.traverse(x=>{if(x.isMesh||x.isSprite||x.isPoints||x.isLine)any=true;});if(any)BG.hid.push(c);}}
+/* T1299 背景を消す時の地面の下げ：地面は網の目（7〜12m）で丘の高さを近似するので、丘では道・縁石・砂利の上に地面が出る（最大 1m 超）。道の面より上に出た所だけ、その三角の頂点を下げる（背景を出す時・本体は触らない） */
+function groundFix(){if(BG.gfix||!SNW.gm)return;BG.gfix={tri:0,lowered:0,maxDrop:0,pass:0};
+ const gm=scene.children.find(c=>c.isMesh&&c.material===SNW.gm);if(!gm)return;gm.updateMatrixWorld(true);
+ const GP=gm.geometry.attributes.position,GI=gm.geometry.index.array,e=gm.matrixWorld.elements,nV=GP.count;
+ const wx=new Float64Array(nV),wz=new Float64Array(nV),wy=new Float64Array(nV),z0=new Float64Array(nV),drop=new Float64Array(nV);
+ for(let k=0;k<nV;k++){const x=GP.getX(k),y=GP.getY(k),z=GP.getZ(k);wx[k]=e[0]*x+e[4]*y+e[8]*z+e[12];wz[k]=e[2]*x+e[6]*y+e[10]*z+e[14];wy[k]=e[1]*x+e[5]*y+e[9]*z+e[13]+TH(wx[k],wz[k]);z0[k]=z;}
+ const C=8,GG=new Map(),nT=GI.length/3;
+ for(let t=0;t<nT;t++){const a=GI[3*t],b=GI[3*t+1],c=GI[3*t+2];const x0=Math.min(wx[a],wx[b],wx[c]),x1=Math.max(wx[a],wx[b],wx[c]),zz0=Math.min(wz[a],wz[b],wz[c]),zz1=Math.max(wz[a],wz[b],wz[c]);
+  for(let cx=Math.floor(x0/C);cx<=Math.floor(x1/C);cx++)for(let cz=Math.floor(zz0/C);cz<=Math.floor(zz1/C);cz++){const q=cx*100003+cz;let L=GG.get(q);if(!L)GG.set(q,L=[]);L.push(t);}}
+ const RT=[];for(const o of scene.children){if(!o.isMesh||o.isInstancedMesh||o===gm||!o.geometry||!o.geometry.attributes.position)continue;o.updateMatrixWorld(true);const P=o.geometry.attributes.position,I=o.geometry.index?o.geometry.index.array:null,m=o.matrixWorld.elements,n=I?I.length:P.count;
+  const V=k=>{const x=P.getX(k),y=P.getY(k),z=P.getZ(k);const X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],Z=m[2]*x+m[6]*y+m[10]*z+m[14];return [X,Y,Z];};
+  for(let t=0;t+2<n;t+=3){const a=V(I?I[t]:t),b=V(I?I[t+1]:t+1),c=V(I?I[t+2]:t+2);if(Math.max(a[1],b[1],c[1])>.6||Math.min(a[1],b[1],c[1])<-.01)continue;if(Math.abs((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]))<1e-9)continue;RT.push([a[0],a[2],b[0],b[2],c[0],c[2],a[1]+TH(a[0],a[2]),b[1]+TH(b[0],b[2]),c[1]+TH(c[0],c[2])]);}}
+ const RG=new Map();RT.forEach((t,id)=>{const x0=Math.min(t[0],t[2],t[4]),x1=Math.max(t[0],t[2],t[4]),zz0=Math.min(t[1],t[3],t[5]),zz1=Math.max(t[1],t[3],t[5]);for(let cx=Math.floor(x0/C);cx<=Math.floor(x1/C);cx++)for(let cz=Math.floor(zz0/C);cz<=Math.floor(zz1/C);cz++){const q=cx*100003+cz;let L=RG.get(q);if(!L)RG.set(q,L=[]);L.push(id);}});
+ const bary=(t,x,z)=>{const d=(t[3]-t[5])*(t[0]-t[4])+(t[4]-t[2])*(t[1]-t[5]);if(Math.abs(d)<1e-12)return null;const u=((t[3]-t[5])*(x-t[4])+(t[4]-t[2])*(z-t[5]))/d,v=((t[5]-t[1])*(x-t[4])+(t[0]-t[4])*(z-t[5]))/d;return [u,v,1-u-v];};
+ const gy=k=>wy[k]-drop[k];
+ for(let pass=0;pass<10;pass++){const want=new Float64Array(nV);let hit=0;
+  const chk=(x,z,ry,fixAll)=>{const L=GG.get(Math.floor(x/C)*100003+Math.floor(z/C));if(!L)return;for(const t of L){const a=GI[3*t],b=GI[3*t+1],c=GI[3*t+2];const w=bary([wx[a],wz[a],wx[b],wz[b],wx[c],wz[c]],x,z);if(!w||w[0]<-.02||w[1]<-.02||w[2]<-.02)continue;const g=w[0]*gy(a)+w[1]*gy(b)+w[2]*gy(c);if(g>ry-.02){const dd=g-ry+.05;hit++;want[a]=Math.max(want[a],dd);want[b]=Math.max(want[b],dd);want[c]=Math.max(want[c],dd);}}};
+  for(const t of RT){for(let q=0;q<3;q++)chk(t[2*q],t[2*q+1],t[6+q]);chk((t[0]+t[2]+t[4])/3,(t[1]+t[3]+t[5])/3,(t[6]+t[7]+t[8])/3);for(let q=0;q<3;q++){const r2=(q+1)%3;chk((t[2*q]+t[2*r2])/2,(t[2*q+1]+t[2*r2+1])/2,(t[6+q]+t[6+r2])/2);for(const f of [.25,.75])chk(t[2*q]*(1-f)+t[2*r2]*f,t[2*q+1]*(1-f)+t[2*r2+1]*f,t[6+q]*(1-f)+t[6+r2]*f);}}
+  for(let k=0;k<nV;k++){const L=RG.get(Math.floor(wx[k]/C)*100003+Math.floor(wz[k]/C));if(!L)continue;for(const id of L){const t=RT[id],w=bary(t,wx[k],wz[k]);if(!w||w[0]<-.02||w[1]<-.02||w[2]<-.02)continue;const ry=w[0]*t[6]+w[1]*t[7]+w[2]*t[8],g=gy(k);if(g>ry-.02)want[k]=Math.max(want[k],g-ry+.05);}}
+  let n=0;for(let k=0;k<nV;k++)if(want[k]>0){drop[k]+=want[k];n++;}BG.gfix.pass=pass+1;if(!n)break;}
+ let lo=0,mx=0;for(let k=0;k<nV;k++){if(drop[k]>0){lo++;if(drop[k]>mx)mx=drop[k];GP.setZ(k,z0[k]-drop[k]);}}
+ GP.needsUpdate=true;gm.geometry.computeBoundingSphere();gm.frustumCulled=false;Object.assign(BG.gfix,{tri:RT.length,lowered:lo,maxDrop:+mx.toFixed(2)});}
+function bgApply(){if(!J)return;bgScan();const off=J.cfg.bg!=='on';BG.on=off;if(off){try{groundFix();}catch(e){try{console.warn('lab2 groundFix',e);}catch(_){}}}
  for(const c of BG.hid)c.traverse(x=>{if(off){if(x.__bgm===undefined)x.__bgm=x.layers.mask;x.layers.set(1);}else if(x.__bgm!==undefined){x.layers.mask=x.__bgm;x.__bgm=undefined;}});
+ {const g=SNW.gm;if(g){if(off&&!g.__bgs){g.__bgs={map:g.map};g.map=null;g.needsUpdate=true;}else if(!off&&g.__bgs){g.map=g.__bgs.map;g.__bgs=null;g.needsUpdate=true;}}}
  for(const m of [roadMat,stripM]){if(!m)continue;if(off&&!m.__bgs){m.__bgs={map:m.map,bump:m.bumpMap};m.map=null;m.bumpMap=null;m.needsUpdate=true;}else if(!off&&m.__bgs){m.map=m.__bgs.map;m.bumpMap=m.__bgs.bump;m.__bgs=null;m.needsUpdate=true;}}}
-try{const _r0=renderer.render;renderer.render=function(sc,cm){if(BG.on&&sc===scene){const bg=scene.background,fg=scene.fog,b0=bg&&bg.isColor?bg.clone():null,d0=fg?fg.density:0,col=BGC.road[+J.cfg.srf]??BGC.road[0],ms=[roadMat,stripM].filter(Boolean),c0=ms.map(m=>m.color.clone());
+try{const _r0=renderer.render;renderer.render=function(sc,cm){if(BG.on&&sc===scene){const bg=scene.background,fg=scene.fog,b0=bg&&bg.isColor?bg.clone():null,d0=fg?fg.density:0,col=BGC.road[+J.cfg.srf]??BGC.road[0],ms=[roadMat,stripM].filter(Boolean),c0=ms.map(m=>m.color.clone()),gm=SNW.gm,gc0=gm?gm.color.clone():null;if(gm)gm.color.setHex(BGC.ground).convertSRGBToLinear();
    if(b0)bg.setHex(BGC.sky).convertSRGBToLinear();if(fg)fg.density=0;for(const m of ms)m.color.setHex(col).convertSRGBToLinear();
-   try{return _r0.call(this,sc,cm);}finally{if(b0)bg.copy(b0);if(fg)fg.density=d0;ms.forEach((m,i)=>m.color.copy(c0[i]));}}
+   try{return _r0.call(this,sc,cm);}finally{if(b0)bg.copy(b0);if(fg)fg.density=d0;ms.forEach((m,i)=>m.color.copy(c0[i]));if(gm)gm.color.copy(gc0);}}
   return _r0.call(this,sc,cm);};}catch(e){try{console.warn('lab2 bg',e);}catch(_){}}
 const TRL={line:null,pos:null,n:0,max:6000,lx:1e9,lz:1e9,ly:0,hw:.11};
 function trlInit(){const pos=new Float32Array(TRL.max*18),g=new THREE.BufferGeometry(),a=new THREE.BufferAttribute(pos,3);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('position',a);g.setDrawRange(0,0);
@@ -13235,7 +13258,7 @@ function bootJob(){if(!J)return;run.hidden=false;buildRun();paintRun();
   paintRun();syncUrl();},250);}
 setInterval(()=>{try{nav.hidden=!(J||(window.__lab&&window.__lab.on));}catch(e){}},300);
 window.__lab2={open:openDlg,get job(){return J;},get rec(){return REC;},summary:J?summary:()=>null,report:J?reportText:()=>'',applySpd,cycleSpd,start:startJob,make:makeJob,
- onDone(){applySpd();try{if(spdMode!=='1'){spdMode='1';spdMul=1;}}catch(e){}paintRun();},get opt(){return opt;},get tab(){return TAB;},parse:parseUrl,build:buildUrl,flagsNow:curFlags,bg:bgApply,trl:trlStep,get trail(){return TRL;},get bgInfo(){return {on:BG.on,hidden:BG.hid.length};},links:LAB_LINKS};
+ onDone(){applySpd();try{if(spdMode!=='1'){spdMode='1';spdMul=1;}}catch(e){}paintRun();},get opt(){return opt;},get tab(){return TAB;},parse:parseUrl,build:buildUrl,flagsNow:curFlags,bg:bgApply,trl:trlStep,get trail(){return TRL;},get bgInfo(){return {on:BG.on,hidden:BG.hid.length,gfix:BG.gfix||null};},links:LAB_LINKS};
 if(J)bootJob();
 urlStart();
 /* T1294 試験場2のページを開いた時（仕事もアドレスの指定も無い時）は、7回押さなくても『角の組み合わせコース』の選び画面を出す。ページの入口は本体の選び画面から来る */
