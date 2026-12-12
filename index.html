@@ -1424,7 +1424,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.719.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.719.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -12801,5 +12801,49 @@ window.__bm={start:bmStart,abort:()=>bmk&&bmAbort('テスト'),get:()=>bmk,last:
 try{window.__boot&&(window.__boot.main=1);}catch(_){} /* T790 主のスクリプトが最後まで走った印（テストの作り直しの目印の手前に置く） */
 requestAnimationFrame(frame);
 })();
+</script>
+<script>
+/* β0.719.1 T1294 試験場の隠しの入り口。走りの式（上の主のスクリプト）の外の別の script で、画面の要素だけを見る（物理・乱数・走りには触れない）。
+   入り方：①タイトルの版表示（#tsVer）を 3 秒以内に 7 回押す（PC のクリック・Android の指のタップ。回数は画面に出さない）②アドレスの後ろに ?lab=1（または #lab）を付けて開く。
+   出るのはタイトルだけ（レース中・ポーズ中・GARAGE・OPTIONS の重ねでは出ない）。選び画面：試験場2（別のタブ）・試験場1（公開するまで準備中）・戻る。ESC・戻るで閉じる。 */
+(function labEntry(){try{
+/* 設定（1か所）。ENABLED を false にすると入り口ごと無効（残す／消すの切り替え）。LAB1_URL に試験場1の公開先を入れると押せるようになる */
+const LAB_CFG={ENABLED:true,LAB1_URL:'',LAB2_URL:'lab2.html',TAPS:7,WINDOW_MS:3000};
+if(!LAB_CFG.ENABLED)return;
+const D=document;let ui=null,taps=[],back=null;
+const onTitle=()=>{const t=D.getElementById('titleScreen');if(!t||t.hidden||t.classList.contains('optOnly')||t.classList.contains('gar')||D.body.classList.contains('optOn'))return false;
+ for(const id of['pauseScreen','resultScreen']){const e=D.getElementById(id);if(e&&!e.hidden)return false;}return true;};
+const css='#labSel{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:rgba(6,8,12,.94);color:#f2f3f5;font-family:sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}'
++'#labSel .lsC{width:min(92vw,440px);box-sizing:border-box;background:#12151b;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:16px 16px 14px;margin:auto}'
++'#labSel h2{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:.04em}#labSel .lsL{margin:0 0 12px;font-size:13px;line-height:1.5;color:#b9bfc9}'
++'#labSel .lsB{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;min-height:56px;border:1px solid #5aa9ff;border-radius:8px;background:#16243a;color:#f2f3f5;text-decoration:none;text-align:left;font:inherit;cursor:pointer;touch-action:manipulation}'
++'#labSel .lsB b{display:block;font-size:15px;font-weight:800}#labSel .lsB span{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#b9bfc9}'
++'#labSel .lsB:hover,#labSel .lsB:focus-visible{background:#1d3252;outline:2px solid #8ec5ff;outline-offset:1px}'
++'#labSel .lsB.off{border-color:#3a3f48;background:#1a1d23;color:#6f7782;cursor:default}#labSel .lsB.off b,#labSel .lsB.off span{color:#6f7782}'
++'#labSel .lsX{display:block;width:100%;margin-top:4px;padding:10px;min-height:44px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:#1b1f26;color:#f2f3f5;font:700 14px sans-serif;cursor:pointer;touch-action:manipulation}'
++'#labSel .lsX:focus-visible{outline:2px solid #8ec5ff;outline-offset:1px}';
+function mk(tag,cls,html){const e=D.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function stripUrl(){try{const q=(location.search||'').replace(/([?&])lab(=1)?(&|$)/,(m,a,b,c)=>c?a:'').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q);}catch(_){}}
+function show(){if(ui)return;back=D.activeElement;
+ const st=mk('style',null,css);const root=mk('div');root.id='labSel';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','試験場');
+ const c=mk('div','lsC');c.appendChild(mk('h2',null,'試験場'));c.appendChild(mk('p','lsL','コースや走りをためしに見る、おまけの部屋です。'));
+ const a2=mk('a','lsB','<b>試験場2：角の組み合わせコース</b><span>好きなコーナーをつなげたコースを、自動運転で走らせて見られます。別のタブで開きます。</span>');a2.id='labSel2';a2.href=LAB_CFG.LAB2_URL;a2.target='_blank';a2.rel='noopener';c.appendChild(a2);
+ let a1;if(LAB_CFG.LAB1_URL){a1=mk('a','lsB','<b>試験場1</b><span>走りの仕組みをためす部屋です。別のタブで開きます。</span>');a1.href=LAB_CFG.LAB1_URL;a1.target='_blank';a1.rel='noopener';}
+ else{a1=mk('div','lsB off','<b>試験場1（準備中）</b><span>まだ公開していません。</span>');a1.setAttribute('aria-disabled','true');}
+ a1.id='labSel1';c.appendChild(a1);
+ const x=mk('button','lsX','戻る');x.type='button';x.id='labSelBack';x.addEventListener('click',hide);c.appendChild(x);
+ root.appendChild(st);root.appendChild(c);
+ for(const t of['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','wheel'])root.addEventListener(t,e=>e.stopPropagation()); /* 後ろの画面（タイトル）へ通さない。リンクの移動は止めない */
+ D.body.appendChild(root);ui=root;try{x.focus({preventScroll:true});}catch(_){}}
+function hide(){if(!ui)return;ui.remove();ui=null;stripUrl();try{if(back&&back.focus&&D.contains(back))back.focus({preventScroll:true});}catch(_){}back=null;}
+/* ESC で閉じる。開いている間はほかのキーを本体へ通さない（Tab・Enter・Space の標準の動きは止めない） */
+addEventListener('keydown',e=>{if(!ui)return;if(e.key==='Escape'||e.code==='Escape'){e.preventDefault();hide();}e.stopPropagation();},true);
+/* 入り口①：版表示を 3 秒以内に 7 回 */
+const v=D.getElementById('tsVer');
+if(v)v.addEventListener('click',()=>{if(ui||!onTitle()){taps=[];return;}const t=Date.now();taps=taps.filter(x=>t-x<LAB_CFG.WINDOW_MS);taps.push(t);if(taps.length>=LAB_CFG.TAPS){taps=[];show();}});
+/* 入り口②：?lab=1 または #lab で、選び画面を直接出す */
+if(/[?&]lab(=1)?(&|$)/.test(location.search||'')||location.hash==='#lab')show();
+window.__labSel={open:show,close:hide,get on(){return !!ui;},cfg:LAB_CFG};
+}catch(e){try{console.warn('labEntry',e);}catch(_){}}})();
 </script>
 <script>if(window.__boot&&window.THREE&&!__boot.failed&&!__boot.main)__boot.fail('script'); /* T790 */if(window.__boot&&window.THREE&&!__boot.failed)requestAnimationFrame(function(){requestAnimationFrame(function(){__boot.done();});}); /* T261 */</script>

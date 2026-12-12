@@ -12834,6 +12834,12 @@ const FL=[
 ['BFLX','前輪の減速を摩擦の円に',1,'物理'],['EBPK','ブレーキ中のエンブレ（0〜2）',2,'物理'],['SHEB','変速中はエンブレなし',1,'物理'],['DFBK','ブレーキ中のデフ',1,'物理'],
 ['CLKB','ブレーキ時のクラッチ',1,'物理'],['LKHY','ロックの止まり続け',1,'物理'],['MSV','止まりの判定を体の速さで',1,'物理'],
 ['stbSel','安定の補正 ESC（自分の車）',1,'補助'],['assistLv','アシスト（0強 1標準 2なし）',2,'補助'],['csxSel','カウンター補助（0〜3）',3,'補助']];
+/* T1280 旗の「公開してよい／隠す」の印（1か所の表）。1＝公開してよい（画面に出す）、0＝隠す。既定は全部 0＝隠す側。表に無い旗も隠す。
+   隠す旗は画面（旗の一覧・変えた旗の札）に出さない。中の仕組み（お膳立てアドレスの旗の指定など）は今までどおり動く。
+   LAB_SHOW_ALL＝true にすると全部出す（開発用の作りの時だけ。build2.js へ環境変数 LAB_ALL=1 を渡すと差し替わる。公開する物は false のまま）。 */
+const LAB_SHOW_ALL=false;
+const LAB_PUB={ESCN:0,WSPB:0,WSPE:0,WSPF:0,WSPG:0,WSPY:0,WSPC:0,WSPD:0,BFLX:0,EBPK:0,SHEB:0,DFBK:0,CLKB:0,LKHY:0,MSV:0,stbSel:0,assistLv:0,csxSel:0};
+const pubOK=n=>LAB_SHOW_ALL||LAB_PUB[n]===1;
 const rd=n=>eval(n),wr=(n,__lv)=>{eval(n+'=__lv');};
 const DEF={};for(const f of FL){try{DEF[f[0]]=rd(f[0]);}catch(e){f.dead=1;}}
 const live=FL.filter(f=>!f.dead);
@@ -12860,9 +12866,9 @@ function build(){if(ui)return;const st=D.createElement('style');st.textContent=c
  const mk=(t,id,x)=>{const e=D.createElement(t);e.id=id;if(x)e.innerHTML=x;D.body.appendChild(e);return e;};
  const badge=mk('div','labBadge','試験場');const chips=mk('div','labChips');const tab=mk('button','labTab','試');tab.type='button';tab.title='試験場';
  const panel=mk('div','labPanel');panel.hidden=true;
- let h='<h4>試験場 <span>押すと切り替わる・青の線は補助</span><span id="labVer"></span></h4><div id="labRd"></div><div id="labGrid">',sec='';
- for(const f of live){h+='<button type="button"'+(f[3]==='補助'?' class="as"':'')+' data-n="'+f[0]+'"><b>'+f[0]+'<i></i></b><em>'+f[1]+'</em></button>';}
- h+='</div><div id="labFt"><button type="button" id="labRst">既定に戻す</button><button type="button" id="labCls">閉じる</button><button type="button" id="labOff">試験を終える</button></div><div id="labFt2"><button type="button" id="labL2">コーナーの組み合わせコース（試験場2）…</button></div>';
+ let h='<h4>試験場 <span>'+(live.some(f=>pubOK(f[0]))?'押すと切り替わる・青の線は補助':'')+'</span><span id="labVer"></span></h4><div id="labRd"></div><div id="labGrid">',sec='';
+ for(const f of live){if(!pubOK(f[0]))continue;h+='<button type="button"'+(f[3]==='補助'?' class="as"':'')+' data-n="'+f[0]+'"><b>'+f[0]+'<i></i></b><em>'+f[1]+'</em></button>';}
+ if(!live.some(f=>pubOK(f[0])))h+='<p style="grid-column:1/3;margin:2px 0 6px;font:11px/1.4 sans-serif;color:#aab">走りの設定の切り替えは、いまは非公開です。</p>';h+='</div><div id="labFt"><button type="button" id="labRst">既定に戻す</button><button type="button" id="labCls">閉じる</button><button type="button" id="labOff">試験を終える</button></div><div id="labFt2"><button type="button" id="labL2">コーナーの組み合わせコース（試験場2）…</button></div>';
  panel.innerHTML=h;
  const stop=e=>e.stopPropagation();for(const el of [panel,tab])for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','wheel'])el.addEventListener(t,stop);
  tab.addEventListener('click',()=>setOpen(!open));
@@ -12875,7 +12881,7 @@ function build(){if(ui)return;const st=D.createElement('style');st.textContent=c
  panel.querySelector('#labVer').textContent=(D.getElementById('tsVer')||{}).textContent||'';}
 function paint(){if(!ui)return;let ch='';
  for(const f of live){const n=f[0],v=getV(n),b=ui.grid.querySelector('[data-n="'+n+'"]');if(b){b.querySelector('i').textContent=(f[2]===1?(v?'ON ':'OFF '):'')+v;b.classList.toggle('on',!!v);b.classList.toggle('chg',v!==DEF[n]);}
-  if(v!==DEF[n])ch+='<b>'+n+' '+DEF[n]+'→'+v+'</b>';}
+  if(v!==DEF[n]&&pubOK(n))ch+='<b>'+n+' '+DEF[n]+'→'+v+'</b>';}
  ui.chips.innerHTML=ch;}
 function tick(){if(!ui||!on)return;try{const k=(typeof karts!=='undefined'&&karts.find&&(karts.find(x=>x.isPlayer)||karts[0]))||null;
  ui.rd.textContent=k?('速 '+(Math.hypot(k.u||0,k.vl||0)*3.6).toFixed(0)+'km/h　横G '+((k.ay||0)/9.8).toFixed(2)+'　向き '+(((k.h||0)*57.3)%360).toFixed(0)+'°'):'（走っていません）';
@@ -12888,7 +12894,7 @@ const v=D.getElementById('tsVer');
 if(v)v.addEventListener('click',()=>{const t=Date.now();tapT=tapT.filter(x=>t-x<3000);tapT.push(t);if(!on&&tapT.length>=7){tapT=[];enter();}});
 window.addEventListener('keydown',e=>{if(on&&e.key==='0'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))setOpen(!open);});
 setInterval(tick,250);
-window.__lab={max:Object.fromEntries(live.map(f=>[f[0],f[2]])),get on(){return on;},get open(){return open;},set:setV,get:getV,tick,paint,flags:live.map(f=>f[0]),def:DEF,enter,leave};
+window.__lab={max:Object.fromEntries(live.map(f=>[f[0],f[2]])),get on(){return on;},get open(){return open;},set:setV,get:getV,tick,paint,flags:live.map(f=>f[0]),def:DEF,enter,leave,setOpen,pub:pubOK};
 if(SS.getItem(K_ON)==='1'){try{const o=JSON.parse(SS.getItem(K_FL)||'{}');for(const n in o)if(DEF[n]!==undefined)wr(n,o[n]);}catch(e){}const wasOpen=SS.getItem(K_OP)!=='0';enter();setOpen(wasOpen);}
 }catch(e){try{console.warn('lab',e);}catch(_){}}})();
 
@@ -13002,7 +13008,8 @@ const K_JOB='labx:l2job',K_LAST='labx:l2last';
 const CAR_IDS=[8,11,1,14,12],SRF=[[1,'砂利'],[0,'舗装'],[2,'雪']],STR=[['straight:40','直線 40m'],['straight:80','直線 80m'],['straight:150','直線 150m'],['straight:300','直線 300m'],['real:900','元の道そのまま（コーナーの900m手前から）']],
  LAPSEL=[10,50,100,300,500],SPD=[['1','×1（ふつうの速さ）'],['5','×5'],['20','×20'],['60','×60'],['max','最速（コマを見て自動）']],CAMS=[[0,'後方（追従）'],[2,'遠め（追従）'],[6,'ドローン']];
 /* ★リンク先の定数（ここ1か所だけ差し替える）。main＝本体（ゲーム）へ戻るアドレス、select＝試験場の選び画面（T1294 で作る。決まったらここに入れる。null の間は「準備中」と出す） */
-const LAB_LINKS={main:'./',select:null};
+/* T1294 左上のリンクの行き先（公開した本体。選び画面は本体へ ?lab=1 を付けて開く） */
+const LAB_LINKS={main:'https://mesomush.github.io/touring-car-race/',select:'https://mesomush.github.io/touring-car-race/?lab=1'};
 const ADDR_FILE=null; /* お膳立てアドレスの頭（null＝今開いているページ）。公開ページの名前が変わったらここへ入れる */
 const SEAMS=[['auto','自動（折り返しが出る時だけ）'],['1','する（いつも）'],['0','しない（元の作り）']];
 const DEFOPT={q:9,a:7,b:8,pre:'straight:150',car:8,srf:1,seed:1,laps:100,spd:'20',cam:0,seam:'auto',bg:'off',trail:0};
@@ -13035,7 +13042,7 @@ const sel=(id,arr,v)=>'<select id="'+id+'">'+arr.map(a=>'<option value="'+a[0]+'
 const NOGO={6:1,11:1}; /* 周回路にすると車が走り出せない（測りの道具＝台本でも同じ。山の高さの絵が元の位置のまま）コース */
 /* ---------- 選ぶ画面 ---------- */
 const dlg=mk('div','l2Dlg');dlg.hidden=true;
-function dlgHtml(){const cs=TAB.map(t=>[t.q,t.q+' '+t.name+'（コーナー '+t.crn.length+' 個'+(t.crs.rt?'・往復':'')+(NOGO[t.q]?'・未対応：走り出せない':'')+'）',!!NOGO[t.q]]);
+function dlgHtml(){const cs=TAB.map(t=>[t.q,t.q+' '+t.name+'（コーナー '+t.crn.length+' 個'+(t.crs.rt?'・往復':'')+(NOGO[t.q]?'・いまは選べません':'')+'）',!!NOGO[t.q]]);
  const lp=LAPSEL.includes(+opt.laps)?LAPSEL:LAPSEL.concat([+opt.laps]).sort((a,b)=>a-b);
  return '<div id="l2Box"><h3>コーナーの組み合わせコース（試験場2）</h3><p class="s">選んだコーナーだけを、直線と元の道でつないだ周回コースを作り、オート運転が何周も走って見せます。</p><div class="g">'
  +'<label>① コース</label>'+sel('l2q',cs,NOGO[opt.q]?9:opt.q)
@@ -13043,7 +13050,7 @@ function dlgHtml(){const cs=TAB.map(t=>[t.q,t.q+' '+t.name+'（コーナー '+t.
  +'<label>③ コーナー間の直線</label>'+sel('l2pre',STR,opt.pre)
  +'<label>④ 車</label>'+sel('l2car',CAR_IDS.map(i=>[i,i+' '+carName(i)]),opt.car)
  +'<label>⑤ 路面</label>'+sel('l2srf',SRF,opt.srf)
- +'<label>⑥ 乱数の種</label><input id="l2seed" type="number" min="1" max="999999" step="1" value="'+(+opt.seed||1)+'">'
+ +'<label>⑥ ランダムの種（同じ数字なら同じ走り）</label><input id="l2seed" type="number" min="1" max="999999" step="1" value="'+(+opt.seed||1)+'">'
  +'<label>周回数</label>'+sel('l2laps',lp.map(n=>[n,n+' 周']),opt.laps)
  +'<label>再生の速さ</label>'+sel('l2spd',SPD,opt.spd)
  +'<label>カメラ</label>'+sel('l2cam',CAMS,opt.cam)
@@ -13231,6 +13238,8 @@ window.__lab2={open:openDlg,get job(){return J;},get rec(){return REC;},summary:
  onDone(){applySpd();try{if(spdMode!=='1'){spdMode='1';spdMul=1;}}catch(e){}paintRun();},get opt(){return opt;},get tab(){return TAB;},parse:parseUrl,build:buildUrl,flagsNow:curFlags,bg:bgApply,trl:trlStep,get trail(){return TRL;},get bgInfo(){return {on:BG.on,hidden:BG.hid.length};},links:LAB_LINKS};
 if(J)bootJob();
 urlStart();
+/* T1294 試験場2のページを開いた時（仕事もアドレスの指定も無い時）は、7回押さなくても『角の組み合わせコース』の選び画面を出す。ページの入口は本体の選び画面から来る */
+try{if(!J&&!(location.search&&location.search!=='?')){const L=window.__lab;if(L){if(!L.on)L.enter();L.setOpen(false);}setTimeout(()=>{try{if(!J&&dlg.hidden)openDlg();}catch(e){}},400);}}catch(e){}
 }catch(e){try{console.warn('lab2',e);}catch(_){}}})();
 requestAnimationFrame(frame);
 })();
