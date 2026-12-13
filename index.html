@@ -1433,7 +1433,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.720.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.720.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -9880,6 +9880,54 @@ function turboStep(p,on,thr,cv){if(!turbo)return;const t=ac.currentTime,tb=on&&p
    ne＝ほかの車のエンジン音・sr/sf＝軋みの出始めの横滑り（後/前、rad）・sk＝滑りに対する軋みの増え方・sqG/sqM＝軋みの大きさ/上限・fx＝ぶつかる・変速などの効果音・lim＝割れ止め（全体のリミッター）
    T1037 h0＋hs×k.sdx＝派手さの段（T1013 の SDX＊に掛かる）・md＝中の回転からの大きさの盛り上がり（歪みの後で足す＝割れ止めの手前まで素直に大きく）・mb＝同じ盛り上がりを歪みの前にも（荒く明るく）・po＝歪みの後の大きさの基本（倍）・lf＝T1038 の重低音の足し分を高い回転でも残す割合・lh＝重低音から作る倍音（スマホの小さいスピーカーでも低さを感じる帯 LOWHF 付近）。
    盛り上がりは MIDA〜MIDB 回転でなめらかに 0→1、アクセルを戻すと MIDL の割合（実車も負荷が抜けると排気の音が落ちる）。前の「元気」は 4「前の元気」 */
+/*FSQ-BEGIN*/
+/* T1267 SQFR（既定0＝前と同じ。アドレスの ?sqfr=1 で入り）：前輪が逃げる音を後輪の鳴きと分ける。音だけ（走りの値は読むだけ・乱数は引かない）。
+   前輪の近さ q＝前の滑り角÷前の力がいちばん出る滑り角 k.apk（縦の力で横の余りが減った分は割り増し）。q=1 が限界。
+   FSQ0 から鳴り始め、限界まで音程と大きさが上がる。限界を超えると音程は頭打ちで、ゆっくり深く途切れる（ガガガ） */
+let SQFR=1;try{const m=/[?&]sqfr=([01])/.exec(location.search||'');if(m)SQFR=+m[1];}catch(_){}
+const FSQ0=.55;let frSq=null,fsNow={q:0,g:0,f:0};
+/* g 大きさ・f 中心の高さHz・Q 鋭さ・r 途切れの速さHz・d 途切れの深さ(0〜.5)。[限界手前の始め, 限界] で並べる */
+const FSQP={road:{g:.26,f:[430,950],Q:6,r:[24,40],d:.2,or:13,od:.48},loose:{g:.9,f:[230,560],Q:3,r:[11,20],d:.4,or:8,od:.48}};
+function fsParams(q,loose){const P=loose?FSQP.loose:FSQP.road,c=v=>Math.max(0,Math.min(1,v)),t=c((q-FSQ0)/(1-FSQ0)),o=c((q-1)/.15),ov=c((q-1)/.6);
+  return{g:P.g*Math.pow(t,1.3)*(1+.25*ov),f:P.f[0]+(P.f[1]-P.f[0])*t,Q:P.Q,r:(P.r[0]+(P.r[1]-P.r[0])*t)*(1-o)+P.or*o,d:P.d*(1-o)+P.od*o};}
+function fsInit(ctx,buf,dst){const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=600;bp.Q.value=6;
+  const am=ctx.createGain();am.gain.value=.8;const lf=ctx.createOscillator();lf.type='triangle';lf.frequency.value=24;const ld=ctx.createGain();ld.gain.value=.2;lf.connect(ld);ld.connect(am.gain);lf.start();
+  const g=ctx.createGain();g.gain.value=0;s.connect(bp);bp.connect(am);am.connect(g);g.connect(dst);s.start(0,.43);return{g,bp,am,lf,ld};}
+function fsQ(k){if(!(Math.abs(k.u)>5))return 0;const fx2=Math.max(0,(k.uFc||0)**2-(k.uFy||0)**2),room=Math.max(.6,Math.sqrt(1-Math.min(1,fx2)));return Math.min(2,(k.slipF||0)/(k.apk||.155)/room);}
+/* 後輪だけの鳴きの強さ（sqHot から前の滑り角を外した形）・ゆるい路面の滑り（lsOf から前を外した形）・後輪の高さ */
+const sqRr=k=>{const H=sndHP();return (k.surf==='road'||k.surf==='curb')&&!RSI[k.idx]&&Math.abs(k.u)>5?Math.max(0,Math.min(1,(k.slipR-H.sr)*H.sk))+(k.wheelspin||WSLK&&k.rlk?.3:0):0;};
+const lsRr=k=>Math.max(0,Math.min(1,Math.max(0,(k.slipR||0)-.08)*3.2+(k.wheelspin||WSLK&&k.rlk?.35:0)));
+const fsRearF=(k,dd)=>1350+550*Math.max(0,Math.min(1,((k.slipR||0)/pkA(TRC,TRB)-FSQ0)/(1-FSQ0)))-dd*380;
+/*FSQ-END*/
+/*SXS-BEGIN*/
+/* T1267 新しい音・強め（SQFR=1 の時だけ。0 では何も作らず、配線も前のまま）。
+   自分の車のタイヤの音は、専用の道 bus → 天井 → 全体の音量 → 出力 に流す（自動の音量調整 sndLim を通さない＝鳴きが大きくてもエンジンが下がらない）。
+   後ろの鳴き（録音も）×br、前の音 ×bf。ゆるい路面（砂利・芝・雪）はその2つを止めて「ザザー」（雪は低くこもる）。
+   lv は道全体の大きさ、mk は自動の音量調整が小さい音を持ち上げる分（約2.1dB）を合わせる値、knee・ceil は天井 */
+const SXK={bf:4,br:3,zz:.26,lv:1,mk:1.278,knee:.55,ceil:.72};let SX=null;
+function sxCurve(){const N=2049,c=new Float32Array(N),a=SXK.knee,m=SXK.ceil;for(let i=0;i<N;i++){const x=i/(N-1)*2-1,v=Math.abs(x);c[i]=v<=a?x:Math.sign(x)*(a+(m-a)*Math.tanh((v-a)/(m-a)));}return c;}
+const sxGain=()=>mGain()*(sndHP().lim?SXK.mk:1);
+function sxMix(){if(SX)SX.out.gain.setTargetAtTime(sxGain(),ac.currentTime,.03);}
+function sxInit(noise){const G=v=>{const g=ac.createGain();g.gain.value=v;return g;},Bq=(type,f,q,g)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;if(g!=null)b.gain.value=g;return b;};
+  const bus=G(SXK.lv),clip=ac.createWaveShaper(),out=G(sxGain()),bf=G(SXK.bf),br=G(SXK.br);clip.curve=sxCurve();
+  bus.connect(clip);clip.connect(out);out.connect(ac.destination);bf.connect(bus);br.connect(bus);squeal.g.disconnect();squeal.g.connect(br);
+  const N=off=>{const n=ac.createBufferSource();n.buffer=noise;n.loop=true;n.start(0,off);return n;};
+  const n=N(.55),hp=Bq('highpass',350,.6),lp=Bq('lowpass',4500,.6),pk=Bq('peaking',1700,.8,5),am=G(1),mn=N(.81),ml=Bq('lowpass',11,.5),md=G(14),g=G(0);
+  n.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(am);am.connect(g);mn.connect(ml);ml.connect(md);md.connect(am.gain);
+  SX={bus,out,bf,br,z:{hp,lp,pk,md,g,on:0,idle:null},now:{zz:0,bf:SXK.bf,br:SXK.br}};}
+/* ザザーは鳴らす時だけ道につなぐ（使わない間は計算しない） */
+function sxZz(v){const z=SX.z,t=ac.currentTime;if(v>0){z.idle=null;if(!z.on){z.on=1;z.g.connect(SX.bus);}}else if(z.on){if(z.idle==null)z.idle=t;else if(t-z.idle>=2){z.on=0;z.g.disconnect();}}
+  stv(z.g.gain,v,t,.05);SX.now.zz=v;}
+function sxSq(bf,br){const t=ac.currentTime;stv(SX.bf.gain,bf,t,.04);stv(SX.br.gain,br,t,.04);SX.now.bf=bf;SX.now.br=br;}
+/* 毎コマ。走りの値は読むだけ。ゆるい路面かどうかは前の音の判定（fsNow.loose）と同じ */
+function sxStep(k,onq,cv){const loose=!!(onq&&k&&fsNow.loose),snow=loose&&RSI[k.idx]===2,c=v=>Math.max(0,Math.min(1,v)),t=ac.currentTime;
+  sxSq(loose?0:SXK.bf,loose?0:SXK.br);
+  if(!(loose&&Math.abs(k.u)>3)){sxZz(0);return;}
+  const qf=fsQ(k),qr=Math.min(3,(k.slipR||0)/pkA(TRC,TRB)),tf=c((qf-FSQ0)/(1-FSQ0)),of=c((qf-.97)/.1),tr=c((qr-FSQ0)/(1-FSQ0)),or=c((qr-1)/.12);
+  const sl=Math.max(tf,tr),o=Math.max(of,or),sp=Math.min(1,Math.abs(k.u)/22);
+  sxZz(SXK.zz*Math.pow(sl,.7)*(1+.35*o)*(cv/.55)*(snow?1.25:1));
+  stv(SX.z.hp.frequency,snow?90:350,t,.1);stv(SX.z.lp.frequency,snow?650+250*sp-80*o:2800+700*sp-600*o,t,.08);stv(SX.z.pk.frequency,snow?320:1700-500*o,t,.1);stv(SX.z.pk.gain,snow?7:5,t,.1);stv(SX.z.md.gain,snow?8:14+8*o,t,.1);}
+/*SXS-END*/
 const SNDH=[
  {n:'控えめ',eg:1,ta:1,tc:.025,kick:0,gr:0,drv:0,ne:1,sr:.12,sf:.18,sk:4,sqG:.14,sqM:.16,fx:1,lim:0,h0:0,hs:0,md:0,mb:0,po:1},
  {n:'少し強め',eg:0.66,ta:1.4,tc:.02,kick:.25,gr:4,drv:1,ne:1.05,sr:.1,sf:.14,sk:4.5,sqG:.17,sqM:.19,fx:1.1,lim:1,h0:2.32,hs:0,md:0,mb:0,po:1},
@@ -9904,7 +9952,7 @@ function sndHotInit(){sndEB=ac.createGain();sndEB.gain.value=.25;sndEQ=ac.create
 function sdhOf(k){if(!k||!sndHot)return 0;const H=sndHP();return H.h0+H.hs*(k.sdx||0);} // T1096・T1037 聞こえる派手さの段（段 0「今のまま」は 0）
 function sndHotSet(v,init){sndHot=Math.max(0,Math.min(SNDH.length-1,v|0));if(!init)try{localStorage.setItem('popkart_snd',String(sndHot));}catch(_){}
   if(!ac||!sndWS)return;const S=sndHP();sndWS.curve=sndCurve(S.drv?S.drv+SDXD*sdxH:0);sndWS.oversample=S.drv?'2x':'none'; /* T1013 */
-  try{master.disconnect();}catch(_){}master.connect(S.lim?sndLim:ac.destination);}
+  try{master.disconnect();}catch(_){}master.connect(S.lim?sndLim:ac.destination);if(SX)sxMix();}
 /* 踏んだ瞬間の盛り上がり（1 から 0.18秒で消える） */
 function sndHotK(thr){const t=ac.currentTime,dt=Math.min(.1,Math.max(0,t-sndKT));sndKT=t;if(thr>.5&&sndPT<=.5)sndKick=1;sndPT=thr;sndKick*=Math.exp(-dt/.18);return sndKick;}
 /* 軋みの強さ（段 0 は録音を入れる前の鳴き方）。出始めの横滑り sr/sf と増え方 sk だけ段で変える */
@@ -9939,7 +9987,7 @@ function initAudio(){if(ac)return;try{const AC=window.AudioContext||window.webki
   master=ac.createGain();master.gain.value=mGain();master.connect(ac.destination);
   sndHotInit();eng=engVoice(sndEB); // T838 自分のエンジン音は元気さの通り道へ / T166 車種ごとの音（engVoice・engSet・engDrive）
   const len=ac.sampleRate*1;const b=ac.createBuffer(1,len,ac.sampleRate);const d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=__VR()*2-1;
-  const src=ac.createBufferSource();src.buffer=b;src.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=6;const sg=ac.createGain();sg.gain.value=0;src.connect(bp);bp.connect(sg);sg.connect(master);src.start();squeal={g:sg,bp};turboInit(b);
+  const src=ac.createBufferSource();src.buffer=b;src.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=6;const sg=ac.createGain();sg.gain.value=0;src.connect(bp);bp.connect(sg);sg.connect(master);src.start();squeal={g:sg,bp};turboInit(b);if(SQFR){sxInit(b);frSq=fsInit(ac,b,SX.bf);} /* T1267 */
   // T178① 風切り・縁石のゴロゴロ・砂利と芝・雨の音（同じ雑音を帯域を変えて使う）
   {const mk=(type,f,q,off)=>{const s2=ac.createBufferSource();s2.buffer=b;s2.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g2=ac.createGain();g2.gain.value=0;s2.connect(fl);fl.connect(g2);g2.connect(master);s2.start(0,off);return{g:g2,f:fl};};
    envS={wind:mk('lowpass',700,.7,.11),grav:mk('bandpass',520,.9,.53),gsp:mk('highpass',2600,.6,.31),rain:mk('highpass',3200,.5,.79)}; /* gsp＝T743 小石のしぶき */
@@ -10093,9 +10141,14 @@ function updateEngine(){if(!eng)return;engWatch();if(sndChk){sndAud();return;}co
   const thV=ERK>0&&p&&thr<.5&&p.u>8&&!p.ev?thr+ERK*Math.max(0,Math.min(1,(rpm-ERR)/4000)):thr; /* T983① アクセルを抜いても、回転が高い間はエンジンブレーキの唸りを残す（音量だけ。こもり方は今のまま） */
   if(BUK>0&&onq&&p&&!p.ev&&state!=='replay'){const t1=performance.now()/1000,dA=Math.min(.1,Math.max(0,t1-(eng.buT??t1)));eng.buT=t1;const lt=p.liftT||0;if(lt>0&&lt<BUT&&rpm>BUR&&p.u>8&&!(p.shiftT>0)){const q=Math.min(1,(rpm-BUR)/2500)*(1-lt/BUT);p.buA=(p.buA||0)+BUN*q*dA*(.4+1.2*__VR())*(1+SDXU*sdhOf(p)); /* T1013 */while(p.buA>=1){p.buA-=1;sfx('bub',p,cv*(.45+.55*q));}}else p.buA=0;} /* T983② 抜いた後 BUT 秒の間、回転が BUR より高いと排気のバラバラ（燃え残りが弾ける音）。回転が高く、抜いた直後ほど多い。抜いたかは車の liftT で見る（オートの間は音の踏み具合がいつも全開扱いのため） */
   const H=sndHP(),hk=sndHotK(thr),mm=p&&!p.ev&&ac.currentTime>=sndDk?sndMid(rpm,thV):0;const eG=onq?(.05+.05*H.ta*thV)*ev*H.eg*(1+H.kick*hk)*(p&&p.shiftT>0?.4:1)*cv:0;eng.g.gain.setTargetAtTime(eG*(1+H.mb*mm),ac.currentTime,H.tc);if(sndPO)stv(sndPO.gain,4*(ac.currentTime<sndDk?1:H.po)*(1+H.md*mm),ac.currentTime,H.tc); /* T1037 引っ込めの間は上乗せも戻す */engLowSet(rpm,eG,H.tc); /* T1038 */if(sndEQ)stv(sndEQ.gain,H.gr*Math.max(0,Math.min(1,(rpm-4500)/3500))*(.4+.6*thr),ac.currentTime,.05); /* T838 */turboStep(p,onq,thr,cv);
-  const sq=p&&onq?sqHot(p):0,dd=p&&sq?sqDeep(p):0; /* T838 */
+  const sq=p&&onq?(SQFR?sqRr(p):sqHot(p)):0,dd=p&&sq?sqDeep(p):0; /* T838 */
   const sqw=p&&(p.surf==='road'||p.surf==='curb')?1-SQW*Math.min(1,ENV.wet*(RSF[RSI[p.idx]].wk??1)):1; /* T1218⑤ 濡れた路面はタイヤの鳴きを小さく（SQW、0 で前の形） */
-  stv(squeal.g.gain,Math.min(H.sqM+dd*.05,sq*H.sqG*(1+dd*.35))*cv*(p&&p.ev?1.3:1)*(1+SQF*H.md*mm)*sqw,ac.currentTime,.05); /* T1037 */stv(squeal.bp.frequency,1300+sq*500-dd*380,ac.currentTime,.1);stv(squeal.bp.Q,6-dd*3,ac.currentTime,.1);
+  stv(squeal.g.gain,Math.min(H.sqM+dd*.05,sq*H.sqG*(1+dd*.35))*cv*(p&&p.ev?1.3:1)*(1+SQF*H.md*mm)*sqw,ac.currentTime,.05); /* T1037 */stv(squeal.bp.frequency,SQFR&&p?fsRearF(p,dd):1300+sq*500-dd*380,ac.currentTime,.1);stv(squeal.bp.Q,6-dd*3,ac.currentTime,.1);
+  if(frSq){const t=ac.currentTime,sf=p?p.surf:'',on1=!!p&&onq&&sf!=='', /* T1267 前輪の音。舗装は低くこする音、ゆるい路面はザリザリ */
+     loose=on1&&(sf==='gravel'||sf==='grass'&&!swG(p)||(sf==='road'||sf==='curb')&&!!RSI[p.idx]),q=on1&&(loose||sf==='road'||sf==='curb'||sf==='saus')?fsQ(p):0,F=fsParams(q,loose);
+   const v=F.g*cv*(p&&p.ev?1.3:1)*(loose?1:sqw*(1+SQF*H.md*mm));fsNow={q,g:v,f:F.f,loose};
+   stv(frSq.g.gain,v,t,.05);stv(frSq.bp.frequency,F.f,t,.08);stv(frSq.bp.Q,F.Q,t,.1);stv(frSq.lf.frequency,F.r,t,.08);stv(frSq.ld.gain,F.d,t,.08);stv(frSq.am.gain,1-F.d,t,.08);}
+  if(SX)sxStep(p,onq,cv); /* T1267 */
   if(scrape){stv(scrape.g.gain,on&&!quiet&&state!=='replay'?Math.min(.2,scrLv*.2)*cv:0,ac.currentTime,.03);stv(scrape.f.frequency,2000+scrLv*1600,ac.currentTime,.05);scrLv*=.55;}
   if(envS){const t=ac.currentTime,sp=p?Math.abs(p.u):0,ok=on&&!quiet,ck=isCk(camMode)||camEff()===3&&DIR.sub==='onboard';
    stv(envS.wind.g.gain,ok&&p?.075*Math.pow(Math.min(1.1,sp/60),2)*(ck?.6:1)*cv*(p.ev?1.6:1)*(1-.5*(p.draft||0))*(p.drA?WDRS:1):0,t,.15); /* T858 スリップの中は風の音が静か。T937 DRS を開けている間も少し静か（WDRS） */stv(envS.wind.f.frequency,400+sp*14,t,.2);
@@ -10103,8 +10156,8 @@ function updateEngine(){if(!eng)return;engWatch();if(sndChk){sndAud();return;}co
    const cb=ok&&p&&(p.surf==='curb'||p.surf==='saus')&&sp>6;stv(envS.rumb.g.gain,cb?(p.surf==='saus'?.17:.09)*cv:0,t,.03);stv(envS.rumb.o.frequency,Math.max(24,sp/.8),t,.05);
    const gv=ok&&p&&(p.surf==='gravel'||p.surf==='grass'&&!swG(p))&&sp>3?(p.surf==='gravel'?.16:.07)*Math.min(1,sp/20):ok&&p&&RSF[RSI[p.idx]].dust&&RSI[p.idx]<3&&!(RSI[p.idx]===2&&envS.snow)&&sp>3?.08*Math.min(1,sp/20):0; /* T283 砂利道は走るだけで砂利の音（T1218⑤ 雪は下の雪の音へ） */
    camGate('snow',!!(ok&&p&&RSI[p.idx]===2));camGate('wet',!!(ok&&p&&ENV.wet>.05)); /* T1223④ */
-   if(envS.snow){const sn=ok&&p&&RSI[p.idx]===2&&(p.surf==='road'||p.surf==='curb')&&sp>1.5?Math.min(1,sp/18):0,sl=sn>0?lsOf(p):0;stv(envS.snow.g.gain,sn?SNV*(.6+.4*sn)*(1+.8*sl)*cv:0,t,.06);stv(envS.snow.f.frequency,300+sp*4+sl*260,t,.08);stv(envS.snow.o.frequency,3+Math.min(12,sp*.45),t,.1);} /* T1218⑤ 雪を踏む音：SNV×速さ、滑ると大きく高く */
-   if(envS.wet){const wr=ok&&p&&(p.surf==='road'||p.surf==='curb')?ENV.wet*(RSF[RSI[p.idx]].wk??1):0,pd=p&&p.pdD||0,wv=wr>.08&&sp>2?WTV*Math.min(1,wr*1.3)*Math.pow(Math.min(1,sp/40),1.3)+PDV*pd*Math.min(1,sp/15):0;stv(envS.wet.g.gain,wv*cv,t,.08);stv(envS.wet.f.frequency,650+Math.min(60,sp)*16-250*pd,t,.1);} /* T1218⑤ 水を切る音：WTV×濡れ×速さ、水たまりの中は PDV×深さを足して低く */const ls=gv>0?lsOf(p):0;stv(envS.grav.g.gain,gv*(1+1.4*ls)*cv,t,.05);stv(envS.grav.f.frequency,520+ls*620,t,.06);stv(envS.grav.f.Q,.9-ls*.4,t,.06);stv(envS.gsp.g.gain,gv?.4*gv*ls*Math.min(1,sp/15)*cv:0,t,.04); /* T743 滑ると大きく荒く・小石のしぶき */
+   if(envS.snow){const sn=ok&&p&&RSI[p.idx]===2&&(p.surf==='road'||p.surf==='curb')&&sp>1.5?Math.min(1,sp/18):0,sl=sn>0?(SQFR?lsRr(p):lsOf(p)):0;stv(envS.snow.g.gain,sn?SNV*(.6+.4*sn)*(1+.8*sl)*cv:0,t,.06);stv(envS.snow.f.frequency,300+sp*4+sl*260,t,.08);stv(envS.snow.o.frequency,3+Math.min(12,sp*.45),t,.1);} /* T1218⑤ 雪を踏む音：SNV×速さ、滑ると大きく高く */
+   if(envS.wet){const wr=ok&&p&&(p.surf==='road'||p.surf==='curb')?ENV.wet*(RSF[RSI[p.idx]].wk??1):0,pd=p&&p.pdD||0,wv=wr>.08&&sp>2?WTV*Math.min(1,wr*1.3)*Math.pow(Math.min(1,sp/40),1.3)+PDV*pd*Math.min(1,sp/15):0;stv(envS.wet.g.gain,wv*cv,t,.08);stv(envS.wet.f.frequency,650+Math.min(60,sp)*16-250*pd,t,.1);} /* T1218⑤ 水を切る音：WTV×濡れ×速さ、水たまりの中は PDV×深さを足して低く */const ls=gv>0?(SQFR?lsRr(p):lsOf(p)):0;stv(envS.grav.g.gain,gv*(1+1.4*ls)*cv,t,.05);stv(envS.grav.f.frequency,520+ls*620,t,.06);stv(envS.grav.f.Q,.9-ls*.4,t,.06);stv(envS.gsp.g.gain,gv?.4*gv*ls*Math.min(1,sp/15)*cv:0,t,.04); /* T743 滑ると大きく荒く・小石のしぶき */
    if(envS.clap&&!(state==='race'||state==='finished'||state==='replay'||state==='countdown')){stv(envS.clap.g.gain,0,t,.2);stv(envS.roar.g.gain,0,t,.2);}
    stv(envS.rain.g.gain,on&&!quiet?.045*ENV.rain*(ck?1.5:1):0,t,.3);} /* T331 雨の音もエンジンと同じ時だけ（結果画面・ポーズでシャーだけ残っていた） */
   npcAudio(on&&!quiet,p);}
@@ -10851,7 +10904,7 @@ tsSync();
   const hold=isTouch&&ownDrive();document.body.classList.toggle('volhold',hold);$('svHold').hidden=!hold;vpPlace();}
  function vpOpen(kb){vp.hidden=false;vpSync();sbSync();if(kb){try{vR.focus({preventScroll:true});}catch(_){}}}
  function vpClose(back){if(vp.hidden)return;vp.hidden=true;document.body.classList.remove('volhold');sbSync();if(back){try{bV.focus({preventScroll:true});}catch(_){}}}
- function setVol(v,snd){v=Math.max(0,Math.min(100,Math.round(v)));mVol=v;try{localStorage.setItem('popkart_vol',String(v));}catch(_){}initAudio();if(master&&ac)master.gain.setTargetAtTime(mGain(),ac.currentTime,.03);
+ function setVol(v,snd){v=Math.max(0,Math.min(100,Math.round(v)));mVol=v;try{localStorage.setItem('popkart_vol',String(v));}catch(_){}initAudio();if(master&&ac)master.gain.setTargetAtTime(mGain(),ac.currentTime,.03);if(SX)sxMix();
   if(muted&&v>0)$('muteBtn').click();if(state==='paused')pSetSync();vR._k=1;vpSync();sbSync();
   if(snd){const t=performance.now();if(t-vTone>110){vTone=t;tone(880,.05,'square',.14);}}} /* 動かした時に今の大きさで短く鳴らす */
  function togMute(){$('muteBtn').click();if(state==='paused')pSetSync();vpSync();sbSync();}
@@ -12162,7 +12215,7 @@ function sndAud(){const S=sndChk,t=ac.currentTime,m=muted,L=S.loops;
   const on=k=>!m&&L.has(k);
   for(const n in CGS)camGate(n,false);
   if(envS){stv(envS.wet.g.gain,0,t,.05);stv(envS.snow.g.gain,0,t,.05);} /* T1218⑤ サウンドチェックの間は水と雪の音を止める */
-  stv(squeal.g.gain,on('squeal')?.12*sndHP().sqG/.14:0,t,.05);stv(squeal.bp.frequency,1550,t,.1);
+  stv(squeal.g.gain,on('squeal')?.12*sndHP().sqG/.14:0,t,.05);if(frSq)stv(frSq.g.gain,0,t,.05);if(SX){sxSq(SXK.bf,SXK.br);sxZz(0);} /* T1267 サウンドチェックの「鳴き」もゲーム中と同じ大きさ */stv(squeal.bp.frequency,1550,t,.1);
   if(scrape){stv(scrape.g.gain,on('scrape')?.15:0,t,.03);stv(scrape.f.frequency,2600,t,.05);}
   if(envS){stv(envS.wind.g.gain,on('wind')?.06:0,t,.15);stv(envS.wind.f.frequency,1100,t,.2);
     stv(envS.rumb.g.gain,on('rumb')?.09:0,t,.03);stv(envS.rumb.o.frequency,40,t,.05);
@@ -12188,7 +12241,7 @@ function sndRender(){const S=sndChk;if(!S)return;
   $('sndVolV').textContent=mVol+'%';$('sndMute').hidden=!muted;}
 function sndOpenS(){initAudio();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});sndChk={bgm:null,eng:-1,rpm:+$('sndRpm').value||3000,rpmV:0,rev:false,loops:new Set()};sndRender();$('sndScreen').hidden=false;try{($('sndBgm').querySelector('.sck')||$('sndClose')).focus({preventScroll:true});}catch(_){}}
 function sndClose(){if($('sndScreen').hidden)return;sndChk=null;if(eng)eng.cur=null;try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(_){}$('sndScreen').hidden=true;try{$('sndOpen').focus({preventScroll:true});}catch(_){}}
-function sndVol(d){const v=Math.max(0,Math.min(100,Math.round(mVol/10+d)*10));mVol=v;try{localStorage.setItem('popkart_vol',String(v));}catch(_){}initAudio();if(master&&ac)master.gain.setTargetAtTime(mGain(),ac.currentTime,.03);tone(880,.05,'square',.14);if(sndChk)sndRender();}
+function sndVol(d){const v=Math.max(0,Math.min(100,Math.round(mVol/10+d)*10));mVol=v;try{localStorage.setItem('popkart_vol',String(v));}catch(_){}initAudio();if(master&&ac)master.gain.setTargetAtTime(mGain(),ac.currentTime,.03);if(SX)sxMix();tone(880,.05,'square',.14);if(sndChk)sndRender();}
 $('sndOpen').addEventListener('click',sndOpenS);
 $('sndClose').addEventListener('click',sndClose);
 $('sndStop').addEventListener('click',()=>{if(!sndChk)return;sndChk.bgm=null;sndChk.eng=-1;sndChk.rev=false;sndChk.loops.clear();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(_){}sndRender();});
