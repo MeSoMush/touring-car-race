@@ -1,8 +1,9 @@
 ﻿<!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>（仮）ツーリングカーレース</title>
+<title>傾きハンドルの試し版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;0,800;1,800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
@@ -148,7 +149,8 @@ body.tph .tb.on[data-k="accel"],body.tph .tb.on[data-k="brake"]{background:linea
 .sb{display:none;width:clamp(48px,12vw,64px);height:clamp(48px,12vw,64px);border-radius:12px;border:2px solid rgba(245,180,0,.85);background:rgba(12,14,18,.45);color:#f5b400;font-weight:800;font-size:clamp(20px,4.4vw,26px);place-items:center;touch-action:none;user-select:none}
 body.touch.mt:not(.drag) .sb{display:grid}
 .sb.on{background:rgba(245,180,0,.75);color:#111}
-.right-stack{pointer-events:auto;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.right-stack{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#pad .tb,#pad .sb{pointer-events:auto} /* T1307 #pad は pointer-events:none。右下のボタン（ブレーキ・サイド・アクセル・変速・N2O）は受け付ける指定が無く、タッチが後ろの画面へ抜けていた。箱（.right-stack）でなくボタンにだけ付ける＝ボタンの無い所は後ろを塞がない */
 .right-row{display:flex;gap:10px;align-items:flex-end}
 /* Menus */
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(90deg,rgba(5,6,8,.82),rgba(5,6,8,.35));overflow-y:auto}
@@ -1080,6 +1082,14 @@ body.touch #cstack>#toast{font-size:20px}body.touch #cstack>#toast:empty{display
 .gfold>.setrow{padding:4px 2px 12px}#gtab3>.opt3b{padding:4px 2px 8px}#gtab3>.gsec{margin-top:10px} /* */.gfold[hidden]{display:none}
 body.kbnav .gfold>summary:focus{outline:2px solid var(--gold);outline-offset:-2px}
 .gfbar{display:flex;justify-content:flex-end;margin:0 0 6px}.gfbar button{font:inherit;font-size:13px;padding:4px 12px;border-radius:4px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--paper);cursor:pointer}
+/* tui1 走行中の表示の重なり：PC の横長は 順位の数字を右の列の左へ・周回とタイムは順位表と同じ幅・字は画面に合わせて縮める・ベスト比の帯は順位の下（列の左）。タッチはベスト比の帯を周回・タイムの右へ（前は前後の差の帯の下に隠れた） */
+@media (min-width:761px) and (min-aspect-ratio:1/1){
+ body:not(.touch) #rank{right:calc(292*var(--u))}
+ body:not(.touch) #topleft{min-width:calc(272*var(--u));font-size:min(22px,calc(22*var(--u)))}
+ body:not(.touch) #lbNote,body:not(.touch) #chGoal{max-width:calc(272*var(--u))}
+ body:not(.touch) #dlt{position:absolute;right:calc(100% + 8*var(--u));top:calc(104*var(--u));font-size:max(11px,.6em);width:max-content}}
+body.touch #dlt{position:absolute;left:calc(100% + 8px);top:0;width:max-content}
+body.touch.mir #dlt{top:calc(var(--mirH,0px) * 1.3 + 12px)}
 /* T352 ベスト比の帯 */#dlt{font-size:.6em;min-width:12.5em;max-width:15em;background:rgba(12,14,18,.55);padding:3px 8px 4px;border-radius:3px}#dlt[hidden]{display:none}
 #dlt .dn{display:flex;align-items:baseline;justify-content:space-between;gap:.6em}#dlt .dn span{font-size:.92em;color:#c9ced6;font-weight:700}#dlt .dn b{font-family:var(--num);font-size:1.75em;font-weight:800;line-height:1.05}#dlt b.f{color:#5fe08f}#dlt b.s{color:#ff8a80}
 #dlt .db{position:relative;height:6px;background:rgba(255,255,255,.14);margin:2px 0 3px;border-radius:2px}#dlt .db:after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff}#dlt .db i{position:absolute;top:0;bottom:0;border-radius:2px}#dlt .db i.f{background:#3ccf73}#dlt .db i.s{background:#ff5a4f}
@@ -1424,7 +1434,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.719.3</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.719.4</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -1945,6 +1955,15 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
   </div>
 </section>
 
+<script>/* ttilt 試し版：端末の保存は読むだけ（本編の設定・記録を変えない） */
+(function(){try{var S=Storage.prototype,g=S.getItem,st=S.setItem,rm=S.removeItem,L=window.localStorage,mem={};
+var PASS=['popkart_ctl','popkart_gfx','popkart_vol','popkart_snd','popkart_bgm'];
+S.getItem=function(k){var key=(this===L?'L:':'S:')+k;if(key in mem)return mem[key];if(this!==L)return null;
+ if(k==='popkart'){var o=null,r={crs:4};try{o=JSON.parse(g.call(L,k));}catch(e){}if(o){['ts','as','csx','stb'].forEach(function(n){if(o[n]!=null)r[n]=o[n];});}else r.as=0;return JSON.stringify(r);}
+ return PASS.indexOf(k)>=0?g.call(L,k):null;};
+S.setItem=function(k,v){mem[(this===L?'L:':'S:')+k]=String(v);};
+S.removeItem=function(k){mem[(this===L?'L:':'S:')+k]=null;};
+S.clear=function(){};}catch(e){}})();</script>
 <script>/* T261 起動の見張り（読み込めない時・WebGL が使えない時の知らせ、古い記録の掃除、全画面で横向き） */
 (function(){var B=window.__boot={ok:false,failed:''};
  B.fail=function(kind){var e=document.getElementById('bootLoad');if(!e||B.failed||B.ok)return;B.failed=kind;e.className='fail';e.hidden=false;try{var cs=document.body.children;for(var ci=0;ci<cs.length;ci++)if(cs[ci]!==e)cs[ci].inert=true;}catch(_){} /* 幕の下（タイトルなど）へキーの焦点が抜けないように */
@@ -2645,7 +2664,14 @@ const otsShow=()=>sess==='race'&&!PRAC&&isForm()&&fcl(ccChoice).ot==='o' /* T948
 function otsOk(k){return otsShow()&&state==='race'&&!k.pit&&!k.finished&&!k.dnf&&!cau()&&!(ROLL.on&&!ROLL.green);}
 function otsOff(k){if(k.otA){k.otA=0;if(k.isPlayer)sfx('otsC');k.otCd=xoC();if(k.isPlayer)otsBtn(k);}}
 function otsTog(k){if(!k||!otsShow())return;if(k.otA){otsOff(k);return;}if(!otsOk(k)||k.otCd>0||!(k.otL>0)){if(k.isPlayer&&!autoPlay){const w=!(k.otL>0)?'使い切った':ROLL.on&&!ROLL.green?'隊列の間は使えない':SC.on?'SC の間は使えない':FCY.on?'FCY の間は使えない':k.pit?'ピットの間は使えない':state!=='race'?'スタートしてから使える':k.otCd>0?'あと '+Math.ceil(k.otCd)+' 秒使えない':'',n=performance.now();if(w&&(w!==otsNW||n-otsNT>1500)){otsNW=w;otsNT=n;telop('OTS',w);}}return;} /* T878 前は待ち時間の時だけ一言 */k.otA=1;k.otU=0;if(k.isPlayer){otsBtn(k);sfx('otsO');};}
-let otsLb='',otsPT=0,otsNW='',otsNT=-1e9; /* T878 使えない時の一言を続けて出さない */addEventListener('resize',()=>setTimeout(otsPos,350)); /* T894② */function otsPos(){if(typeof document.querySelector!=='function')return;const b=$('nosBtn'),d=document.querySelector('.tb[data-k="drift"]');if(!b||!d||!document.body.classList.contains('otsOn'))return;const r=d.getBoundingClientRect();if(!(r.width>0))return;Object.assign(b.style,{position:'fixed',boxSizing:'border-box',left:Math.max(0,r.left-r.width-12)+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});} /* T888⑥ スマホは「サイド」のすぐ左に同じ大きさで */
+let otsLb='',otsPT=0,otsNW='',otsNT=-1e9; /* T878 使えない時の一言を続けて出さない */addEventListener('resize',()=>setTimeout(otsPos,350)); /* T894② */function otsPos(){if(typeof document.querySelector!=='function')return;const b=$('nosBtn'),d=document.querySelector('.tb[data-k="drift"]'),cl=document.body.classList;if(!b||!d||!d.style)return;d.style.translate='';const drag=cl.contains('drag');if(!(drag?cl.contains('nosOn'):cl.contains('otsOn')))return;if(drag)b.removeAttribute('style');let r=d.getBoundingClientRect();if(!(r.width>0))return;const z=+getComputedStyle(d.closest('.right-stack')).zoom||1; /* 大きさ「小・大」は .right-stack の zoom が fixed の位置と大きさにも掛かるので割る */
+ if(drag){const cx=r.left+r.width/2,cy=r.top+r.height/2;if([...document.querySelectorAll('#pad .tb[data-k="accel"],#pad .tb[data-k="brake"]')].some(e=>{const q=e.getBoundingClientRect();return q.width>0&&Math.hypot(cx-q.left-q.width/2,cy-q.top-q.height/2)<q.width/2;})){const [x,y]=padSpot(d,r.left,r.top,r.width,r.height);d.style.translate=(x-r.left)/z+'px '+(y-r.top)/z+'px';r=d.getBoundingClientRect();}} /* 0-400m の「大」：シフトがアクセルの下に隠れる時だけ空いた所へ */
+ const o=drag?b.getBoundingClientRect():r,w=o.width,h=o.height,[x,y]=padSpot(b,Math.max(0,r.left-w-12),r.top,w,h);
+ Object.assign(b.style,{position:'fixed',boxSizing:'border-box',left:x/z+'px',top:y/z+'px',width:w/z+'px',height:h/z+'px'});} /* T888⑥ スマホは「サイド」のすぐ左に同じ大きさで。T1307 そこに別のボタンがある時は、いちばん近い空いた所へ */
+/* T1307 丸いボタン（幅 w・高さ h）を置く場所：(x,y) が他のボタンに重ならなければそのまま、重なる時はいちばん近い重ならない所 */
+function padSpot(b,x,y,w,h){const R=[...document.querySelectorAll('#pad .tb,#pad .sb,#lookBtn,#slideZ,#topbtns button,#corner button,#sysBar button')].filter(e=>e!==b&&e.id!=='nosBtn').map(e=>[e.getBoundingClientRect(),e.classList.contains('tb')]).filter(a=>a[0].width>0);
+ const ok=(u,v)=>{const cx=u+w/2,cy=v+h/2;return R.every(([q,rnd])=>rnd?Math.hypot(cx-q.left-q.width/2,cy-q.top-q.height/2)>=(w+q.width)/2-1:Math.hypot(Math.max(q.left-cx,0,cx-q.right),Math.max(q.top-cy,0,cy-q.bottom))>=w/2-1);};
+ if(ok(x,y))return[x,y];let best=[x,y],bd=1e9;for(let v=0;v<=innerHeight-h;v+=4)for(let u=0;u<=innerWidth-w;u+=4){const k=Math.hypot(u-x,v-y);if(k<bd&&ok(u,v)){bd=k;best=[u,v];}}return best;}
 function otsBtn(k){const b=$('nosBtn');if(!b)return;const t=k.otA?'OTS '+Math.ceil(k.otL):k.otCd>0?'待 '+Math.ceil(k.otCd):'OTS '+Math.ceil(k.otL||0);b.classList.toggle('on',!!k.otA);if(t!==otsLb){otsLb=t;b.textContent=t;}if(isTouch){const n=performance.now();if(n-otsPT>500){otsPT=n;otsPos();}} /* T894②④ */}
 function otsStep(k,dt){if(!otsShow()||k.otL==null)return;
  if(k.otA){if(!otsOk(k))otsOff(k);else{k.otL=Math.max(0,k.otL-dt);k.otU+=dt;if(k.otL<=0||k.otU>=xoX()){otsOff(k);if(k.isPlayer&&k.otL<=0)radio('OTS を使い切った','ots0',99);}}}else if(k.otCd>0)k.otCd=Math.max(0,k.otCd-dt);
@@ -5517,7 +5543,7 @@ function setupRace(){ctrReset();try{POLX=isEsc();}catch(_){POLX=false;}if(POLA0=
   const order=sess==='drag'?[playerChoice,dragRival()]:isEsc()?[playerChoice]:isBat()?[playerChoice,batRival()]:chFcOn()?[playerChoice,chFcRv()]:solo()||attOne?[playerChoice]:(FMX?FMX.o.slice():gridOrder&&gridOrder.length===8?gridOrder.slice():makeGrid());
   order.forEach((d,gridPos)=>{
     const dr=d===playerChoice?(AUDR&&!APZ?stdDr(myDr(d)):myDr(d)):DRIVERS[d]; /* T1264 版D */const row=gridPos>>1,side=gridPos%2?1:-1;
-    const s=ROLL.on&&!ROLL.fm?L-RSD-row*RSG-(side>0?RSG/2:0):(isCh()?CH[chOn].s0+(gridPos&&chFcOn()?(CF.h===1?CFGAP:-CFGAP):0):isSS()?L-(BR.on?BRD:3):L-CRS.gridB)-(isBat()?(isFc()&&gridPos!==(FC.h===1?0:1)?FCG:0):isCh()?0:row*10+(side>0?5:0));/* 公道バトルは横並び */ /* 先行・後追いは縦に */ /* T159 ローリングは線の RSD m 手前から */const i=wrap(Math.round(s/SP));const lat=isFc()?KPS*Math.min(1.8,WL[i]-1.6):isBat()?(gridPos?-KPS:KPS)*Math.min(2.6,WL[i]-1.6):isSS()||isCh()?0:side*Math.min(2.8,WL[i]-1.4); /* 狭い所は内へ */const st=isForm()?CLS['フォーミュラ']:CLS[dr.cls]||CLS['ツーリング'],kc=dCls(d); /* kc＝この車のクラス（混走なら席ごと） */
+    const s=ROLL.on&&!ROLL.fm?L-RSD-row*RSG-(side>0?RSG/2:0):(window.__TT&&__TT.on?__TT.s0:isCh()?CH[chOn].s0+(gridPos&&chFcOn()?(CF.h===1?CFGAP:-CFGAP):0):isSS()?L-(BR.on?BRD:3):L-CRS.gridB)-(isBat()?(isFc()&&gridPos!==(FC.h===1?0:1)?FCG:0):isCh()?0:row*10+(side>0?5:0));/* 公道バトルは横並び */ /* 先行・後追いは縦に */ /* T159 ローリングは線の RSD m 手前から */const i=wrap(Math.round(s/SP));const lat=window.__TT&&__TT.on?0:isFc()?KPS*Math.min(1.8,WL[i]-1.6):isBat()?(gridPos?-KPS:KPS)*Math.min(2.6,WL[i]-1.6):isSS()||isCh()?0:side*Math.min(2.8,WL[i]-1.4); /* 狭い所は内へ */const st=isForm()?CLS['フォーミュラ']:CLS[dr.cls]||CLS['ツーリング'],kc=dCls(d); /* kc＝この車のクラス（混走なら席ごと） */
     const fr=freeOn()&&!!ENG[carOf(d)],tn=fr?(d===playerChoice?tnOf(carOf(d)):cpuTn(carOf(d))):null,TF=tn?tnFx(carOf(d),tn):null,top=fr?topFree(carOf(d),tn):ccTop(kc)*st.top; /* T317 チューン（何でもありだけ） */const Fpo=isForm()?fcl(kc).ps*735.5*CTQE/(top*Math.sqrt(1.12)*1250*1.12*torque(SHIFT_UP,TQC[fcl(kc).tk])):4.9*Math.pow(top/61,.45)*PWS*fpLo(top)*(fr?1:CPW[kc]??1) /* T837① */ /* T889 フォーミュラはタイヤに届く出力＝馬力×(1−損) から */,Fp0=fr?frFp(top):Fpo,kd0=fr?(ENG[carOf(d)].tb||TF.tb?2:ENG[carOf(d)].ev?4:ENG[carOf(d)].st?3:ENG[carOf(d)].hr?0:1):tqKind(carOf(d)),bk=fr?1:CLB[kc],ctq=fr?ctqOf(carOf(d),d===playerChoice||sess==='drag'?setE:evSet?evSet[d].e:1,d===playerChoice||sess==='drag'?setK:evSet&&evSet[d].tk!=null?evSet[d].tk:1,TF&&TF.tb):null,fct=isForm()?fcTq(kc,d===playerChoice||sess==='drag'?setE:evSet?evSet[d].e:1,d===playerChoice||sess==='drag'?setK:evSet&&evSet[d].tk!=null?evSet[d].tk:1):null,Kc=ctq?ctqK(carOf(d)):0,Fp=ctq?ctqFp(carOf(d),top,TF&&TF.p,Kc):fct?fcTqFp(kc,top):Fp0*TKB[kd0]/TKB[bk]*(fr?1:SPEC[carOf(d)].pw||1); /* T847 */ /* pw＝そろえたモードの出力の倍率（車重だけではそろわない車） */ /* 何でもあり（fr）：その車の馬力の最高速、基準の形はツーリングカー */ /* BoP：空気抵抗はクラスの基準の形（CLB）でそろえ、出力はトルクの形ごとの倍率 TKB（加速と最高速がそろう。… */
     const k={id:gridPos,name:dr.name,dr,st,isPlayer:d===playerChoice,
       x:TX[i]+NX[i]*lat,z:TZ[i]+NZ[i]*lat,h:heading(i),u:0,vl:0,r:0,delta:0,ax:0,ay:0,speed:0,vx:0,vz:0,
@@ -5977,7 +6003,10 @@ function showQuali(){resMid=1;resBkT=0;$('resPrac').hidden=true;$('raceBtn').tex
   $('raceBtn').hidden=false;$('againBtn').hidden=true;$('replayBtn').hidden=rpBuf.length<10;$('lapBtn').hidden=!lapList().length;
   $('resultScreen').hidden=false;pad.hidden=true;requestAnimationFrame(resMeShow);}
 /* T679① 結果の表が縮んだ時（予選のアドバイスを出した時など）は、自分の行が見える所まで表を送る */
-function resMeShow(){const w=$('resWrap'),m=$('resultTable').querySelector('tr.me');if(!w||!m||w.scrollHeight<=w.clientHeight+2)return;const d=m.getBoundingClientRect().top-w.getBoundingClientRect().top;w.scrollTop+=d-(w.clientHeight-m.offsetHeight)/2;}
+function resMeShow(){const w=$('resWrap'),m=$('resultTable').querySelector('tr.me');if(w)w.style.paddingBottom='';if(!w||!m||w.scrollHeight<=w.clientHeight+2)return;const d=m.getBoundingClientRect().top-w.getBoundingClientRect().top;w.scrollTop+=d-(w.clientHeight-m.offsetHeight)/2;resSnap();}
+/* tui1 見出しの下に行が半分隠れたら、その行が全部出る所まで戻す。戻すと自分の行がはみ出す時は、その行を送り切る（足りない分は下に余白） */
+function resSnap(){const w=$('resWrap'),t=$('resultTable'),hd=t.querySelector('tr.hd td'),m=t.querySelector('tr.me');if(!hd||!m||w.scrollHeight<=w.clientHeight+2||w.scrollTop<1)return;const R=e=>e.getBoundingClientRect(),line=R(hd).bottom,c=[...t.querySelectorAll('tr:not(.hd)')].find(r=>R(r).top<line-.5&&R(r).bottom>line+.5);if(!c)return;const up=line-R(c).top,dn=R(c).bottom-line;
+  if(R(m).bottom+up<=R(w).bottom+.5)w.scrollTop-=up;else if(R(m).top-dn>=line-.5){const sh=w.scrollTop+dn-(w.scrollHeight-w.clientHeight);if(sh>0)w.style.paddingBottom=Math.ceil(sh)+'px';w.scrollTop+=dn;}}
 /* ゴースト（タイムアタックのベストラップ。エンジンごとに保存） */
 let ghRec=[],chInR=[],ghT=0, /* T742 chInR：課題の間の自分の入力（0.05秒ごとのハンドル・アクセル・ブレーキ・サイド・横滑り°。ghRec と同じ刻み） */ghost=null,ghostMesh=null,ghostFor=-1;
 /* T419② 相手のゴースト（受け取った物。popkart_rv_＋自分のゴーストの鍵の popkart_ の後ろ）：rival＝{t,s,p,car,n}・rvMeshG＝その車 */
@@ -10278,14 +10307,14 @@ const sld={id:null,x0:0,v:0};const SLW=[.26,.19,.13];
  const off=e=>{if(e.pointerId!==sld.id)return;sld.id=null;sld.v=0;z.classList.remove('on');};z.addEventListener('pointerup',off);z.addEventListener('pointercancel',off);z.addEventListener('lostpointercapture',off);z.addEventListener('contextmenu',e=>e.preventDefault());}
 // スマホを傾けてハンドル（加速度センサーの重力の向き。画面の向きに合わせて回す）
 const tilt={ok:false,v:0,t0:0,listening:false,a:0,off:0};let tiltSens=1;const TILT_S=[{full:34,dz:3},{full:24,dz:2},{full:16,dz:1.2}];
-/* TLT3＝傾きハンドルの角度の出し方（アドレスに ?tlt=1／2。既定0＝左右と上下の2軸だけ＝今まで）。2軸だけだと端末を寝かせるほど左右の小さな傾きが大きな角度になる。1＝画面の外向きも入れた3軸で、画面の横の辺が水平から傾いた角度そのもの（どの寝かせ方でも左右の傾きは同じ舵。ハンドルのように画面の中で回す持ち方は、寝かせた分だけ浅くなる）。2＝今の形のまま分母に下限（60°より寝かせた所だけ効きを2倍で頭打ち） */
-const TLT3=(()=>{try{const m=/[?&]tlt=([12])(&|$)/.exec(location.search||'');return m?+m[1]:0;}catch(_){return 0;}})();
+/* TLT3＝傾きの角度の出し方 0＝今／1＝3軸／2＝今の形＋分母の下限（試し版） */
+let TLT3=(()=>{try{const m=/[?&]tlt=([12])(&|$)/.exec(location.search||'');return m?+m[1]:0;}catch(_){return 0;}})();
+function ttA(m,sx,sy,z){const den=m===1?Math.hypot(sy,z):m===2?Math.max(Math.abs(sy),.5*Math.hypot(sx,sy,z)):Math.abs(sy);return Math.atan2(sx,den+.001)*57.3;}
 function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;tilt.ok=true;
   const ang=(screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0))*Math.PI/180;
   const iv=/iPhone|iPad|iPod/.test(navigator.userAgent)?-1:1; // iOSは向きが逆
   const sx=iv*(g.x*Math.cos(ang)-g.y*Math.sin(ang)),sy=iv*(g.x*Math.sin(ang)+g.y*Math.cos(ang)); // 画面の座標での「上」向き（右に傾けると左へずれる）
-  const den=TLT3===1?Math.hypot(sy,g.z||0):TLT3===2?Math.max(Math.abs(sy),.5*Math.hypot(sx,sy,g.z||0)):Math.abs(sy);
-  const a0=Math.atan2(sx,den+.001)*57.3;tilt.a=a0;
+  tilt.g=g;tilt.raw=[sx,sy,g.z||0];const a0=ttA(TLT3,sx,sy,g.z||0);tilt.a=a0;
   // カウントダウン中の持ち方を「まっすぐ」として覚える（机に置いた角度や少し傾けた持ち方でも直進できる）
   if(state==='countdown'){const c0=Math.max(-25,Math.min(25,a0));if(tilt.snap){tilt.snap=0;tilt.off=c0;}else tilt.off+=(c0-tilt.off)*.08;} /* T1074③ 最初の1回は今の角度をそのまま（ブラインドスタートの 0.3秒でも覚える） */
   const a=a0-tilt.off,S=TILT_S[tiltSens]||TILT_S[1];const m=Math.min(1,Math.max(0,Math.abs(a)-S.dz)/(S.full-S.dz));tilt.v=-Math.sign(a)*Math.pow(m,SCVT[stCv]||1.35);}
@@ -10309,7 +10338,7 @@ let PLGW=.26;
 function stMx(u,d){return .5/(1+u/(d??26));}
 function pkA(c,b){return Math.tan(Math.PI/2/c)/b;} /* T755 タイヤの横の力がいちばん出る滑り角（rad）。c・b＝タイヤの式の C・B */
 function vcOf(i,la,ae,R=RADL[i],sf=1){const den=1-la/sf/G*(ae+TVK[i])*R; /* T1204 sf＝腕前の倍率（分母から除く） */return den>.15?Math.sqrt((la+G*TBK[i])*R/den):200;} /* T755 点 i の曲がれる速さ（la＝横のグリップ、ae＝ダウンフォース、R＝半径） */ /* T755 ハンドルの最大切れ角（rad）。d＝割る数（dmaxDiv。CPU・オートは 26） */
-function padUi(){document.body.classList.toggle('pbs0',bsz===0);document.body.classList.toggle('pbs2',bsz===2);document.body.classList.toggle('padsw',!!bsw);document.body.classList.toggle('slide',isTouch&&!!slideOn);}
+function padUi(){document.body.classList.toggle('pbs0',bsz===0);document.body.classList.toggle('pbs2',bsz===2);document.body.classList.toggle('padsw',!!bsw);document.body.classList.toggle('slide',isTouch&&!!slideOn);setTimeout(otsPos,60);} /* T1307 大きさ・左右を変えた後に N2O を置き直す */
 function ctlSave(){try{const o={ms:msOn,mss:msSens,ml:msLk,pd:pedM,p5:1,pv:pnVoiceSel,pp:pnPitch,ip:inpOn,isd:inpSd,sdz:stDz,scv:stCv,ssp:stSpd,srt:stRt,bsz,bsw,sl:slideOn,mb:msBk,pm:whl,pr:whlRot,ksa:ksaSel,krv:krvSel,ksr:ksrSel,xpa:xpaSel,rv:revSel,sg:slpSel,str:slpTr,tph:tphSel};if(ksaSel===2&&krvSel===2&&!ksrSel&&xpaSel===2&&!revSel&&!msOn&&msSens===1&&!msLk&&!msBk&&pedM===1&&!pnVoiceSel&&!pnPitch&&inpOn===(isTouch?0:1)&&!inpSd&&stDz===1&&stCv===1&&stSpd===1&&stRt===1&&bsz===1&&!bsw&&!slideOn&&!whl&&!whlRot&&!slpSel&&!slpTr&&!tphSel)localStorage.removeItem('popkart_ctl');else localStorage.setItem('popkart_ctl',JSON.stringify(o));}catch(_){}} /* 前は isd だけ変えた時に消えていた */
 try{const o=ctlGet();if(o){const c3=v=>v==null?1:Math.max(0,Math.min(2,v|0));stDz=c3(o.sdz);stCv=c3(o.scv);stSpd=c3(o.ssp);stRt=c3(o.srt);tphSel=o.tph?1:0;ksaSel=o.ksa==null?2:c3(o.ksa);krvSel=o.krv==null?2:c3(o.krv);ksrSel=o.ksr==null?0:c3(o.ksr);xpaSel=o.xpa==null?2:c3(o.xpa);revSel=o.rv?1:0;bsz=c3(o.bsz);bsw=o.bsw?1:0;slideOn=o.sl?1:0;whlRot=o.pr==null?0:c3(o.pr);if(o.pm&&typeof o.pm==='object'){const f=Number.isFinite,p=o.pm,okS=m=>m&&typeof m==='object'&&typeof m.id==='string'&&f(m.ax)&&f(m.c)&&f(m.r)&&m.r!==0,okP=m=>m&&typeof m==='object'&&typeof m.id==='string'&&typeof m.src==='string'&&/^[ab]\d+$/.test(m.src)&&f(m.z)&&f(m.f);whl={st:okS(p.st)?p.st:null,th:okP(p.th)?p.th:null,br:okP(p.br)?p.br:null};if(!whl.st&&!whl.th&&!whl.br)whl=null;}}}catch(_){} /* 壊れた割り当ては捨てる */
 try{const o=ctlGet();if(o){msOn=o.ms?1:0;if(o.mss!=null)msSens=Math.max(0,Math.min(2,o.mss|0));msLk=o.ml?1:0;msBk=o.mb?1:0;pedM=o.pd==null||!o.p5&&!o.pd?1:Math.max(0,Math.min(2,(o.pd|0))); /* 前の版で保存された「すぐ」（前の既定）は「ふつう」に。… */if(typeof o.pv==='string')pnVoiceSel=o.pv;pnPitch=Math.max(0,Math.min(2,o.pp|0));}}catch(_){}
@@ -10429,6 +10458,7 @@ function playerControl(dt){
   if(input.lbrk&&!input.rev){const p=player();if(p&&p.u>.8){c.brake=true;c.brk=Math.max(input.brake?c.brk:0,LBKV);}} /* 軽いブレーキ（左足ブレーキ）：止まっている時は下がらない */
   if(input.rev){c.brake=true;c.brk=1;c.accel=false;} /* T594 バックのキー：進んでいる間はブレーキ、止まったらバック */
   else if(gp.brk<=.05&&(!revSel&&input.brake&&(!isTouch||performance.now()-pedKt<8000)||!input.brake&&(sbV>.02||mbk>0))){const p=player();if(p&&p.u<=.8)c.brake=false;} /* T1175 段階のブレーキ・カーソルの下のブレーキは revSel にかかわらず止まるだけ（OPTIONS の「ブレーキのキーでバック」は押している間のブレーキのキーだけ。前は「する」だと Space でもバック） */ /* 段階のブレーキでも止まるだけ */ /* ブレーキのキーでは止まるだけ（バックしない）。スマホのボタン・パッドの LT は今までどおり止まったらバック */
+  if(window.__TT&&__TT.on)__TT.ctl(c);
   if(fk)c.free=1;
   prevIn.drift=input.drift;
   return c;
@@ -11092,7 +11122,7 @@ function showResults(){{const e=$('toast');if(toastTimer>0&&/フィニッシュ$
   {const adj=aiAdjust();if(adj)$('resultTitle').textContent+=adj;}
   if(cupOn())cupResult(); /* T11① */
   $('resultScreen').hidden=false;pad.hidden=true;
-  {const me=$('resultTable').querySelector('tr.me');if(me)try{me.scrollIntoView({block:'nearest'});}catch(_){}} /* 自分の行を見える所へ */
+  $('resWrap').style.paddingBottom='';{const me=$('resultTable').querySelector('tr.me');if(me)try{me.scrollIntoView({block:'nearest'});resSnap();}catch(_){}} /* 自分の行を見える所へ */
 }
 // T128① レースの後の自動調整：自分のベストが CPU のベスト（走り切った車）の平均より 1% 速いと ＋0.25 段（上限 ADM 段/レース）。オート運転・リタイア・ベストなしは変えない
 function aiAdjust(){if(!aiAuto||sess!=='race'||autoPlay)return'';const p=player();if(!p||p.ret||p.dnf||!p.bestM)return'';
@@ -12806,6 +12836,87 @@ window.__bm={start:bmStart,abort:()=>bmk&&bmAbort('テスト'),get:()=>bmk,last:
 
 try{window.__boot&&(window.__boot.main=1);}catch(_){} /* T790 主のスクリプトが最後まで走った印（テストの作り直しの目印の手前に置く） */
 requestAnimationFrame(frame);
+/* ttilt：傾きの切れ方を比べる画面（試し版だけ）。アクセルは自動、同じ角の並びをくり返す */
+{
+const TT=window.__TT={on:false,s0:1780,s1:2980,kmh:50,snap:null,zv:null,n:0,slowT:0,last:0,msgT:0,t0:0};
+const NM=['今','1','2'],LB=['今のまま','どの寝かせ方でも同じ','寝かせ過ぎだけ抑える'];
+const DS=['今のゲームと同じ。寝かせるほど、少しの傾きで大きく切れる','左右を下げる傾け方は、寝かせても同じ切れ方（ハンドルのように回す持ち方は、寝かせると浅くなる）','寝かせ 45°くらいまでは今と同じ。それより寝かせた所だけ効きを抑える'];
+const D=document,css=D.createElement('style');
+css.textContent='body.ttOn #hud,body.ttOn #pad,body.ttOn #toast,body.ttOn #tele,body.ttOn #banner,body.ttOn #flag,body.ttOn #camTag,body.ttOn #rotMsg,body.ttOn #coach,body.ttOn #judge,body.ttOn #ui-top,body.ttOn #topBtns,body.ttOn #pauseBtn,body.ttOn #fsBtn,body.ttOn #hudBtn,body.ttOn #cpBtn,body.ttOn #sysBar,body.ttOn #corner,body.ttOn #topbtns{display:none!important}'
++'#ttS,#ttR{position:fixed;inset:0;z-index:100000;font-family:sans-serif;color:#f2f3f5;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}'
++'#ttS[hidden],#ttR[hidden]{display:none!important}'
++'#ttS{background:#0b0d11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:auto}'
++'#ttS h1{margin:0;font-size:24px}#ttS p{margin:0;font-size:15px;color:#b9bfc9;line-height:1.6}'
++'#ttGo{font:800 34px sans-serif;width:min(80vw,460px);min-height:112px;border-radius:16px;border:3px solid #ffd23f;background:#2a2410;color:#ffd23f}'
++'#ttR{pointer-events:none}#ttR>*{position:absolute}#ttR button{pointer-events:auto;font-family:sans-serif;color:#f2f3f5;touch-action:manipulation}'
++'.ttBox{background:rgba(8,10,14,.78);border-radius:10px}'
++'#ttHead{left:50%;top:6px;transform:translateX(-50%);width:min(52vw,520px);text-align:center;padding:6px 10px}'
++'#ttName{font-size:26px;font-weight:800;color:#ffd23f;line-height:1.35}#ttDesc{font-size:12px;color:#c9ced6;line-height:1.4;margin-top:2px}'
++'#ttAng{left:8px;top:6px;padding:6px 10px;text-align:left;width:17vw;max-width:190px}#ttAng small{display:block;font-size:12px;color:#aab2bd}#ttDeg{font-size:38px;font-weight:800;line-height:1.1}'
++'#ttSide{right:8px;top:6px;display:flex;flex-direction:column;gap:8px;width:17vw;max-width:190px}#ttSide button{min-height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(8,10,14,.8);font-size:14px;font-weight:700}'
++'#ttBarW{margin-top:5px}'
++'#ttVal{font-size:14px;font-weight:700;text-align:center;margin-bottom:4px}'
++'#ttBar{position:relative;height:24px;background:#2a2f38;border-radius:6px;overflow:hidden}#ttFill{position:absolute;top:0;bottom:0;background:#3cd070}#ttMid{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff}'
++'#ttBtns{left:8px;right:8px;bottom:8px;display:flex;gap:10px}#ttBtns button{flex:1;min-height:80px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(8,10,14,.82);font-size:15px;font-weight:700;padding:4px}'
++'#ttBtns button b{display:block;font-size:30px;line-height:1.15}#ttBtns button[aria-pressed=true]{border-color:#ffd23f;background:#ffd23f;color:#111}'
++'#ttMsg{left:50%;top:52%;transform:translate(-50%,-50%);padding:10px 18px;font-size:22px;font-weight:800;text-align:center;white-space:nowrap}#ttMsg:empty{display:none}'
++'#ttPort{display:none}@media (orientation:portrait){#ttPort{display:block;position:fixed;inset:0;z-index:100001;background:#0b0d11;color:#fff;font:800 24px sans-serif;text-align:center;padding-top:40vh}}';
+D.head.appendChild(css);
+const S=D.createElement('div');S.id='ttS';S.innerHTML='<h1>傾きハンドルの切れ方を比べる</h1><p>アクセルは自動（約'+TT.kmh+'km/h）。傾けるだけ。同じ角の並びをくり返します。<br>走りながら下の大きいボタンで <b>今／1／2</b> を切り替えます。<br>押したあと数秒の持ち方が「まっすぐ」になります。</p><button id="ttGo" type="button">押して走る</button><p id="ttPick"></p>';
+const R=D.createElement('div');R.id='ttR';R.hidden=true;
+R.innerHTML='<div id="ttHead" class="ttBox"><div id="ttName"></div><div id="ttDesc"></div><div id="ttBarW"><div id="ttVal">舵 まっすぐ</div><div id="ttBar"><div id="ttFill"></div><div id="ttMid"></div></div></div></div>'
++'<div id="ttAng" class="ttBox"><small>寝かせ角</small><div id="ttDeg">—</div><small>0°立てる・90°水平</small></div>'
++'<div id="ttSide"><button type="button" id="ttZero">まっすぐ取り直し</button><button type="button" id="ttHome">道の最初へ</button></div>'
++'<div id="ttMsg" class="ttBox"></div>'
++'<div id="ttBtns">'+[0,1,2].map(i=>'<button type="button" data-m="'+i+'"><b>'+NM[i]+'</b>'+LB[i]+'</button>').join('')+'</div>';
+const PT=D.createElement('div');PT.id='ttPort';PT.textContent='端末を横持ちにしてください';
+for(const el of[S,R]){for(const t of['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','wheel'])el.addEventListener(t,e=>e.stopPropagation());D.body.appendChild(el);}
+D.body.appendChild(PT);D.body.classList.add('ttOn');
+const q=id=>D.getElementById(id);
+const clampZ=a=>Math.max(-25,Math.min(25,a));
+const rezero=()=>{if(TT.zv)tilt.off=clampZ(ttA(TLT3,...TT.zv));if(tilt.g)onMotion({accelerationIncludingGravity:tilt.g});};
+function setMode(m){TLT3=m;q('ttName').textContent=m?m+'：'+LB[m]:'今のまま';q('ttDesc').textContent=DS[m];q('ttPick').textContent='はじめの切れ方：'+(m?m+'（'+LB[m]+'）':'今のまま');
+ R.querySelectorAll('#ttBtns button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===m)));if(TT.on&&state==='race')rezero();}
+function msg(t,ms){q('ttMsg').textContent=t;TT.msgT=t&&ms?performance.now()+ms:0;}
+function go(){ /* 1回押すだけ：傾きの許可・全画面・走り出し */
+ TT.on=true;TT.snap=null;TT.zv=null;TT.slowT=0;TT.t0=performance.now();
+ autoStart=false;setAuto(false);chOn=null;dyOn=null;ssOn=false;modeSel=0;
+ wxSel=1;todSel=1;roadSurf=0;wearMode=0;dmgMode=0;crashMode=0;judgeOn=false;tlOn=false;
+ tiltOn=true;tiltStart();newEvent();startSession('ta');
+ S.hidden=true;R.hidden=false;
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(_){}}
+function back(){ /* 同じ角の並びの最初へ（速さがのった所の覚えを戻す） */
+ const p=player();if(!p)return;if(!TT.snap){go();return;}
+ rwGet(p,TT.snap.a,TT.snap.o);TT.slowT=0;TT.n++;}
+TT.ctl=c=>{if(state!=='race')return;const p=player();if(!p)return;const e=TT.kmh-p.u*3.6;c.accel=e>0;c.thr=Math.max(0,Math.min(1,.25+e/10));c.brake=e<-6;c.brk=c.brake?.25:0;c.drift=false;};
+q('ttGo').addEventListener('click',go);
+q('ttZero').addEventListener('click',()=>{if(!tilt.raw)return;TT.zv=tilt.raw.slice();rezero();msg('今の持ち方を「まっすぐ」にしました',1500);});
+q('ttHome').addEventListener('click',()=>{back();msg('道の最初へ戻りました',1200);});
+R.querySelectorAll('#ttBtns button').forEach(b=>b.addEventListener('click',()=>setMode(+b.dataset.m)));
+setMode(TLT3);
+let prevT=performance.now();
+(function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-prevT)/1000);prevT=now;
+ if(!TT.on)return;
+ if(state==='title'){TT.on=false;R.hidden=true;S.hidden=false;return;}
+ R.hidden=state==='paused';if(R.hidden)return;
+ if(TT.msgT&&now>TT.msgT)msg('');
+ const p=player();
+ if(tilt.raw){const[sx,sy,z]=tilt.raw;q('ttDeg').textContent=Math.round(Math.atan2(Math.abs(z),Math.hypot(sx,sy))*57.3)+'°';}
+ const st=Math.max(-1,Math.min(1,steerSm)),pc=Math.round(Math.abs(st)*100),f=q('ttFill');
+ f.style.left=(st<0?50+st*50:50)+'%';f.style.width=Math.abs(st)*50+'%';f.style.background=pc>=100?'#ff6a3d':'#3cd070';
+ q('ttVal').textContent=pc<1?'舵　まっすぐ':'舵　'+(st>0?'右へ ':'左へ ')+pc+'%';
+ if(state==='countdown'){if(tilt.raw)TT.zv=tilt.raw.slice();msg('いつもの持ち方で構えて（これが「まっすぐ」）　'+Math.max(1,Math.ceil(countdown)));TT.wasCd=1;}
+ else if(TT.wasCd){TT.wasCd=0;msg('');}
+ if(!tilt.ok&&now-TT.t0>2500)msg('傾きセンサーが読めません');
+ if(state!=='race'||!p)return;
+ const d=lapDist(p);
+ if(!TT.snap){if(d>=TT.s0+110&&d<TT.s1&&Math.abs(lateralAt(p.idx,p.x,p.z))<3&&p.u*3.6>TT.kmh-8){const a=[],o={};rwPut(p,a,o,rwList(p));TT.snap={a,o};}}
+ const h=heading(p.idx),off=Math.abs(lateralAt(p.idx,p.x,p.z))>WL[p.idx]+4,rv=Math.cos(p.h-h)<-.2;
+ TT.slowT=p.u*3.6<12&&now-TT.t0>12000?TT.slowT+dt:0;
+ if(off||rv||TT.slowT>2){back();msg('道を外れたので最初へ戻りました',1500);}
+ else if(d>=TT.s1){back();msg('もう一度、同じ角の並びです',1200);}
+})();
+}
 })();
 </script>
 <script>
