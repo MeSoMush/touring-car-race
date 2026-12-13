@@ -1298,6 +1298,41 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 @media (max-height:520px){#garHome{gap:4px}#garHome .u2card{min-height:0;padding:6px 10px}
 #garHome .u2list{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}#garHome .u2card>b{font-size:14px}#garHome .u2card>.u2s{font-size:11px;line-height:1.35;-webkit-line-clamp:1}
 #gtab0[data-u2show="drv"] #chars{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin}#gtab0[data-u2show="car"] #carSeg>button{flex-basis:104px!important}}
+
+/* 画面の確かめ tui（表示だけ） */
+/* ① ドライビング課題の画面に、隠すはずのドリフト専用の操作が出ていた（.row の display が hidden に勝つ） */
+#chFcRow[hidden]{display:none}
+/* ② 課題の一覧が1段ほどに潰れる：一覧の高さを確保し、入りきらない時は窓ごと送る。閉じるは下に残す */
+#chScreen .panel{overflow-y:auto}
+#chScreen .panel>#chList{min-height:min(38vh,240px)}
+#chScreen h2 small{display:block;margin:2px 0 0}
+#chScreen #chFcRow .btn{padding:4px 12px;font-size:13px;min-height:34px}
+#chScreen #chFcRow small{font-size:12px;line-height:1.35}
+#chScreen .panel>.row:last-child{position:sticky;bottom:0;background:rgb(15,17,21);padding:4px 0}
+/* ③ 下の帯のヒントが「…」で切れる（PC）：2行まで */
+@media (min-width:761px) and (min-height:521px){#tsTip{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25;font-size:12px;letter-spacing:0}}
+/* ④ スマホ横：ヒントは小さい字で3行まで（844幅の「…」切れ、667幅の4行で帯が高くなりメニューの下が隠れる）。流れの画面は帯の高さぶん下を空ける（「戻る」とヒントの重なり） */
+@media (max-height:520px){#tsTip{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:11px;line-height:1.2;letter-spacing:0}
+body.touch #flow{bottom:48px}}
+@media (max-width:760px) and (max-height:520px){.tsBot{padding-inline:10px;gap:8px}.tsBot>b{display:none}} /* 667幅は「TIPS」の札を省いて字の幅を作る */
+@media (max-width:760px) and (max-height:520px){#tsTip{font-size:10.5px}}
+@media (min-width:761px) and (max-width:1050px) and (min-height:521px){#tsTip{font-size:11px}}
+/* ⑤ 記録の「実績」の表が右へはみ出す（賞金・達成の列が画面の外） */
+#recScreen table.ach td{white-space:normal}#recScreen table.ach td:first-child,#recScreen table.ach td.t{white-space:nowrap}
+/* ⑥ ④レース設定の「スタンディング＋1周」が隣のボタンへはみ出す */
+@media (max-height:520px){#flPre .flRow .flI{min-width:max-content}}
+/* ⑦ ポーズの「▼ 下に…」の案内が表の字に重なる */
+@media (max-height:520px){#pzMore{background:rgb(15,17,21)}}
+
+/* ⑧ 車の情報の注と、高さの低い PC の画面での詰め */
+.giN{font-size:11px;line-height:1.3;color:var(--muted);margin-top:3px}
+@media (min-width:761px) and (min-height:521px) and (max-height:820px){#garInfo{top:calc(clamp(30px,6vh,52px) + 6px);bottom:calc(clamp(30px,6vh,52px) + 6px);gap:6px}#garInfo>div{padding:5px 10px}#garInfo .giG{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px 12px;margin-top:3px;font-size:12px;line-height:1.3}#garInfo .giG div{padding:0}#garInfo .giBar{margin-top:1px;font-size:12px;line-height:1.3}#garInfo .giH b{font-size:22px}}
+/* ⑨ FINAL LAP の帯が出ている間、助言か無線の札もある時は帯を小さく（スマホ横は上へも寄せる） */
+body:has(#coach:not([hidden])) #banner.fl,body:has(#radio:not([hidden])) #banner.fl{font-size:clamp(44px,8vw,96px)!important}
+@media (max-height:520px){body:has(#coach:not([hidden])) #banner.fl,body:has(#radio:not([hidden])) #banner.fl{top:17%;font-size:clamp(34px,7.5vw,62px)!important}}
+/* ⑧の続き：値は「…」で切らずに折り返す。縦 600px までの小さい PC の窓は、スマホ横と同じく RACE RULES の欄を出さない */
+@media (min-width:761px) and (min-height:521px){#garInfo .giG div{white-space:normal}#garInfo .giG em{text-align:right;text-overflow:clip}}
+@media (min-width:761px) and (min-height:521px) and (max-height:600px){#giBot{display:none}}
 </style>
 
 <div id="game"><canvas id="gl"></canvas></div>
@@ -1433,7 +1468,7 @@ body:not(.hidehint) .u2 .u2r .label:has(.hint)::after{content:' ⓘ';color:var(-
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.721.1</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.721.2</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -9740,7 +9775,7 @@ let bannerTimer=0,toastTimer=0;
 const tipTx=t=>isTouch?t.replace('（Rキー／スマホは右上のボタン）','（右上のボタン）').split('（Gキー）').join('（メニューの「燃料」）').replace('（Fキー）','').replace('ブレーキバランスはレース中も [ ] キーで動かせる。燃料が減ると重さが前へ寄るので、長いレースの後半は前へ1つが目安','ブレーキバランスはレース中もメニューの「BB」で動かせる。燃料が減ると重さが前へ寄るので、長いレースの後半は前へ1つが目安').replace('雨の日はブレーキバランスを [ ] キーで後ろへ','雨の日はブレーキバランスをメニューの「BB」で後ろへ'):t.split('Rキー').join(kTx('rew')).split('Gキー').join(kTx('fuel')).split('[ ] キー').join(kN1('bbR')+' '+kN1('bbF')+' '); /* キーの名前は割り当てに合わせる。… */
 const toastT2=t=>toast(t);
 function clearBanner(){const b=$('banner');b.textContent='';b.classList.remove('chq');} // 不具合報告：文字を消す時はチェッカーフラッグ（chq）も外す（外し忘れて、0-400m のスタートやリプレイで旗だけ出たままだった）
-function showBanner(t){const b=$('banner');b.textContent=t;b.style.fontSize='';{const W=innerWidth*.94;if(b.scrollWidth>W)b.style.fontSize=Math.floor(parseFloat(getComputedStyle(b).fontSize)*W/b.scrollWidth)+'px';} /* T946 幅に入らない時は字を縮める */b.classList.toggle('chq',t==='FINISH');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');bannerTimer=t==='GO!'?.9:2.2;}
+function showBanner(t){const b=$('banner');b.textContent=t;b.style.fontSize='';{const W=innerWidth*.94;if(b.scrollWidth>W)b.style.fontSize=Math.floor(parseFloat(getComputedStyle(b).fontSize)*W/b.scrollWidth)+'px';} /* T946 幅に入らない時は字を縮める */b.classList.toggle('chq',t==='FINISH');b.classList.toggle('fl',t==='FINAL LAP');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');bannerTimer=t==='GO!'?.9:2.2;}
 function toastPos(){const e=$('toast'),c=$('cstack');if(!e||!c)return;const hd=$('hud');if(hd&&hd.hidden){if(e.parentNode!==document.body){e._hm=[e.parentNode,e.nextSibling];document.body.appendChild(e);e.classList.add('toastM');e.style.translate=e.style.maxWidth=e.style.wordBreak='';}return;}if(e.parentNode===document.body){e.classList.remove('toastM');const m=e._hm;if(m&&m[0].isConnected)m[0].insertBefore(e,m[1]&&m[1].parentNode===m[0]?m[1]:null);else{const w=$('rwAsk');w.parentNode.insertBefore(e,w);}} /* T786 タイトル・GARAGE・結果は #hud ごと隠れるので、その間は body 直下の上の層へ出す */if(isTouch)return;const r=(state==='race'||state==='countdown'||state==='finished')&&!e.querySelector('.hint1');if(r){if(e.parentNode!==c){c.appendChild(e);msgPT=0;msgPK='';}}else if(e.parentNode===c){const w=$('rwAsk');w.parentNode.insertBefore(e,w);}} /* T607⑦ PC はレースの間だけトーストを知らせの列へ（スマホは前から列の中）。メニュー・初めての操作の案内は前の場所（画面の真ん中） */
 let toastLT='',toastLA=-9;function toast(t){$('toast').textContent=t;toastPos();toastFix();toastTimer=2;if(t&&(state==='race'||state==='countdown'||state==='finished')){const n=performance.now()/1000,q=String(t).replace(/[\d.]+/g,'#');if(q!==toastLT||n-toastLA>3){logAdd('テロップ',t);msgSnd('info');toastLA=n;}toastLT=q;}} /* T607⑤ レース中のトーストも時間と一緒にログへ（メモ3章の知らせの決まり）。… */
 /* T361 コースの向き：タイトル（GARAGE）で選ぶと保存して読み込み直す。… */
@@ -11726,10 +11761,10 @@ function updGarInfo(dt){giT-=dt;if(giT>0)return;giT=.2;recUi();tuneUi();tslUi();
   const acc=(carTop(ci)/84)*(1250/kg)*(fm?1.12:freeOn()?1:CPW[ccChoice]??1)/(1250/780*1.12); /* T837① */
   const top=`<div class="giH"><b>${carName(ci)}</b><span>${d.name}　No.${myNo(playerChoice)}　${ccName()}　${drvLabel(ci,setDrv)}</span></div>`
    +bar('<span title="'+(fm?'馬力と空気抵抗から計算した目安':'平らな試験場で走って測った目安。チューンのタブ・車種のカードの「約〇km/h」と同じ値')+'">最高速<small style="opacity:.7;font-size:.75em;white-space:nowrap">（目安）</small></span>',v/320,v+' km/h')+bar('加速',acc, /* T624 */['★★★','★★★★','★★★★★','★★★★','★★★★★','★★'][freeOn()?clsAt(carTop(curCar())):ccChoice])+bar('車重',kg/1500,kg+' kg')+(()=>{const t=(CARS[ci]&&CARS[ci].d)||'';if(!t||fm)return '';const k=t.indexOf('。');return '<p class="giD">'+(k>=0?t.slice(0,k+1):t)+'</p>';})() /* T624 */
-   +`<div class="giG">${it('空気抵抗',CAE[ci].cd<.99?'少なめ':CAE[ci].cd>1.01?'多め':'ふつう')+it('ダウンフォース',CAE[ci].df<.97?'少なめ':CAE[ci].df>1.03?'多め':'ふつう')+it('回りやすさ',layOf(ci)==='R'?'お尻が出やすい':h.iz<.9?'鋭い':h.iz>1.06?'おだやか':'ふつう')+it('ABS',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).abs:!ABSX.has(ci))?'なし（自分の手の運転はアシストの設定）':'あり') /* T825① */+it('TC',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).tc:!TCX.has(ci))?'なし（自分の手の運転はアシストの設定）':'あり')+it('ESC',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).esc:!ESCX.has(ci))?'なし（自分の手の運転は横滑り防止（ESC）の設定）':'あり')+it('スノーモード',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).esc:!ESCX.has(ci))?'なし':'あり（CPU は雪と氷で使う。自分は OPTIONS で）') /* T997 */ /* T825④ T797 TC と ESC を分けた（そろえたモードの GT3・GT4 は TC あり・ESC なし） */+(fm||!ENG[ci]?'':it('形式',ENG[ci].n))+(isEV(curCar())?it('変速','なし（1段）')+it('回生',RGN[setRG].n):it('エンジン',SETE[setE].n)+it('ターボの種類',engTb(curCar())?TKS[setK].n.replace('ターボ','')+(setIC?'':'・インタークーラーなし'):'なし（自然吸気）'))+it('ギア',SETG[setG].n)+it('ウイング',SETW[setW].n)+it('ブレーキ',SETB[setB].n)+it('タイヤ',TYRE[setT]+'・'+SETTW[setTW].n)+it('デフ',SETD[setDf].n)+it('スタビ',SETS[setS].n)+it('サス・車高',SETSU[setSU].n+'／'+SETRH[setRH].n)+it('空気圧',SETTP[setTP].n)+it('キャンバー','前 '+SETCB[setCF].n+'／後ろ '+SETCB[setCR].n)+it('冷却',SETC[setC].n+'／'+SETBC[setBC].n)+it('変速',(GRT[ci]&&!isEV(ci)?GRN[ci]+'・':'')+(manualMode?'手動':'自動'))}</div>`; /* T710 */
+   +`<div class="giG">${it('空気抵抗',CAE[ci].cd<.99?'少なめ':CAE[ci].cd>1.01?'多め':'ふつう')+it('ダウンフォース',CAE[ci].df<.97?'少なめ':CAE[ci].df>1.03?'多め':'ふつう')+it('回りやすさ',layOf(ci)==='R'?'お尻が出やすい':h.iz<.9?'鋭い':h.iz>1.06?'おだやか':'ふつう')+it('ABS',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).abs:!ABSX.has(ci))?'なし※':'あり') /* T825① */+it('TC',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).tc:!TCX.has(ci))?'なし※':'あり')+it('ESC',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).esc:!ESCX.has(ci))?'なし※':'あり')+it('スノーモード',!(ceqC(ci,ccChoice)?ceqC(ci,ccChoice).esc:!ESCX.has(ci))?'なし':'あり（CPU は雪と氷で使う。自分は OPTIONS で）') /* T997 */ /* T825④ T797 TC と ESC を分けた（そろえたモードの GT3・GT4 は TC あり・ESC なし） */+(fm||!ENG[ci]?'':it('形式',ENG[ci].n))+(isEV(curCar())?it('変速','なし（1段）')+it('回生',RGN[setRG].n):it('エンジン',SETE[setE].n)+it('ターボの種類',engTb(curCar())?TKS[setK].n.replace('ターボ','')+(setIC?'':'・インタークーラーなし'):'なし（自然吸気）'))+it('ギア',SETG[setG].n)+it('ウイング',SETW[setW].n)+it('ブレーキ',SETB[setB].n)+it('タイヤ',TYRE[setT]+'・'+SETTW[setTW].n)+it('デフ',SETD[setDf].n)+it('スタビ',SETS[setS].n)+it('サス・車高',SETSU[setSU].n+'／'+SETRH[setRH].n)+it('空気圧',SETTP[setTP].n)+it('キャンバー','前 '+SETCB[setCF].n+'／後ろ '+SETCB[setCR].n)+it('冷却',SETC[setC].n+'／'+SETBC[setBC].n)+it('変速',(GRT[ci]&&!isEV(ci)?GRN[ci]+'・':'')+(manualMode?'手動':'自動'))}</div>`; /* T710 */
   const on=x=>x?'あり':'なし';
   const bot=`<div class="giT">RACE RULES</div><div class="giG">${it('周回',lapsEff()+'周')+it('CPU',aiLabel())+it('アシスト',ASSIST[assistLv].name)+it('スタート位置',['最後尾','ランダム','予選','中団'][gridMode])+it('スタート',STMN[startMode]||'スタンディング')+it('選手権',cupSel===4?'カップ戦（4戦）':cupSel?cupSel+'戦':'なし')+it('時間帯',['朝焼け','昼','夕方','夜','おまかせ'][todSel]+(todSpd&&lapsEff()>=TDL?'（進む・'+['','ゆっくり','速い'][todSpd]+'）':''))+it('天気',['晴れ','くもり','雨','霧','変わる','おまかせ'][wxSel])+(roadSurf?it('路面',RSF[roadSurf].n):'')+it('混走',mixName())+it('タイヤ摩耗',['なし','標準','速い'][wearMode])+it('ダメージ',['なし','見た目だけ','性能にも影響'][dmgMode])+it('大破リタイア',on(crashMode))+it('ペナルティ',on(judgeOn))+it('SC・FCY',SCN[scMode])+it('赤旗',on(rfMode))+it('ピット速度',pitMan?'手動':'自動')+it('コース外',on(tlOn))+it('無線',RADN[radLv])}</div>`;
-  const key=top+bot;if(key===giKey)return;giKey=key;$('giTop').innerHTML=top;$('giBot').innerHTML=bot;}
+  const key=top+bot;if(key===giKey)return;giKey=key;$('giTop').innerHTML=top;if(top.includes('なし※'))$('giTop').insertAdjacentHTML('beforeend','<div class="giN">※車の装備が無い。自分の運転は ABS・TC＝アシスト、ESC＝横滑り防止の設定で決まる</div>');$('giBot').innerHTML=bot;}
 function titleStep(dt){
   if(attNeed&&titleMode==='attract')attractSetup();
   updateLine(null);
