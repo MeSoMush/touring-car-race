@@ -12841,152 +12841,212 @@ window.__bm={start:bmStart,abort:()=>bmk&&bmAbort('テスト'),get:()=>bmk,last:
 
 try{window.__boot&&(window.__boot.main=1);}catch(_){} /* T790 主のスクリプトが最後まで走った印（テストの作り直しの目印の手前に置く） */
 /* ===== 試し版 T1267 聞き比べのお膳立て ここから =====
-   広場（定常円の課題の場所）で、決まった操作をくり返して「前輪が鳴く場面」「後輪が鳴く場面」を作る。
-   走りの式には触れない（自分の車のハンドル・アクセル・ブレーキを代わりに入れるだけ）。?play=1 を付けると普通のゲーム */
+   広場（定常円の課題の場所）で、決まった操作をくり返して「前輪が滑る場面」「後輪が滑る場面」を作る。
+   走りの式には触れない（自分の車のハンドル・アクセル・ブレーキ・ギアを代わりに入れるだけ）。?play=1 を付けると普通のゲーム */
 if(window.__SQD&&PAD){(function(){
 const RAD=180/Math.PI;
-/* 場面：kind 0＝前輪（速さを少しずつ上げて輪を回る→前が逃げる→戻る）、1＝後輪（アクセルを少しずつ踏んで後ろを流す→戻る） */
+/* 前輪の操作（速さと滑り角を決めて輪を回る）と後輪の操作（アクセルで後ろを流す）の定数 */
+const FT=[2,6,2.5,3.5],RT=[2.5,6,2.5,3];
+const F=(R,v0,v1,tm)=>({R,v0,v1,q0:.3,q1:1.25,tm,T:FT});
+const Rr=(R,v0,v1,gear)=>({R,v0,v1,gear,q1:1.25,fm:.53,pk:1.5,ke:.45,kp:.5,ki:.6,kd:.08,T:RT});
+/* 場面。run＝くり返しで順に使う操作（[前輪], [後輪], [前輪・後輪を交互]） */
 const SC=[
- {id:'fr',b:'前輪の場面<small>舗装</small>',kind:0,srf:0,R:25,v0:40,v1:56,q0:.3,q1:1.25,tm:.7,T:[2,6,2.5,3.5]},
- {id:'fg',b:'前輪の場面<small>砂利</small>',kind:0,srf:1,R:25,v0:34,v1:46,q0:.3,q1:1.25,tm:.55,T:[2,6,2.5,3.5]},
- {id:'rr',b:'後輪の場面<small>舗装</small>',kind:1,srf:0,R:15,v0:30,v1:34,gear:0,q1:1.25,fm:.53,pk:1.5,ke:.45,kp:.5,ki:.6,kd:.08,T:[2.5,6,2.5,3]}
+ {id:'fr',b:'舗装・前輪<small>キュルキュルを聞く</small>',nm:'舗装',srf:0,car:8,run:[F(25,40,56,.7)],kinds:[0]},
+ {id:'rr',b:'舗装・後輪<small>後ろを流す</small>',nm:'舗装',srf:0,car:1,run:[Rr(15,30,34,0)],kinds:[1]},
+ {id:'gv',b:'砂利<small>前と後ろを交互</small>',nm:'砂利',srf:1,car:1,run:[F(25,34,46,.55),Rr(15,28,32,0)],kinds:[0,1]},
+ {id:'sn',b:'雪<small>前と後ろを交互</small>',nm:'雪',srf:2,car:8,run:[Object.assign(F(25,20,24,.2),{T:[2,5,1.5,3.5]}),Rr(18,20,25,0)],kinds:[0,1]}
 ];
-let on=false,sc=0,snew=true,solo=false,tc=0,cyc=0,pend=false,lastT=0,frRef=null,qr0=null,ti=0,heldF=-1e9,heldR=-1e9,uiT=0;
+const SNN=['今の音','新しい音','キュルキュル'],LVN=['今','強め','もっと強め'];
+let on=false,sc=0,snd=2,lv=1,solo=false,tc=0,cyc=0,loopN=0,pend=false,lastPh=0,frRef=null,redo=0,qr0=null,ti=0,heldF=-1e9,heldR=-1e9,uiT=0;
 const player_=()=>player();
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+const runOf=()=>{const S=SC[sc],i=loopN%S.run.length;return {P:S.run[i],kind:S.kinds[i]};};
+const cycLen=P=>P.T[0]+P.T[1]+P.T[2]+P.T[3];
 /* くり返しの中の位置：0 落ち着いて回る → 1 だんだん強く → 2 限界のまま → 3 戻る */
-function phase(S){const T=S.T;let t=tc;for(let i=0;i<4;i++){if(t<T[i])return [i,t/T[i]];t-=T[i];}return [0,0];}
-const cycLen=S=>S.T[0]+S.T[1]+S.T[2]+S.T[3];
-function centre(S){return S.kind?[PAD.x-.5*PAD.sp,PAD.z]:[PAD.x,PAD.z];}
+function phase(P){const T=P.T;let t=tc;for(let i=0;i<4;i++){if(t<T[i])return [i,t/T[i]];t-=T[i];}return [3,1];}
+function centre(kind){return kind?[PAD.x-.5*PAD.sp,PAD.z]:[PAD.x,PAD.z];}
 function drive(dt){
   const O={steer:0,accel:false,brake:false,drift:false,thr:0,brk:0},k=player_();
   if(!k||state!=='race')return O;
   if(pend){pend=false;restart();}
-  const S=SC[sc];tc+=dt;if(tc>=cycLen(S)){tc-=cycLen(S);cyc++;}
-  const [ph,q]=phase(S),c=centre(S),u=Math.abs(k.u),b=u>3?Math.atan2(k.vl,u):0,rx=k.x-c[0],rz=k.z-c[1],d=Math.hypot(rx,rz)||1,ux=rx/d,uz=rz/d,v=Math.hypot(k.vx,k.vz)||.01,pO=(k.vx*ux+k.vz*uz)/v;
+  tc+=dt;let {P,kind}=runOf();
+  if(tc>=cycLen(P)){tc-=cycLen(P);cyc++;loopN++;const prev=kind;({P,kind}=runOf());if(prev!==kind){const t=tc;restart();tc=t;}}
+  const [ph,q]=phase(P),c=centre(kind),u=Math.abs(k.u),b=u>3?Math.atan2(k.vl,u):0,rx=k.x-c[0],rz=k.z-c[1],d=Math.hypot(rx,rz)||1,ux=rx/d,uz=rz/d,v=Math.hypot(k.vx,k.vz)||.01;
   /* 左回り：輪の接線の向きに車を合わせ、外れた分だけ戻す */
-  let er=d-S.R;const dM=stMx(u,dmaxDiv(k));
-  let th=Math.atan2(ux,uz)+Math.PI/2; /* 左回りの接線の向き */
+  const er=d-P.R,dM=stMx(u,dmaxDiv(k)),th=Math.atan2(ux,uz)+Math.PI/2;
   let eh=th-Math.atan2(k.vx,k.vz);while(eh>Math.PI)eh-=2*Math.PI;while(eh<-Math.PI)eh+=2*Math.PI;
   if(v<2){eh=th-k.h;while(eh>Math.PI)eh-=2*Math.PI;while(eh<-Math.PI)eh+=2*Math.PI;}
-  const kl=k.kl||KL,d0=Math.atan2(k.vl+(k.ka||KA)*k.r,Math.max(u,1));
+  const kl=k.kl||KL,d0=Math.atan2(k.vl+(k.ka||KA)*k.r,Math.max(u,1)),path=Math.atan(kl/P.R)+.55*eh+.022*Math.max(-8,Math.min(8,er));
   let vt,dl,thr,brk=0;
-  if(S.gear!=null){k.manual=true;manualMode=1;k.gear=S.gear;}else manualMode=0;
-  if(!S.kind){ /* 前輪：速さはほぼ保ち、前輪の滑り角だけを少しずつ増やす（q＝前の滑り角÷限界の角 を S.q0 → S.q1） */
+  if(P.gear!=null){manualMode=1;k.manual=true;k.gear=P.gear;}else{manualMode=0;k.manual=false;}
+  if(!kind){ /* 前輪：速さはほぼ保ち、前輪の滑り角だけを少しずつ増やす（q＝前の滑り角÷限界の角） */
     const g=ph===0?0:ph===1?q:ph===2?1:1-smooth(q*1.8),ap=k.apk||.155;
-    vt=(S.v0+(S.v1-S.v0)*(ph===3?1-smooth(q):ph===0?q*.3:1))/3.6;
-    const path=Math.atan(kl/S.R)+.55*eh+.022*Math.max(-8,Math.min(8,er));
-    const push=d0+ap*(S.q0+(S.q1-S.q0)*g);
+    vt=(P.v0+(P.v1-P.v0)*(ph===3?1-smooth(q):ph===0?q*.3:1))/3.6;
     const w=ph===1?smooth(q*5):ph===2?1:ph===3?1-smooth(q*1.8):0; /* 輪を追う舵 ↔ 滑り角を決めて切る舵 */
-    dl=path+(push-path)*w;
-    const ev=vt-u;
-    thr=Math.max(0,Math.min(S.tm,.22+.22*ev));
+    dl=path+(d0+ap*(P.q0+(P.q1-P.q0)*g)-path)*w;
+    const ev=vt-u;thr=Math.max(0,Math.min(P.tm,.22+.22*ev));
+    if((k.slipR||0)/pkA(TRC,TRB)>.85){thr=Math.min(thr,.05);if(Math.abs(b)>.25)dl=d0;} /* 後ろまで滑り出したら抜いて立て直す */
     if(ph===3&&ev<-2){thr=.05;brk=Math.min(.25,-.05*ev);}
-  }else{ /* 後輪：後ろの滑り角の目標（q）を上げ下げして、アクセルで追う。前輪は進む向きのすぐ近くに保つ（前は鳴かせない） */
+  }else{ /* 後輪：後ろの滑り角の目標を上げ下げして、アクセルで追う。前輪は進む向きのすぐ近くに保つ（前は鳴かせない） */
     const g=ph===0?0:ph===1?smooth(q):ph===2?1:1-smooth(q*1.6),ap=k.apk||.155,sm=-b*RAD,qr=(k.slipR||0)/pkA(TRC,TRB),dq=(qr-(qr0??qr))/Math.max(dt,.001);qr0=qr;
-    vt=(S.v0+(S.v1-S.v0)*g)/3.6;
-    const tq=.2+(S.q1-.2)*g,e=tq-qr-S.kd*dq;
-    const path=Math.atan(kl/S.R)+.55*eh+.022*Math.max(-8,Math.min(8,er)),pf=(path-d0)/ap; /* pf＝輪を追うのに要る前の滑り（q） */
-    const ff=Math.max(-S.fm,Math.min(S.fm,g>0?S.pk*pf+S.ke*e:pf));
+    vt=(P.v0+(P.v1-P.v0)*g)/3.6;
+    const e=.2+(P.q1-.2)*g-qr-P.kd*dq,pf=(path-d0)/ap,ff=Math.max(-P.fm,Math.min(P.fm,g>0?P.pk*pf+P.ke*e:pf));
     dl=g>0||sm>4?d0+ap*ff:path;
-    if(g>0){ti=Math.max(-.2,Math.min(.7,ti+S.ki*e*dt));thr=Math.max(0,Math.min(1,.25+ti+S.kp*e));if(qr>S.q1+.5)thr=0;}
+    if(g>0){ti=Math.max(-.2,Math.min(.7,ti+P.ki*e*dt));thr=Math.max(0,Math.min(1,.25+ti+P.kp*e));if(qr>P.q1+.5)thr=0;if(P.vm&&u*3.6>P.vm)thr=Math.min(thr,P.vt||.35);}
     else{ti=0;thr=Math.max(0,Math.min(.5,.2+.15*(vt-u)));if(sm>4)thr=.12;}
   }
   dl=Math.max(-SLK,Math.min(SLK,dl));
   O.steer=Math.max(-1,Math.min(1,stI(k,dl,dM,b)));O.thr=thr;O.accel=thr>.02;O.brk=brk;O.brake=brk>.01;
   /* 広場から出そう・回ってしまった時は、場面の頭へ置き直す */
-  if(Math.abs(k.x-PAD.x)>PAD.w/2-3||Math.abs(k.z-PAD.z)>PAD.d/2-3||Math.abs(b)*RAD>75)restart();
+  if(Math.abs(k.x-PAD.x)>PAD.w/2-3||Math.abs(k.z-PAD.z)>PAD.d/2-3||(u>3&&Math.abs(Math.atan2(k.vl,k.u))*RAD>75))restart(); /* 回ってしまった・後ろ向き */
   return O;
 }
 /* 場面の頭：輪の上に、接線の向きで、初めの速さで置く */
-function restart(){const k=player_(),S=SC[sc];if(!k||!S)return;const c=centre(S);
-  k.x=c[0];k.z=c[1]+S.R;k.h=Math.PI/2;k.u=S.v0/3.6;k.vl=0;k.r=k.u/S.R;k.delta=Math.atan((k.kl||KL)/S.R);syncWorld(k);qr0=null;ti=0;tc=0;cyc++;}
+function restart(){const k=player_();if(!k)return;const {P,kind}=runOf(),c=centre(kind);
+  k.x=c[0];k.z=c[1]+P.R;k.h=Math.PI/2;k.u=P.v0/3.6;k.vl=0;k.r=k.u/P.R;k.delta=Math.atan((k.kl||KL)/P.R);syncWorld(k);qr0=null;ti=0;tc=0;cyc++;}
 /* 場面を読み込む（路面を変える時はレースを作り直す） */
-function load(i){sc=i;const S=SC[i];heldF=heldR=-1e9;
-  if(!S.C){S.C={n:'聞き比べ '+S.id,d:'',s0:30,o:{roadSurf:S.srf,myCar:S.kind?1:8},pad:{q:[[S.kind?0:1,1]],tl:1e9},g:[1,2,3]};CH.push(S.C);}
+function load(i){sc=i;const S=SC[i];heldF=heldR=-1e9;loopN=0;
+  if(!S.C){S.C={n:'聞き比べ '+S.id,d:'',s0:30,o:{roadSurf:S.srf,myCar:S.car},pad:{q:[[0,1]],tl:1e9},g:[1,2,3]};CH.push(S.C);}
   if(frRef)stv(frRef.g.gain,0,ac.currentTime,.02);
   chGo(CH.indexOf(S.C));countdown=.02;cdHold=0;pend=true;tc=0;cyc=0;
-  if(squeal&&frSq)frRef=frSq;apply();setCam(0);mark();}
-/* 今の音／新しい音 */
+  if(squeal&&frSq)frRef=frSq;sxInit();apply();setCam(0);mark();}
+/* 今の音／新しい音・キュルキュル（どちらも旗 SQFR 入り） */
 function apply(){if(frSq)frRef=frSq;if(!frRef)return;
-  SQFR=snew?1:0;if(snew)frSq=frRef;else{frSq=null;stv(frRef.g.gain,0,ac.currentTime,.03);}}
-function engineOnly(){if(!sndPO)return;try{sndPO.disconnect();if(!solo)sndPO.connect(master);}catch(_){}}
+  SQFR=snd?1:0;if(snd)frSq=frRef;else{frSq=null;stv(frRef.g.gain,0,ac.currentTime,.03);}}
+function engineOnly(){if(!X)return;try{X.eb.disconnect();if(!solo)X.eb.connect(master);}catch(_){}}
+/* ---------- 音（T1267 の2回目：実機で「エンジン音で聞こえない・地味」「舗装はキュルキュル、砂利はザザー、雪はこもったザザー」） ----------
+   音だけ（走りの値は読むだけ・乱数は引かない＝雑音は今ある1本）。強さは 0 今・1 強め・2 もっと強め（新しい音・キュルキュルに効く）。
+   新しい音＝前の試し版の鳴きを bf（前）・br（後ろ）倍。キュルキュル＝音程のある鳴き（大きさ ky）。ゆるい路面はどちらもザザー（大きさ zz、雪は低い所だけ）。
+   duck 鳴いている間のエンジンの倍率／dip エンジンの 1.6kHz あたりを削る量（dB） */
+/*SQX-BEGIN*/
+const SX=[
+ {bf:1, br:1,ky:.07,zz:.11,duck:1, dip:0},
+ {bf:4, br:3,ky:.17,zz:.26,duck:.7, dip:5},
+ {bf:10,br:7,ky:.36,zz:.55,duck:.45,dip:9}];
+const SXOLD={bf:1,br:1,ky:0,zz:0,duck:1,dip:0};
+let X=null,sxNow={kf:0,kr:0,zz:0,f:0,fr:0,duck:1,dip:0};
+function sxInit(){if(X||!ac||!sndPO||!squeal||!frRef)return;
+  const G=v=>{const g=ac.createGain();g.gain.value=v;return g;},O=(t,f)=>{const o=ac.createOscillator();o.type=t;o.frequency.value=f;o.start();return o;},
+    Bq=(t,f,Q,db)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=Q;if(db!=null)b.gain.value=db;return b;},chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);};
+  X={eb:G(1),tb:G(1),bf:G(1),br:G(1),dip:Bq('peaking',1600,.6,0)};
+  /* エンジン → 谷 → エンジンの束 → 全体／タイヤ → タイヤの束 → 全体 */
+  sndPO.disconnect();chain(sndPO,X.dip,X.eb,master);X.tb.connect(master);
+  frRef.g.disconnect();chain(frRef.g,X.bf,X.tb);squeal.g.disconnect();chain(squeal.g,X.br,X.tb);
+  const nb=noiseBuf(),N=off=>{const n=ac.createBufferSource();n.buffer=nb;n.loop=true;n.start(0,off);return n;};
+  /* キュルキュル：音程のある鳴き（のこぎり波＋1オクターブ上）。
+     「キュルッ」＝下から上へすべり上がって戻る波で音程を揺らす。細かい震え＝毎秒40回前後の大きさの揺れ。ゴムのざらつきを少し */
+  const voice=off=>{const a=O('sawtooth',1000),b=O('triangle',2010),bg=G(.7),mix=G(1),pk=Bq('peaking',2400,2,10),hp=Bq('highpass',700,.7),lp=Bq('lowpass',6500,.5),
+      am=G(.8),tr=O('sine',40),td=G(.2),cam=G(.85),ch=O('sawtooth',8),cl=Bq('lowpass',45,.5),cd=G(40),ca=G(.15),g=G(0),nz=N(off),nf=Bq('bandpass',2000,9),ng=G(1.2);
+    chain(a,mix);chain(b,bg,mix);chain(nz,nf,ng,mix);chain(mix,hp,pk,lp,am,cam,g,X.tb);chain(tr,td);td.connect(am.gain);
+    chain(ch,cl);cl.connect(cd);cd.connect(a.detune);cd.connect(b.detune);cl.connect(ca);ca.connect(cam.gain);
+    return{a,b,pk,nf,am,tr,td,ch,cd,ca,cam,g};};
+  X.vf=voice(.13);X.vr=voice(.37);
+  /* ザザー：雑音を広い帯で。ゆっくりした不規則なむら（雑音で大きさを揺らす）。砂利は明るく、雪は低い所だけ（こもった音） */
+  {const n=N(.55),hp=Bq('highpass',350,.6),lp=Bq('lowpass',4500,.6),pk=Bq('peaking',1700,.8,5),am=G(1),mn=N(.81),ml=Bq('lowpass',11,.5),md=G(14),g=G(0);
+    chain(n,hp,pk,lp,am,g,X.tb);chain(mn,ml,md);md.connect(am.gain);X.z={hp,lp,pk,md,g};}}
+function sxStep(){if(!X)return;const k=player_(),S=SC[sc],P=snd?SX[lv]:SXOLD,t0=ac.currentTime,run=!!k&&state==='race'&&Math.abs(k.u)>3,loose=!!S.srf,snow=S.srf===2;
+  const c=x=>Math.max(0,Math.min(1,x)),set=(p,v,tm)=>stv(p,v,t0,tm||.04),vk=vwLv().k/.55,py=snd===2&&!loose;
+  const qf=run?fsQ(k):0,qr=run?Math.min(3,(k.slipR||0)/pkA(TRC,TRB)):0;
+  const tf=c((qf-FSQ0)/(1-FSQ0)),of=c((qf-.97)/.1),r0=loose?FSQ0:.5,tr=c((qr-r0)/(1-r0)),or=c((qr-1)/.12);
+  const V=(v,amp,f,t,o,rate)=>{set(v.g.gain,amp,.03);set(v.a.frequency,f,.05);set(v.b.frequency,f*2.01,.05);set(v.pk.frequency,f*2.2,.06);set(v.nf.frequency,f*2,.06);
+    set(v.cd.gain,50*t+240*o,.06);set(v.ca.gain,.08*t+.34*o,.06);set(v.cam.gain,1-(.08*t+.34*o),.06);set(v.ch.frequency,rate+3.5*o,.1);
+    set(v.td.gain,.14+.2*o,.06);set(v.am.gain,.86-.2*o,.06);set(v.tr.frequency,44-8*o,.1);};
+  const ff=1000+300*tf,fr=1150+300*tr,kf=py?P.ky*Math.pow(tf,.7)*(1+.45*of)*vk:0,kr=py?P.ky*Math.pow(tr,.7)*(1+.45*or)*vk:0;
+  V(X.vf,kf,ff,tf,of,7);V(X.vr,kr,fr,tr,or,6);
+  /* ザザー（ゆるい路面の新しい音・キュルキュル）：前と後ろの滑りの大きい方 */
+  const s=Math.max(tf,tr),o=Math.max(of,or),zz=loose&&snd?P.zz*Math.pow(s,.7)*(1+.35*o)*vk*(snow?1.25:1):0,sp=k?Math.min(1,Math.abs(k.u)/22):0;
+  set(X.z.g.gain,zz,.05);set(X.z.hp.frequency,snow?90:350,.1);set(X.z.lp.frequency,snow?650+250*sp-80*o:2800+700*sp-600*o,.08);set(X.z.pk.frequency,snow?320:1700-500*o,.1);set(X.z.pk.gain,snow?7:5,.1);set(X.z.md.gain,snow?8:14+8*o,.1);
+  /* 今ある鳴き：新しい音は倍にする。キュルキュル・ゆるい路面では使わない */
+  set(X.bf.gain,snd===0?1:loose||py?0:P.bf,.04);set(X.br.gain,snd===0?1:loose||py?0:P.br,.04);
+  /* 住み分け：鳴いている間だけエンジンを下げ、鳴きの帯を少し空ける */
+  const sd=c(Math.max((qf-.6)/.3,(qr-.55)/.35)),dk=1-(1-P.duck)*sd,dp=P.dip*sd;
+  set(X.eb.gain,dk,.09);set(X.dip.gain,-dp,.09);
+  if(engLow&&engLow.on&&!engLow._sx){try{for(const n of[engLow.g,engLow.p,engLow.h]){n.disconnect();n.connect(X.dip);}engLow._sx=1;}catch(_){}}else if(engLow&&!engLow.on)engLow._sx=0;
+  sxNow={kf,kr,zz,f:ff,fr,duck:dk,dip:dp,tf,tr};}
+/*SQX-END*/
 /* ---------- 画面 ---------- */
 const css=document.createElement('style');
 css.textContent=`
 body.sqd>*:not(#game):not(#sqd):not(script):not(style){display:none!important}
 #sqd{position:fixed;inset:0;z-index:99999;color:#f2f3f5;font:14px/1.35 system-ui,'Yu Gothic UI',sans-serif;pointer-events:none}
-#sqd button{pointer-events:auto;font:700 14px/1.2 system-ui,'Yu Gothic UI',sans-serif;color:#dfe3ea;background:#1b1f27;border:2px solid #3a414e;border-radius:8px;padding:6px 10px;min-height:44px;cursor:pointer;touch-action:manipulation}
-#sqd button small{display:block;font-weight:400;font-size:11px;color:#aab1bd}
+#sqd button{pointer-events:auto;font:700 14px/1.2 system-ui,'Yu Gothic UI',sans-serif;color:#dfe3ea;background:#1b1f27;border:2px solid #3a414e;border-radius:8px;padding:4px 9px;min-height:42px;cursor:pointer;touch-action:manipulation}
+#sqd button small{display:block;font-weight:400;font-size:10px;color:#aab1bd;white-space:nowrap}
 #sqd button[aria-pressed="true"]{background:#ffd23f;border-color:#ffd23f;color:#111}
 #sqd button[aria-pressed="true"] small{color:#3a3000}
-#sqdTop{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:stretch}
-.sqdG{display:flex;gap:6px;align-items:stretch}
-#sqdSnd button{min-width:104px;font-size:16px}
-#sqdBot{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(10,12,16,.88);border:1px solid #333a46;border-radius:10px;padding:8px 10px}
-#sqdHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:4px}
+#sqdTop{position:absolute;left:6px;right:6px;top:6px;display:flex;flex-direction:column;gap:6px}
+.sqdRow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:stretch}
+.sqdG{display:flex;gap:5px;align-items:center}
+.sqdG>span{font-weight:800;font-size:12px;background:rgba(10,12,16,.85);border-radius:6px;padding:4px 6px;white-space:nowrap}
+#sqdSnd button{min-width:92px;font-size:15px}
+#sqdLv button{min-width:64px;font-size:15px}
+#sqdLv.off button{opacity:.5}
+#sqdBot{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(10,12,16,.88);border:1px solid #333a46;border-radius:10px;padding:6px 10px}
+#sqdHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:2px}
 #sqdNow{font-weight:800;color:#ffd23f}
-.sqdR{display:grid;grid-template-columns:44px minmax(90px,1fr) 128px 92px;gap:8px;align-items:center;margin-top:5px}
+.sqdR{display:grid;grid-template-columns:44px minmax(90px,1fr) 100px 104px;gap:8px;align-items:center;margin-top:3px}
 .sqdR>b{font-size:14px}
-.sqdBar{position:relative;height:14px;background:#232833;border-radius:4px;margin:3px 0}
-.sqdBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#4cc36b}
+.sqdBar{position:relative;height:12px;background:#232833;border-radius:4px;margin:3px 0}
+.sqdBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#4cc36b;border-radius:4px}
 .sqdBar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 0 1px #000}
 .sqdBar u.o{width:0;box-shadow:none;background:none;border-left:3px dashed #38a8ff}
 .sqdSt{font-weight:700;white-space:nowrap}
 .sqdOn{font-size:12px;text-align:center;border-radius:5px;padding:2px 0;background:#232833;color:#7f8794;white-space:nowrap}
 .sqdOn.y{background:#ff7a2f;color:#111;font-weight:800}
-#sqdKey{font-size:11px;color:#aab1bd;margin-top:5px}
-#sqdStart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.94);pointer-events:auto;padding:12px;overflow:auto}
-#sqdStart>div{max-width:560px;text-align:center;margin:auto}
+#sqdKey{font-size:11px;color:#aab1bd;margin-top:3px}
+#sqdStart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.96);pointer-events:auto;padding:12px;overflow:auto}
+#sqdStart>div{max-width:580px;text-align:center;margin:auto}
 #sqdStart h1{font-size:19px;margin:0 0 8px}
 #sqdStart p{margin:0 0 10px;color:#c3c9d3;font-size:13px;text-align:left}
 #sqd #sqdGo{font-size:19px;background:#ffd23f;border-color:#ffd23f;color:#111;padding:12px 26px;min-height:56px}
 #sqdStart a{display:inline-block;margin-top:10px;color:#8ec5ff;font-size:12px}
 #sqd [hidden]{display:none!important}
-@media (orientation:portrait){.sqdR{grid-template-columns:40px 1fr 92px}.sqdR .sqdBar{grid-column:1/-1;order:9}.sqdSt{font-size:13px}}
-@media (max-height:420px){#sqd{font-size:13px}.sqdR{margin-top:3px}.sqdBar{height:11px}#sqdBot{padding:5px 10px}#sqdKey{margin-top:3px}}
+@media (orientation:portrait){.sqdR{grid-template-columns:40px 1fr 104px}.sqdR .sqdBar{grid-column:1/-1;order:9}.sqdSt{font-size:13px}}
+@media (max-height:420px){#sqd{font-size:13px}.sqdBar{height:10px}#sqdBot{padding:4px 10px}#sqdKey{margin-top:2px;font-size:10px}#sqd button{min-height:40px}}
 `;
 document.head.appendChild(css);
 const el=document.createElement('div');el.id='sqd';
+const btns=a=>a.map((t,i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');
 el.innerHTML=`
 <div id="sqdTop" hidden>
- <div class="sqdG" id="sqdSnd"><button type="button" data-v="0">今の音</button><button type="button" data-v="1">新しい音</button></div>
- <div class="sqdG" id="sqdScn">${SC.map((s,i)=>`<button type="button" data-v="${i}">${s.b}</button>`).join('')}</div>
- <div class="sqdG"><button type="button" id="sqdSolo" aria-pressed="false">エンジン音<br>を消す</button></div>
+ <div class="sqdRow"><div class="sqdG" id="sqdSnd">${btns(SNN)}</div><div class="sqdG" id="sqdLv"><span>強さ</span>${btns(LVN)}</div></div>
+ <div class="sqdRow"><div class="sqdG" id="sqdScn">${btns(SC.map(s=>s.b))}</div><div class="sqdG"><button type="button" id="sqdSolo" aria-pressed="false">エンジン音<br>を消す</button></div></div>
 </div>
 <div id="sqdBot" hidden>
  <div id="sqdHead"><span id="sqdNow"></span><span id="sqdPh"></span></div>
- ${['前輪','後輪'].map((n,i)=>`<div class="sqdR"><b>${n}</b><div class="sqdBar"><i id="sqdI${i}"></i><u class="o" id="sqdO${i}"></u><u id="sqdS${i}"></u><u style="left:${100/1.5}%;width:3px;background:#ff5a4e"></u></div><span class="sqdSt" id="sqdT${i}"></span><span class="sqdOn" id="sqdA${i}"></span></div>`).join('')}
- <div id="sqdKey">帯＝タイヤの滑り具合。<b style="color:#ff5a4e">赤い線</b>＝限界。<b>白い線</b>＝新しい音の鳴り始め。<b style="color:#8ec5ff">青い点線</b>＝今の音の鳴り始め（舗装）</div>
+ ${['前輪','後輪'].map((n,i)=>`<div class="sqdR"><b>${n}</b><div class="sqdBar"><i id="sqdI${i}"></i><u class="o" id="sqdO${i}"></u><u id="sqdS${i}"></u><u style="left:${100/1.5}%;width:4px;background:#ff5a4e"></u></div><span class="sqdSt" id="sqdT${i}"></span><span class="sqdOn" id="sqdA${i}"></span></div>`).join('')}
+ <div id="sqdKey">帯＝タイヤの滑り具合。<b style="color:#ff5a4e">赤い線</b>＝限界。<b>白い線</b>＝新しい音・キュルキュルの鳴り始め。<b style="color:#8ec5ff">青い点線</b>＝今の音の鳴り始め</div>
 </div>
 <div id="sqdStart"><div>
- <h1>タイヤの鳴きの聞き比べ</h1>
- <p>広場で車がひとりでに走り、<b>前輪が鳴く場面</b>と<b>後輪が鳴く場面</b>をくり返します。走りながら上のボタンで<b>今の音</b>と<b>新しい音</b>を切り替えて、聞き比べてください。<br>聞きたいのは2つ：<b>大きさ</b>はちょうどよいか／<b>鳴り始め</b>は早いか遅いか。</p>
+ <h1>タイヤの音の聞き比べ</h1>
+ <p>広場で車がひとりでに滑る場面をくり返します。上のボタンで<b>音色</b>（今の音／新しい音／キュルキュル）と<b>強さ</b>（今／強め／もっと強め）、<b>場面</b>（舗装の前輪・後輪／砂利／雪）を切り替えてください。<br>聞きたいのは：どの音色と強さがよいか／鳴り始めは早いか遅いか。</p>
  <button type="button" id="sqdGo">▶ 押して聞き比べを始める</button><br>
- <a id="sqdPlay" href="?play=1&sqfr=1">自分で運転して聞く（普通のゲーム・新しい音）</a>
+ <a href="?play=1&sqfr=1">自分で運転して聞く（普通のゲーム・前の試し版の音）</a>
 </div></div>`;
 document.body.appendChild(el);
 const $q=s=>el.querySelector(s);
-function mark(){for(const b of el.querySelectorAll('#sqdSnd button'))b.setAttribute('aria-pressed',String(+b.dataset.v===(snew?1:0)));
-  for(const b of el.querySelectorAll('#sqdScn button'))b.setAttribute('aria-pressed',String(+b.dataset.v===sc));
+function mark(){const P=(s,v)=>{for(const b of el.querySelectorAll(s+' button'))b.setAttribute('aria-pressed',String(+b.dataset.v===v));};
+  P('#sqdSnd',snd);P('#sqdScn',sc);P('#sqdLv',snd?lv:-1);$q('#sqdLv').classList.toggle('off',!snd);
   $q('#sqdSolo').setAttribute('aria-pressed',String(solo));ui(true);}
-function ui(force){const t=performance.now();if(!force&&t-uiT<80)return;uiT=t;const k=player_();if(!on||!k)return;const S=SC[sc],loose=!!S.srf;
+function ui(force){const t=performance.now();if(!force&&t-uiT<80)return;uiT=t;const k=player_();if(!on||!k)return;const S=SC[sc],loose=!!S.srf,{P,kind}=runOf();
   const running=state==='race';
-  const qf=running?fsQ(k):0,qr=running&&Math.abs(k.u)>5?Math.min(2,(k.slipR||0)/pkA(TRC,TRB)):0;
-  const sg=squeal&&squeal.g.gain._v||0,fg=snew&&frRef&&fsNow?frRef.g.gain._v||0:0,H=sndHP();
+  const qf=running?fsQ(k):0,qr=running&&Math.abs(k.u)>3?Math.min(2,(k.slipR||0)/pkA(TRC,TRB)):0;
+  const sg=squeal&&squeal.g.gain._v||0,H=sndHP();
   let af,ar;
-  if(snew){af=fg>.004;ar=sg>.004;}else{af=sg>.004&&(k.slipF||0)>H.sf;ar=sg>.004&&((k.slipR||0)>H.sr||!!k.wheelspin);}
+  if(!snd){af=!loose&&sg>.004&&(k.slipF||0)>H.sf;ar=!loose&&sg>.004&&((k.slipR||0)>H.sr||!!k.wheelspin);}
+  else if(loose){af=sxNow.zz>.02&&sxNow.tf>.05;ar=sxNow.zz>.02&&sxNow.tr>.05;}
+  else if(snd===2){af=sxNow.kf>.012;ar=sxNow.kr>.012;}
+  else{af=(frRef&&fsNow?frRef.g.gain._v||0:0)>.004;ar=sg>.004;}
   if(af)heldF=t;if(ar)heldR=t;af=t-heldF<180;ar=t-heldR<180;
-  const apk=k.apk||.155,onsF=snew?FSQ0:null,oldF=loose?null:H.sf/apk,oldR=loose?null:H.sr/pkA(TRC,TRB),newR=loose?null:H.sr/pkA(TRC,TRB);
-  const put=(i,q,ons,old,a,txt)=>{$q('#sqdI'+i).style.width=Math.min(100,q/1.5*100)+'%';
+  const apk=k.apk||.155,pk=pkA(TRC,TRB),say=!snd&&loose?'地面の音だけ':'';
+  const put=(i,q,ons,old,a)=>{$q('#sqdI'+i).style.width=Math.min(100,q/1.5*100)+'%';
     $q('#sqdI'+i).style.background=q>=1?'#ff5a4e':q>=FSQ0?'#ffd23f':'#4cc36b';
     const s=$q('#sqdS'+i),o=$q('#sqdO'+i);s.hidden=ons==null;if(ons!=null)s.style.left=ons/1.5*100+'%';o.hidden=old==null;if(old!=null)o.style.left=old/1.5*100+'%';
     const T=$q('#sqdT'+i);T.textContent=q>=1?'限界を超えた':q>=FSQ0?'限界に近い':'余裕あり';T.style.color=q>=1?'#ff8a80':q>=FSQ0?'#ffd23f':'#7fdc98';
-    const A=$q('#sqdA'+i);A.textContent=txt||(a?'♪ 鳴っている':'静か');A.classList.toggle('y',!!a&&!txt);};
-  put(0,qf,snew?onsF:null,snew?null:oldF,af,!snew&&loose?'砂利は無音':'');
-  put(1,qr,snew?newR:null,snew?null:oldR,ar,loose?'砂利は無音':'');
-  $q('#sqdNow').textContent=(snew?'新しい音':'今の音')+'・'+(S.kind?'後輪':'前輪')+'の場面（'+(loose?'砂利':'舗装')+'）・時速'+Math.round(Math.abs(k.u)*3.6)+'km';
-  const ph=running?phase(S)[0]:0;$q('#sqdPh').textContent=!running?'準備中…':['落ち着いて回っています',S.kind?'アクセルを足して後ろを流し始めます':'少しずつ速くします',S.kind?'後ろを流したまま':'限界の先で回っています','戻しています'][ph];
+    const A=$q('#sqdA'+i);A.textContent=say||(a?(loose?'♪ ザザー':'♪ 鳴っている'):'静か');A.classList.toggle('y',!!a&&!say);};
+  put(0,qf,snd?FSQ0:null,!snd&&!loose?H.sf/apk:null,af);
+  put(1,qr,snd?(loose?FSQ0:.5):null,!snd&&!loose?H.sr/pk:null,ar);
+  $q('#sqdNow').textContent=SNN[snd]+(snd?'（'+LVN[lv]+'）':'')+'・'+S.nm+'・'+(kind?'後輪':'前輪')+'を滑らせる・時速'+Math.round(Math.abs(k.u)*3.6)+'km';
+  const ph=running?phase(P)[0]:0;$q('#sqdPh').textContent=!running?'準備中…':['落ち着いて回っています',kind?'後ろを流し始めます':'前を滑らせ始めます',kind?'後ろを流したまま':'限界の先で回っています','戻しています'][ph];
 }
 function begin(){if(on)return;on=true;
   muted=false;radioOn=false;radLv=3;bgmOn=false;SQFR=1;
@@ -12997,17 +13057,19 @@ function begin(){if(on)return;on=true;
   load(0);}
 function noiseBuf(){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=__VR()*2-1;return b;}
 $q('#sqdGo').addEventListener('click',begin);
-$q('#sqdSnd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snew=b.dataset.v==='1';apply();mark();});
-$q('#sqdScn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===sc)return;load(+b.dataset.v);});
+const pick=(id,f)=>$q(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(+b.dataset.v);});
+pick('#sqdSnd',v=>{snd=v;apply();mark();});
+pick('#sqdLv',v=>{lv=v;if(!snd){snd=2;apply();}mark();}); /* 強さは新しい音・キュルキュルに効く（今の音の時に押すとキュルキュルへ） */
+pick('#sqdScn',v=>{if(v!==sc)load(v);});
 $q('#sqdSolo').addEventListener('click',()=>{solo=!solo;engineOnly();mark();});
 /* 本体の差し替え（このお膳立ての間だけ） */
 saveSettings=function(){};
 const pc0=playerControl;playerControl=function(dt){return on?drive(dt):pc0(dt);};
 chStep=function(){};chGoalUi=function(){};
-const ue0=updateEngine;updateEngine=function(){ue0();if(on){if(state==='paused'&&!document.hidden)resume(); /* ほかの画面から戻ったら続きから */ui();}};
-window.__sqd={st:()=>{const k=player_();return {on,sc,snew,solo,state,tc,cyc,SQFR,fr:!!frSq,surf:k&&k.surf,rsi:k&&RSI[k.idx],x:k&&k.x-PAD.x,z:k&&k.z-PAD.z,kmh:k&&k.u*3.6,aF:k&&k.slipF*RAD,aR:k&&k.slipR*RAD,qf:k&&fsQ(k),qr:k&&(k.slipR||0)/pkA(TRC,TRB),
-  fg:frRef&&frRef.g.gain._v||0,ff:frRef&&frRef.bp.frequency._v||0,sg:squeal&&squeal.g.gain._v||0,sf:squeal&&squeal.bp.frequency._v||0,ac:ac&&ac.state,car:k&&k.ci,aF_on:$q('#sqdA0').textContent,aR_on:$q('#sqdA1').textContent};},
-  SC,frame:t=>frame(t),noRender:()=>{if(!window.__rr){window.__rr=renderer.render;renderer.render=()=>{};}},doRender:()=>{if(window.__rr){renderer.render=window.__rr;window.__rr=null;}}};
+const ue0=updateEngine;updateEngine=function(){ue0();if(on){if(state==='paused'&&!document.hidden)resume(); /* ほかの画面から戻ったら続きから */sxStep();ui();if((state==='results'||state==='finished')&&!redo){redo=1;setTimeout(()=>{redo=0;load(sc);},0);} /* 念のため：走りが終わってしまったら場面を作り直す */}};
+window.__sqd={st:()=>{const k=player_();return {on,sc,snd,lv,solo,state,tc,cyc,loopN,kind:runOf().kind,sx:sxNow,eb:X&&X.eb.gain._v,bf:X&&X.bf.gain._v,br:X&&X.br.gain._v,SQFR,fr:!!frSq,surf:k&&k.surf,rsi:k&&RSI[k.idx],x:k&&k.x-PAD.x,z:k&&k.z-PAD.z,kmh:k&&k.u*3.6,qf:k&&fsQ(k),qr:k&&(k.slipR||0)/pkA(TRC,TRB),
+  fg:frRef&&frRef.g.gain._v||0,sg:squeal&&squeal.g.gain._v||0,ac:ac&&ac.state,car:k&&k.ci,aF_on:$q('#sqdA0').textContent,aR_on:$q('#sqdA1').textContent};},
+  SC,SX,taps:()=>({ac,master,sndLim,eb:X.eb,tb:X.tb}),frame:t=>frame(t),noRender:()=>{if(!window.__rr){window.__rr=renderer.render;renderer.render=()=>{};}},doRender:()=>{if(window.__rr){renderer.render=window.__rr;window.__rr=null;}}};
 })();}
 /* ===== 試し版 T1267 聞き比べのお膳立て ここまで ===== */
 requestAnimationFrame(frame);
