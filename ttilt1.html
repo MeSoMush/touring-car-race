@@ -10317,7 +10317,7 @@ function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)ret
   tilt.g=g;tilt.raw=[sx,sy,g.z||0];const a0=ttA(TLT3,sx,sy,g.z||0);tilt.a=a0;
   // カウントダウン中の持ち方を「まっすぐ」として覚える（机に置いた角度や少し傾けた持ち方でも直進できる）
   if(state==='countdown'){const c0=Math.max(-25,Math.min(25,a0));if(tilt.snap){tilt.snap=0;tilt.off=c0;}else tilt.off+=(c0-tilt.off)*.08;} /* T1074③ 最初の1回は今の角度をそのまま（ブラインドスタートの 0.3秒でも覚える） */
-  const a=a0-tilt.off,S=TILT_S[tiltSens]||TILT_S[1];const m=Math.min(1,Math.max(0,Math.abs(a)-S.dz)/(S.full-S.dz));tilt.v=-Math.sign(a)*Math.pow(m,SCVT[stCv]||1.35);}
+  const a=a0-tilt.off,S=window.__TT&&__TT.S||TILT_S[tiltSens]||TILT_S[1];const m=Math.min(1,Math.max(0,Math.abs(a)-S.dz)/(S.full-S.dz));tilt.v=-Math.sign(a)*Math.pow(m,SCVT[stCv]||1.35);}
 /* T815 今の持ち方を「まっすぐ」にする（補正ではなく基準の取り直し。カウントダウンの間の覚え方と同じ ±25° まで） */
 function tiltZero(){if(!tilt.ok){try{telop('傾き','傾きセンサーが使えません','yellow');}catch(_){}return;}tilt.off=Math.max(-25,Math.min(25,tilt.a));try{telop('傾き','今の持ち方を「まっすぐ」にしました');}catch(_){}try{tone(660,.06,'square',.12);}catch(_){}}
 function tiltStart(){const note=$('tiltNote');document.body.classList.toggle('tilt',tiltOn);padUi();if(!tiltOn){note.innerHTML=slideOn?'<b>なぞってハンドル</b>（左下の帯に指を置き、左右に動かした分だけ切れる。指を置いた所がまっすぐ、離すと戻る）':'';return;}
@@ -12841,6 +12841,9 @@ requestAnimationFrame(frame);
 const TT=window.__TT={on:false,s0:1780,s1:2980,kmh:50,snap:null,zv:null,n:0,slowT:0,last:0,msgT:0,t0:0};
 const NM=['今','1','2'],LB=['今のまま','どの寝かせ方でも同じ','寝かせ過ぎだけ抑える'];
 const DS=['今のゲームと同じ。寝かせるほど、少しの傾きで大きく切れる','左右を下げる傾け方は、寝かせても同じ切れ方（ハンドルのように回す持ち方は、寝かせると浅くなる）','寝かせ 45°くらいまでは今と同じ。それより寝かせた所だけ効きを抑える'];
+/* 感度の3段：今＝ご本人の端末の設定、あとの2段は一杯の角度を約1.4倍・2倍、遊びは3° */
+const CUR=TILT_S[tiltSens]||TILT_S[1];
+const SN=['今の感度','少し鈍く','もっと鈍く'],SV=[{full:CUR.full,dz:CUR.dz},{full:Math.round(CUR.full*1.4),dz:Math.max(3,CUR.dz)},{full:CUR.full*2,dz:Math.max(3,CUR.dz)}];
 const D=document,css=D.createElement('style');
 css.textContent='body.ttOn #hud,body.ttOn #pad,body.ttOn #toast,body.ttOn #tele,body.ttOn #banner,body.ttOn #flag,body.ttOn #camTag,body.ttOn #rotMsg,body.ttOn #coach,body.ttOn #judge,body.ttOn #ui-top,body.ttOn #topBtns,body.ttOn #pauseBtn,body.ttOn #fsBtn,body.ttOn #hudBtn,body.ttOn #cpBtn,body.ttOn #sysBar,body.ttOn #corner,body.ttOn #topbtns{display:none!important}'
 +'#ttS,#ttR{position:fixed;inset:0;z-index:100000;font-family:sans-serif;color:#f2f3f5;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}'
@@ -12857,18 +12860,19 @@ css.textContent='body.ttOn #hud,body.ttOn #pad,body.ttOn #toast,body.ttOn #tele,
 +'#ttBarW{margin-top:5px}'
 +'#ttVal{font-size:14px;font-weight:700;text-align:center;margin-bottom:4px}'
 +'#ttBar{position:relative;height:24px;background:#2a2f38;border-radius:6px;overflow:hidden}#ttFill{position:absolute;top:0;bottom:0;background:#3cd070}#ttMid{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff}'
-+'#ttBtns{left:8px;right:8px;bottom:8px;display:flex;gap:10px}#ttBtns button{flex:1;min-height:80px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(8,10,14,.82);font-size:15px;font-weight:700;padding:4px}'
++'#ttBtns{left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:7px}.ttRow{display:flex;gap:10px;align-items:stretch}.ttRow>span{width:58px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(8,10,14,.78);font-size:14px;font-weight:800;color:#c9ced6}#ttSens button[aria-pressed=true]{border-color:#5fd8ff;background:#5fd8ff}#ttSens button{min-height:64px}#ttSens button b{font-size:22px}#ttBtns button{flex:1;min-height:80px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(8,10,14,.82);font-size:15px;font-weight:700;padding:4px}'
 +'#ttBtns button b{display:block;font-size:30px;line-height:1.15}#ttBtns button[aria-pressed=true]{border-color:#ffd23f;background:#ffd23f;color:#111}'
 +'#ttMsg{left:50%;top:52%;transform:translate(-50%,-50%);padding:10px 18px;font-size:22px;font-weight:800;text-align:center;white-space:nowrap}#ttMsg:empty{display:none}'
++'@media (max-height:460px){#ttBtns button{min-height:60px}#ttBtns button b{font-size:24px}#ttSens button{min-height:52px}#ttSens button b{font-size:19px}#ttMsg{font-size:19px}}'
 +'#ttPort{display:none}@media (orientation:portrait){#ttPort{display:block;position:fixed;inset:0;z-index:100001;background:#0b0d11;color:#fff;font:800 24px sans-serif;text-align:center;padding-top:40vh}}';
 D.head.appendChild(css);
-const S=D.createElement('div');S.id='ttS';S.innerHTML='<h1>傾きハンドルの切れ方を比べる</h1><p>アクセルは自動（約'+TT.kmh+'km/h）。傾けるだけ。同じ角の並びをくり返します。<br>走りながら下の大きいボタンで <b>今／1／2</b> を切り替えます。<br>押したあと数秒の持ち方が「まっすぐ」になります。</p><button id="ttGo" type="button">押して走る</button><p id="ttPick"></p>';
+const S=D.createElement('div');S.id='ttS';S.innerHTML='<h1>傾きハンドルの切れ方を比べる</h1><p>アクセルは自動（約'+TT.kmh+'km/h）。傾けるだけ。同じ角の並びをくり返します。<br>走りながら下の大きいボタンで <b>切れ方（今／1／2）</b> と <b>感度（3段）</b> を切り替えます。<br>押したあと数秒の持ち方が「まっすぐ」になります。</p><button id="ttGo" type="button">押して走る</button><p id="ttPick"></p>';
 const R=D.createElement('div');R.id='ttR';R.hidden=true;
 R.innerHTML='<div id="ttHead" class="ttBox"><div id="ttName"></div><div id="ttDesc"></div><div id="ttBarW"><div id="ttVal">舵 まっすぐ</div><div id="ttBar"><div id="ttFill"></div><div id="ttMid"></div></div></div></div>'
 +'<div id="ttAng" class="ttBox"><small>寝かせ角</small><div id="ttDeg">—</div><small>0°立てる・90°水平</small></div>'
 +'<div id="ttSide"><button type="button" id="ttZero">まっすぐ取り直し</button><button type="button" id="ttHome">道の最初へ</button></div>'
 +'<div id="ttMsg" class="ttBox"></div>'
-+'<div id="ttBtns">'+[0,1,2].map(i=>'<button type="button" data-m="'+i+'"><b>'+NM[i]+'</b>'+LB[i]+'</button>').join('')+'</div>';
++'<div id="ttBtns"><div class="ttRow" id="ttSens"><span>感度</span>'+[0,1,2].map(i=>'<button type="button" data-s="'+i+'"><b>'+SV[i].full+'°で一杯</b>'+SN[i]+'</button>').join('')+'</div><div class="ttRow" id="ttModes"><span>切れ方</span>'+[0,1,2].map(i=>'<button type="button" data-m="'+i+'"><b>'+NM[i]+'</b>'+LB[i]+'</button>').join('')+'</div></div>';
 const PT=D.createElement('div');PT.id='ttPort';PT.textContent='端末を横持ちにしてください';
 for(const el of[S,R]){for(const t of['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','wheel'])el.addEventListener(t,e=>e.stopPropagation());D.body.appendChild(el);}
 D.body.appendChild(PT);D.body.classList.add('ttOn');
@@ -12876,7 +12880,7 @@ const q=id=>D.getElementById(id);
 const clampZ=a=>Math.max(-25,Math.min(25,a));
 const rezero=()=>{if(TT.zv)tilt.off=clampZ(ttA(TLT3,...TT.zv));if(tilt.g)onMotion({accelerationIncludingGravity:tilt.g});};
 function setMode(m){TLT3=m;q('ttName').textContent=m?m+'：'+LB[m]:'今のまま';q('ttDesc').textContent=DS[m];q('ttPick').textContent='はじめの切れ方：'+(m?m+'（'+LB[m]+'）':'今のまま');
- R.querySelectorAll('#ttBtns button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===m)));if(TT.on&&state==='race')rezero();}
+ R.querySelectorAll('#ttModes button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===m)));if(TT.on&&state==='race')rezero();}
 function msg(t,ms){q('ttMsg').textContent=t;TT.msgT=t&&ms?performance.now()+ms:0;}
 function go(){ /* 1回押すだけ：傾きの許可・全画面・走り出し */
  TT.on=true;TT.snap=null;TT.zv=null;TT.slowT=0;TT.t0=performance.now();
@@ -12892,8 +12896,12 @@ TT.ctl=c=>{if(state!=='race')return;const p=player();if(!p)return;const e=TT.kmh
 q('ttGo').addEventListener('click',go);
 q('ttZero').addEventListener('click',()=>{if(!tilt.raw)return;TT.zv=tilt.raw.slice();rezero();msg('今の持ち方を「まっすぐ」にしました',1500);});
 q('ttHome').addEventListener('click',()=>{back();msg('道の最初へ戻りました',1200);});
-R.querySelectorAll('#ttBtns button').forEach(b=>b.addEventListener('click',()=>setMode(+b.dataset.m)));
-setMode(TLT3);
+R.querySelectorAll('#ttModes button').forEach(b=>b.addEventListener('click',()=>setMode(+b.dataset.m)));
+function setSens(i){TT.sens=i;TT.S=SV[i];R.querySelectorAll('#ttSens button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===i)));if(tilt.g)onMotion({accelerationIncludingGravity:tilt.g});}
+R.querySelectorAll('#ttSens button').forEach(b=>b.addEventListener('click',()=>setSens(+b.dataset.s)));
+/* 今の寝かせ角・切れ方で、左右を何度下げると舵が一杯か */
+function need(){if(!tilt.raw)return'';const[,sy,z]=tilt.raw,p=Math.atan2(Math.abs(z),Math.abs(sy));for(let d=1;d<=89;d++){const r=d/57.3;if(ttA(TLT3,9.8*Math.sin(r),9.8*Math.cos(p)*Math.cos(r),9.8*Math.sin(p)*Math.cos(r))>=TT.S.full-.3)return'左右に約'+d+'°で一杯';}return'一杯まで切れない';}
+setMode(TLT3);setSens(0);
 let prevT=performance.now();
 (function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-prevT)/1000);prevT=now;
  if(!TT.on)return;
@@ -12904,7 +12912,7 @@ let prevT=performance.now();
  if(tilt.raw){const[sx,sy,z]=tilt.raw;q('ttDeg').textContent=Math.round(Math.atan2(Math.abs(z),Math.hypot(sx,sy))*57.3)+'°';}
  const st=Math.max(-1,Math.min(1,steerSm)),pc=Math.round(Math.abs(st)*100),f=q('ttFill');
  f.style.left=(st<0?50+st*50:50)+'%';f.style.width=Math.abs(st)*50+'%';f.style.background=pc>=100?'#ff6a3d':'#3cd070';
- q('ttVal').textContent=pc<1?'舵　まっすぐ':'舵　'+(st>0?'右へ ':'左へ ')+pc+'%';
+ q('ttVal').textContent=(pc<1?'舵　まっすぐ':'舵　'+(st>0?'右へ ':'左へ ')+pc+'%')+'　／　いまの持ち方：'+need();
  if(state==='countdown'){if(tilt.raw)TT.zv=tilt.raw.slice();msg('いつもの持ち方で構えて（これが「まっすぐ」）　'+Math.max(1,Math.ceil(countdown)));TT.wasCd=1;}
  else if(TT.wasCd){TT.wasCd=0;msg('');}
  if(!tilt.ok&&now-TT.t0>2500)msg('傾きセンサーが読めません');
