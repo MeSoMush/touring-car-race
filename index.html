@@ -313,6 +313,14 @@ body.pubr #lap{background:rgba(10,12,16,.5);padding:1px 8px;border-radius:4px} /
 .mi:hover span,.mi:focus-visible span{color:#fff}
 /* どの場面からでも OPTIONS：レース中・ポーズ・結果・リプレイでは、タイトル画面の GARAGE の OPTIONS のタブだけを上に重ねる（optOnly） */
 .optHide{display:none!important} /* T640 */.tscreen.optOnly{z-index:30;background:rgba(4,5,8,.62);-webkit-backdrop-filter:blur(3px) saturate(.5);backdrop-filter:blur(3px) saturate(.5)}body.optOn #pauseScreen,body.optOn #resultScreen{pointer-events:none} /* T637 後ろの一時停止・結果は消さずにぼかして（前は visibility:hidden） */.tscreen.optOnly>*:not(#setup){display:none!important}.tscreen.optOnly #setup>*:not(#gtab3):not(#optHead){display:none!important}.tscreen.optOnly>#flow:not([hidden]){display:flex!important;z-index:1;filter:blur(3px) brightness(.45) saturate(.5);pointer-events:none} /* T637 コース選び・出走前は OPTIONS の後ろにぼかして残す */
+/* T1334 ポーズから開く GARAGE */
+#pzgBtn{line-height:1.25}#pzgBtn small{display:block;font-size:12px;font-weight:400;opacity:.75}
+.tscreen.pzg{z-index:30;background:rgba(4,5,8,.66);-webkit-backdrop-filter:blur(3px) saturate(.5);backdrop-filter:blur(3px) saturate(.5)}
+.tscreen.pzg>*:not(#setup){display:none!important}body.pzG #pauseScreen{pointer-events:none}
+body.pzG #sysBar,body.pzG #sysVolPop,body.pzG #sysAsk,.tscreen.pzg #bugOpenG{display:none!important}
+body.pzG #helpScreen,body.pzG #keyScreen{z-index:31}
+#pzgBand{font-size:13px;line-height:1.5;padding:4px 10px;margin:4px 0;background:rgba(232,51,44,.14);border-left:4px solid #e8332c}#pzgBand[hidden]{display:none}
+@media (max-height:520px){#pzgBtn{padding-top:4px;padding-bottom:4px}#pzgBtn small{font-size:11px}#pzgBand{font-size:12px;padding:2px 8px;margin:2px 0}}.tscreen.pzg #recLine{display:none}
 #optHead{display:none}.tscreen.optOnly #optHead{display:flex;align-items:center;gap:10px;position:sticky;top:-10px;z-index:2;background:rgba(10,12,16,.96);padding:6px 0}#optHead h2{margin:0;flex:1}
 #setup{position:absolute;z-index:3;right:clamp(12px,3vw,44px);top:clamp(44px,9vh,82px);bottom:clamp(44px,8vh,74px);width:min(470px,calc(100vw - 24px));overflow-y:auto;align-content:start;animation:setin .3s ease-out}
 #setup[hidden]{display:none}
@@ -1468,7 +1476,7 @@ body:has(#coach:not([hidden])) #banner.fl,body:has(#radio:not([hidden])) #banner
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.722.13</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.723.0</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -1901,6 +1909,7 @@ body:has(#coach:not([hidden])) #banner.fl,body:has(#radio:not([hidden])) #banner
       <button class="btn" id="resumeBtn" data-key="Esc" type="button">つづける</button>
       <button class="btn alt" id="pHelpBtn" type="button">操作方法<small class="ptag">HOW TO</small></button>
       <button class="btn alt" id="restartBtn" type="button">リトライ</button>
+      <button class="btn alt" id="pzgBtn" type="button" hidden>車・ドライバーを変える<small id="pzgSub"></small></button>
       <button class="btn alt" id="retireBtn" type="button">レースをやめる</button>
     </div>
     <p class="plbl">設定（すぐ反映・保存）</p>
@@ -10428,12 +10437,13 @@ function pollPad(){const gs=typeof navigator!=='undefined'&&navigator.getGamepad
   if(whl){const pv=(m)=>{const p=m&&whlPad(gs,m.id);if(!p)return null;const r=whlRaw(p,m.src),v=(r-m.z)/((m.f-m.z)||1);return Math.max(0,Math.min(1,v));};const t=pv(whl.th),b=pv(whl.br);if(t!=null)gp.thr=t>.04?t:0;if(b!=null)gp.brk=b>.04?b:0;}
   if(bp(12))gp.thr=Math.max(gp.thr,1);if(bp(13))gp.brk=Math.max(gp.brk,1);if(bp(14))gp.steer=-1;if(bp(15))gp.steer=1;
   const edge=i=>bp(i)&&!gp.prev[i];if(inMode.m!=='pad'){let h=[0,1,2,3].some(i=>Math.abs(g.axes[i]||0)>.5);for(let i=0;!h&&i<g.buttons.length;i++)h=edge(i);if(h){const ps=/054c|playstation|dualsense|dualshock/i.test(g.id||'');if(ps!==padPS){padPS=ps;padSync();}inMode('pad');}} /* T653 */
-  {const ry=g.axes[3]||0,rx0=g.axes[2]||0,sd=(ry>.6||ry<-.6)&&(!lkRs||Math.abs(ry)>Math.abs(rx0))?(ry>0?1:-1):0; /* T445 横を見る時は、斜めに倒しても左右が大きければ変速しない */if(sd&&sd!==gp.rs)shiftReq(sd);gp.rs=sd;const rx=g.axes[2]||0;if(lkRs){gp.lk=Math.abs(rx)<.15?0:Math.sign(rx)*(Math.abs(rx)-.15)/.85;gp.rb=0;}else{gp.lk=0;const sb=rx>.7?1:rx<-.7?-1:0;if(sb&&sb!==gp.rb&&(state==='race'||state==='countdown'))bbAdj(sb);gp.rb=sb;}} /* T445 lkRs＝1 で右スティックの左右は横を見る */ // T83右スティックの左右＝ブレーキバランス（右＝前へ） // 右スティック：手前に引く＝アップ、奥に倒す＝ダウン
+  {const ry=pzG?0:g.axes[3]||0,rx0=pzG?0:g.axes[2]||0,sd=(ry>.6||ry<-.6)&&(!lkRs||Math.abs(ry)>Math.abs(rx0))?(ry>0?1:-1):0; /* T445 横を見る時は、斜めに倒しても左右が大きければ変速しない */if(sd&&sd!==gp.rs)shiftReq(sd);gp.rs=sd;const rx=pzG?0:g.axes[2]||0;if(lkRs){gp.lk=Math.abs(rx)<.15?0:Math.sign(rx)*(Math.abs(rx)-.15)/.85;gp.rb=0;}else{gp.lk=0;const sb=rx>.7?1:rx<-.7?-1:0;if(sb&&sb!==gp.rb&&(state==='race'||state==='countdown'))bbAdj(sb);gp.rb=sb;}} /* T445 lkRs＝1 で右スティックの左右は横を見る */ // T83右スティックの左右＝ブレーキバランス（右＝前へ） // 右スティック：手前に引く＝アップ、奥に倒す＝ダウン
   if(optOn()&&(!$('keyScreen').hidden||!$('helpScreen').hidden)){if(!$('keyScreen').hidden)keyPad(edge);else helpPad(edge);for(let i=0;i<g.buttons.length;i++)gp.prev[i]=bp(i);return;} /* T660③ 重ねの上のキーの割り当て・HOW TO を先に */
   {const he=$('hlEd');if(he&&!he.hidden){if(edge(12)||edge(14))navMove(he,-1);else if(edge(13)||edge(15))navMove(he,1);else if(edge(0)){const a=document.activeElement;if(he.contains(a)&&a.tagName==='BUTTON')a.click();}else if(edge(1))hlClose(false);for(let i=0;i<g.buttons.length;i++)gp.prev[i]=bp(i);return;}} /* T1182 配置を変える窓：パッド */
   if(optOn()){const os=$('setup');if(edge(12))optNav(-1);else if(edge(13))optNav(1);else if(edge(4)||edge(5))optSec(edge(4)?-1:1); /* T679（T642 追記②） */else if(edge(14)||edge(15)){optSide(edge(14)?-1:1);}else if(edge(0)){const a=document.activeElement;if(os.contains(a)&&a.tagName==='BUTTON')a.click();}else if(edge(3))garRowQJ(); /* T1215 パッドの Y＝説明（GARAGE と同じ） */else if(edge(1))u2OptBack();else if(edge(9))optClose();for(let i=0;i<g.buttons.length;i++)gp.prev[i]=bp(i);return;}
   if(!$('bugScreen').hidden){const bs=$('bugScreen');if(edge(12)||edge(14))navMove(bs,-1);else if(edge(13)||edge(15))navMove(bs,1);else if(edge(0)){const a=document.activeElement;if(bs.contains(a)&&a.tagName==='BUTTON')a.click();}else if(edge(1))closeBug();for(let i=0;i<g.buttons.length;i++)gp.prev[i]=bp(i);return;}
   if(volPad&&volPad(edge,bp)){for(let i=0;i<g.buttons.length;i++)gp.prev[i]=bp(i);return;}
+  if(pzG){pzgPad(edge);for(let i=0;i<g.buttons.length;i++)gp.prev[i]=bp(i);return;} /* T1334 */
   const racing=state==='race'||state==='countdown'||state==='finished';
   if(racing){if(edge(1))doRewind();if(edge(2)){if(sess==='drag')nitroGo();else if(otsShow()&&!autoPlay)otsTog(player());else if(drsShow()&&!autoPlay)drsTog(player()); /* T888⑥ フォーミュラの決勝は X でオーバーテイク */else setLine(!showLine);}if(edge(3))setCam(camNext(camMode));if(edge(4))setMir(!mirOn);if(edge(5))togglePit();if(edge(10)){const p=player();if(p)setFuelMode(((p.fmode??1)+1)%3);}if(edge(8))setAuto(!autoPlay);if(lkRs){if(bp(11)){const t=performance.now();if(!gp.r3t)gp.r3t=t;gp.lb=t-gp.r3t>200;}else{if(gp.r3t&&!gp.lb)ntfRpt();gp.r3t=0;gp.lb=false;}}else{gp.r3t=0;gp.lb=false;if(edge(11))ntfRpt();} /* T610③ 右スティックの押し込み */ /* T633 横を見る時は長押しで後ろ */if(edge(9))pause();}
   else if(state==='paused'&&!$('helpScreen').hidden){const hs=$('helpScreen');if(edge(12)||edge(14))helpNav(-1);else if(edge(13)||edge(15))helpNav(1);else if(edge(0)){const a=document.activeElement;if(hs.contains(a))a.click();else closeHelp();}else if(edge(1)||edge(9))closeHelp();}
@@ -10963,6 +10973,69 @@ fqShow();if(fdShow)lastMi=fqAsk?'fqNew':'firstBtn';document.querySelectorAll('#t
 /* T255 ⑦巻き戻し「なし」の時はボタンを出さない */
 function rwVis(){document.body.classList.toggle('norw',rwSel===2);}
 $('resumeBtn').addEventListener('click',resume);
+/* T1334 走っている途中に車・チューン・ドライバーを確かめて変える：ポーズの上に GARAGE を重ねて開く。
+   レースの車は作り直さない（garageSetup を呼ばない）。「変えずに戻る」は開く前の値へ全部戻す。「この条件で走り直す」で反映する。 */
+var pzG=0,pzS=null;
+function pzgOk(){return chOn==null&&!dyOn&&!chSnap&&!CUP&&!(rly&&rly.st>0)&&!dtour&&!fdRun&&!bmk&&!(isSS()&&ssBat===2&&FC.h===2);} /* 課題・今日の課題・選手権・ラリーの2本目から・0-400m の勝ち抜き・FIRST DRIVE・先行後追いの2本目では出さない */
+function pzgCarName(){return isForm()?clsName():CARS[myCar].name;}
+function pzgLbl(){const b=$('pzgBtn');if(!b)return;b.hidden=!pzgOk();if(b.hidden)return;const p=player(),tn=!isForm()&&freeOn()&&tnOf(myCar).some(v=>v>0);
+  $('pzgSub').textContent=pzgCarName()+'・'+(p?p.dr.name:DRIVERS[playerChoice].name)+(tn?'・チューンあり':'');}
+/* GARAGE で変わる値（読む・戻す） */
+const PZGV=[[()=>myCar,v=>myCar=v],[()=>catSel,v=>catSel=v],[()=>ccChoice,v=>ccChoice=v],[()=>mixSel,v=>mixSel=v],[()=>bopMode,v=>bopMode=v],[()=>playerChoice,v=>playerChoice=v],
+  [()=>myBody,v=>myBody=v],[()=>myAcc,v=>myAcc=v],[()=>myNum,v=>myNum=v],[()=>setDrv,v=>setDrv=v],[()=>setG,v=>setG=v],[()=>setW,v=>setW=v],[()=>setB,v=>setB=v],[()=>setT,v=>setT=v],
+  [()=>setC,v=>setC=v],[()=>setDf,v=>setDf=v],[()=>setBC,v=>setBC=v],[()=>setE,v=>setE=v],[()=>setS,v=>setS=v],[()=>setTW,v=>setTW=v],[()=>setSU,v=>setSU=v],[()=>setRH,v=>setRH=v],
+  [()=>setTP,v=>setTP=v],[()=>setCF,v=>setCF=v],[()=>setCR,v=>setCR=v],[()=>setRG,v=>setRG=v],[()=>setK,v=>setK=v],[()=>setIC,v=>setIC=v],[()=>edSel,v=>edSel=v],[()=>stbSel,v=>stbSel=v],
+  [()=>trqSel,v=>trqSel=v],[()=>polOn,v=>polOn=v],[()=>swoOn,v=>swoOn=v],[()=>manualMode,v=>manualMode=v],[()=>assistLv,v=>assistLv=v],[()=>garFull,v=>garFull=v]];
+function pzgSnap(){return {v:PZGV.map(x=>x[0]()),tn:JSON.stringify(tuneSv),fx:[...recFix],cls:['form','mt','nobop','na','noev'].map(n=>[n,document.body.classList.contains(n)]),trq:(()=>{try{return localStorage.getItem('popkart_trq');}catch(_){return null;}})(),
+  ap:[...$('setup').querySelectorAll('[aria-pressed]')].map(b=>[b,b.getAttribute('aria-pressed')])};}
+function pzgRestore(o){PZGV.forEach((x,i)=>x[1](o.v[i]));tuneSv=JSON.parse(o.tn);recFix.clear();for(const k of o.fx)recFix.add(k);
+  for(const [b,v] of o.ap)b.setAttribute('aria-pressed',v);
+  try{markSeg('carSeg',myCar);markSeg('catSeg',catSel);markMix();markCls();markCars();syncNA();syncDrv();updSpec();myColorUi();$('carNote').innerHTML=carDesc(myCar);tnKey='';tuneUi(true);recKey='';showRec();advSync();}catch(e){console.warn('pzg',e);}
+  for(const [n,v] of o.cls)document.body.classList.toggle(n,v);}
+function pzgOpen(){if(pzG||state!=='paused'||optOn()||!pzgOk())return;
+  msUnlock();const S=$('setup'),gb=$('garBack'),go=$('setupClose'),kp=S.querySelector('h2 .kbhP');
+  pzS={snap:null,title:$('titleScreen').hidden,kp:kp?kp.innerHTML:''};
+  pzG=1;setupOpen=true;giT=0;giKey='';syncStartUi();
+  $('titleScreen').hidden=false;S.hidden=false;tScr.classList.add('gar','pzg');document.body.classList.add('pzG');
+  advSync();$('garTop').hidden=true;{const t=$('garTabs').querySelector('[data-t="3"]');t.hidden=true;} /* 表示・操作・音は OPTIONS（ポーズから開ける） */
+  if(garU2)garU2.home(false);else setGarTab(0);updSpec();$('carNote').innerHTML=carDesc(myCar);try{tuneUi(true);}catch(_){}
+  let band=$('pzgBand');if(!band){band=document.createElement('div');band.id='pzgBand';S.querySelector('h2').after(band);}
+  band.hidden=false;band.textContent='途中の変更　'+({race:'RACE',quali:'予選',ta:isSS()?'RALLY SS':'TIME ATTACK',drag:'0-400m'}[sess]||'')+'・'+COURSES[CRSI].name+(REV?'（逆回り）':'')+
+    (sess==='race'?'・'+LAPS+'周':'')+'・'+(['晴れ','くもり','雨','霧','変わる天気','おまかせの天気'][wxSel]||'')+'（走り直すと最初から）';
+  gb.hidden=false;gb.textContent='変えずに戻る';gb.dataset.key='Esc';go.textContent='この条件で走り直す';go.removeAttribute('data-key');$('kbhEsc').textContent='戻る';
+  if(kp)kp.textContent='十字 項目・選ぶ　A 決定　LB RB 隣の分類　Y 説明　X ☆　B・START 戻る';
+  S.scrollTop=0;pzS.snap=pzgSnap();try{go.focus({preventScroll:true});}catch(_){}tone(760,.05,'square',.08);}
+function pzgShut(){const S=$('setup'),gb=$('garBack'),go=$('setupClose'),kp=S.querySelector('h2 .kbhP');
+  pzG=0;setupOpen=false;S.hidden=true;tScr.classList.remove('gar','pzg');document.body.classList.remove('pzG');$('titleScreen').hidden=pzS.title;
+  $('garTop').hidden=false;$('garTabs').querySelector('[data-t="3"]').hidden=false;const band=$('pzgBand');if(band)band.hidden=true;
+  gb.hidden=true;gb.textContent='戻る';gb.removeAttribute('data-key');go.textContent='決定';go.dataset.key='Esc';$('kbhEsc').textContent='決定';if(kp)kp.innerHTML=pzS.kp;}
+function pzgBack(){if(!pzG)return;const o=pzS.snap;pzgRestore(o);pzgShut();
+  try{if(o.trq===null)localStorage.removeItem('popkart_trq');else localStorage.setItem('popkart_trq',o.trq);}catch(_){}
+  saveSettings();pzLbl();pSetSync();{const ps=$('pSpec');if(ps)ps.innerHTML=specHtml(player());}try{$('pzgBtn').focus({preventScroll:true});}catch(_){}tone(520,.05,'square',.08);}
+function pzgGo(){if(!pzG)return;const o=pzS.snap,was=i=>o.v[i],old=was(5);
+  const carChg=myCar!==was(0)||catSel!==was(1)||ccChoice!==was(2)||mixSel!==was(3)||bopMode!==was(4);
+  pzgShut();if(rly&&rly.st===0)rly=null; /* 1本目のやり直し：始める時に控えたタイヤ・足回りで、今選んだ値を上書きしない */
+  saveSettings();$('pauseScreen').hidden=true;
+  if(carChg){ /* 車・カテゴリー・クラスを替えた：相手の車も選び直すので、④から走るのと同じ始め方（予選ありは予選から） */
+    if(watchCam==null)setAuto(!!autoStart);beginEvent();return;}
+  if(playerChoice!==old&&gridOrder){const sw=d=>d===old?playerChoice:d===playerChoice?old:d; /* ドライバーだけ替えた：「自分」の出走位置はそのまま（入れ替わる2人を交換） */
+    gridOrder=gridOrder.map(sw);if(gridInfo)gridInfo=gridInfo.map(x=>Object.assign({},x,{d:sw(x.d)}));}
+  doRestart();}
+function pzgPad(edge){if(!$('helpScreen').hidden){helpPad(edge);return;}
+  if(edge(1)){u2GarBack();return;}if(edge(9)){pzgBack();return;} /* START は「戻る」（走り直しは選んで A。うっかりレースを消さない） */
+  if(edge(3))garRowQJ();else if(edge(2)){const a=document.activeElement,b=a&&a.closest&&a.closest('#carSeg button');if(b){const ci=+b.dataset.v;cpFavT(ci);const nb=$('carSeg').querySelector('button[data-v="'+ci+'"]');if(nb)try{nb.focus({preventScroll:true});}catch(_){}}}
+  else if(edge(4))garTabStep(-1);else if(edge(5))garTabStep(1);else if(edge(14))garSide(-1);else if(edge(15))garSide(1);else if(edge(12))garNav(-1);else if(edge(13))garNav(1);else if(edge(0)){const a=document.activeElement;if($('setup').contains(a))a.click();}}
+addEventListener('keydown',e=>{if(!pzG)return;const t=e.target,typing=t&&/^(INPUT|TEXTAREA)$/.test(t.tagName||'');
+  if(typing||e.code==='Tab'||e.code==='KeyF'&&t&&t.closest&&t.closest('#carSeg'))return; /* 名前の入力・お気に入りの F はそのまま */
+  e.stopImmediatePropagation(); /* 後ろのポーズ・レースのキーは効かせない（Enter・Space は選んでいるボタンをそのまま押す） */
+  try{inMode('kb');}catch(_){}
+  if(!$('helpScreen').hidden){ /* GARAGE の「HOW TO ›」から開いた操作方法を先に */if(e.code==='Escape'||e.code==='Backspace'){closeHelp();e.preventDefault();}else if(/^Arrow/.test(e.code)){helpNav(/Up|Left/.test(e.code)?-1:1);e.preventDefault();}return;}
+  if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')return;
+  if(e.code==='Escape'||e.code==='Backspace'){u2GarBack();e.preventDefault();}
+  else if(/^Arrow/.test(e.code)){if(/Left|Right/.test(e.code))garSide(e.code==='ArrowLeft'?-1:1);else garNav(/Up/.test(e.code)?-1:1);e.preventDefault();}
+  else if(e.code==='KeyQ'||e.code==='PageUp'||e.code==='KeyE'||e.code==='PageDown'){garTabStep(e.code==='KeyQ'||e.code==='PageUp'?-1:1);e.preventDefault();}
+  else if(e.code==='KeyH'){garRowQJ();e.preventDefault();}},true);
+$('pzgBtn').addEventListener('click',pzgOpen);
 function doRestart(){if(rlStRe()){rlCont=true;rly.ok=false;rly.re=1;}if(watchCam==null)setAuto(!!autoStart);if(sess==='race'&&gridOrder&&!autoPlay)startSession('race');else if(sess==='quali'&&!autoPlay&&!ssOn)startSession('quali'); /* T504① */else beginEvent();}
 $('restartBtn').addEventListener('click',()=>pzAsk('restartBtn',rlStRe()?'もう一度押すとこの SS をやり直す':'もう一度押すとやり直す',doRestart)); /* T346 */
 // ポーズ・結果が開いたら、キーボードの Enter で進めるよう最初のボタンへフォーカス
@@ -10973,7 +11046,7 @@ let pzAskId=null,pzAskT=0;
 /* T346 ラリーの2本目からの「最初から」は、そのステージだけ（記録は残さない） */
 function rlStRe(){return modeSel===3&&!!rly&&rly.st>0;}
 function quitTo(){try{if(flLast&&flMode(flLast)){const m=flMode(flLast);return flPreOf(m)&&flCrsOf(m).includes(CRSI)?'④レース設定':'③コース';}}catch(_){}return 'タイトル';} /* T675⑥ 走っている途中でやめた時の戻り先（toTitle と同じ決め方） */
-function pzLbl(){$('restartBtn').textContent=rlStRe()?'この SS をやり直す':'リトライ';$('retireBtn').title='このレースをやめて'+quitTo()+'へ戻る（2回押す）';}
+function pzLbl(){try{pzgLbl();}catch(_){}$('restartBtn').textContent=rlStRe()?'この SS をやり直す':'リトライ';$('retireBtn').title='このレースをやめて'+quitTo()+'へ戻る（2回押す）';}
 function pzAsk(id,msg,fn){if(pzAskId===id&&performance.now()-pzAskT<3000){padTitleReset();fn();return;}padTitleReset();pzAskId=id;pzAskT=performance.now();$(id).textContent=msg;tone(660,.05,'square',.08);setTimeout(()=>{if(pzAskId===id&&performance.now()-pzAskT>=2900)padTitleReset();},3100);}
 function padTitleReset(){pzAskId=null;pzAskT=0;$('retireBtn').textContent='レースをやめる';pzLbl();}
 $('pauseBtn').addEventListener('click',()=>{if(canPz())pause();});
@@ -11084,8 +11157,8 @@ function pause(){msgPT=0;if(state==='race'||state==='countdown'||state==='finish
 {let d=null,ox=0,oy=0;const ps=$('pauseScreen'),h=ps&&ps.querySelector('h2'),pn=()=>ps.querySelector('.panel');if(h){h.title='ドラッグで動かせる（ダブルクリックで元の位置）';
   h.addEventListener('pointerdown',e=>{d={x:e.clientX-ox,y:e.clientY-oy};try{h.setPointerCapture(e.pointerId);}catch(_){}});h.addEventListener('pointermove',e=>{if(!d)return;ox=e.clientX-d.x;oy=e.clientY-d.y;pn().style.translate=ox+'px '+oy+'px';});
   h.addEventListener('pointerup',()=>{d=null;});h.addEventListener('dblclick',()=>{ox=oy=0;pn().style.translate='';});}} /* T605 一時停止の窓を動かせる（ご本人の案） */
-function resume(){if(state!=='paused'||optOn()||!$('bugScreen').hidden||!$('helpScreen').hidden)return;state=pausedFrom;$('pauseScreen').hidden=true;}
-function toTitle(){SLOW=1;slwUi();kpSet(0);try{rsvSave();}catch(_){} /* T789 途中でやめた時も「続きから」を今の所で（前は周の変わり目の保存のまま・ボタンは読み込み直すまで出なかった） */fdEz=0; /* T685④B */if(typeof optClose==='function')optClose(); /* T638 OPTIONS を開いたまま「終了」でタイトルが空になっていた */FC=fcNew();pnHush();iceBack();chQuit();fdRun=0;rlQuit();dtour=null;if($('dtNext'))$('dtNext').hidden=true;$('againBtn').textContent='もう一度';retT=0;$('rwAsk').hidden=true;$('aboutScreen').hidden=true;$('recScreen').hidden=true;$('lapScreen').hidden=true;watchRun=false;if(watchCam!=null){setCam(watchCam);watchCam=null;}if(autoPlay)setAuto(false); /* T797 観戦・途中のオートをタイトルに残さない */setSpd(1);photoOn=false;document.body.classList.remove('photo');$('photoCap').hidden=true;if(state==='replay')endReplay();titleMode='attract';attNeed=true;setupOpen=false;$('setup').hidden=true;$('helpScreen').hidden=true;tScr.classList.remove('gar');camera.clearViewOffset();setStage(1);document.body.classList.remove('replay');$('rpBar').hidden=true;$('rpInfo').hidden=true;if(ghostMesh)ghostMesh.root.visible=false;if(rvMeshG)rvMeshG.root.visible=false;showRec();try{fqShow();}catch(_){} /* T680① やめた後も FIRST DRIVE の入口を出す */state='title';try{rsvUi();}catch(_){}$('pauseScreen').hidden=true;$('resultScreen').hidden=true;hud.hidden=true;pad.hidden=true;$('titleScreen').hidden=false;setTimeout(()=>{if(state==='title'&&tStage===1&&!setupOpen&&$('helpScreen').hidden){if(flLast&&flMode(flLast)){const m=flMode(flLast);flM=flLast;if(flPreOf(m)&&flCrsOf(m).includes(CRSI)){const c=m.id==='ss'&&fSurf===0?'st':m.cat;catCur=c;$('tmRun').dataset.cat=c;flOpen('pre');return;}catCur='top';$('tmRun').dataset.cat='top';flOpen('crs');return;} /* レースの後は④出走前へ（同じコースでもう一度・天気を変えて） */if(catTop())menuFocus('goBtn');else menuFocus(lastMi);}},0);} /* T660① */
+function resume(){if(pzG)return; /* T1334 */if(state!=='paused'||optOn()||!$('bugScreen').hidden||!$('helpScreen').hidden)return;state=pausedFrom;$('pauseScreen').hidden=true;}
+function toTitle(){if(pzG)pzgBack(); /* T1334 */SLOW=1;slwUi();kpSet(0);try{rsvSave();}catch(_){} /* T789 途中でやめた時も「続きから」を今の所で（前は周の変わり目の保存のまま・ボタンは読み込み直すまで出なかった） */fdEz=0; /* T685④B */if(typeof optClose==='function')optClose(); /* T638 OPTIONS を開いたまま「終了」でタイトルが空になっていた */FC=fcNew();pnHush();iceBack();chQuit();fdRun=0;rlQuit();dtour=null;if($('dtNext'))$('dtNext').hidden=true;$('againBtn').textContent='もう一度';retT=0;$('rwAsk').hidden=true;$('aboutScreen').hidden=true;$('recScreen').hidden=true;$('lapScreen').hidden=true;watchRun=false;if(watchCam!=null){setCam(watchCam);watchCam=null;}if(autoPlay)setAuto(false); /* T797 観戦・途中のオートをタイトルに残さない */setSpd(1);photoOn=false;document.body.classList.remove('photo');$('photoCap').hidden=true;if(state==='replay')endReplay();titleMode='attract';attNeed=true;setupOpen=false;$('setup').hidden=true;$('helpScreen').hidden=true;tScr.classList.remove('gar');camera.clearViewOffset();setStage(1);document.body.classList.remove('replay');$('rpBar').hidden=true;$('rpInfo').hidden=true;if(ghostMesh)ghostMesh.root.visible=false;if(rvMeshG)rvMeshG.root.visible=false;showRec();try{fqShow();}catch(_){} /* T680① やめた後も FIRST DRIVE の入口を出す */state='title';try{rsvUi();}catch(_){}$('pauseScreen').hidden=true;$('resultScreen').hidden=true;hud.hidden=true;pad.hidden=true;$('titleScreen').hidden=false;setTimeout(()=>{if(state==='title'&&tStage===1&&!setupOpen&&$('helpScreen').hidden){if(flLast&&flMode(flLast)){const m=flMode(flLast);flM=flLast;if(flPreOf(m)&&flCrsOf(m).includes(CRSI)){const c=m.id==='ss'&&fSurf===0?'st':m.cat;catCur=c;$('tmRun').dataset.cat=c;flOpen('pre');return;}catCur='top';$('tmRun').dataset.cat='top';flOpen('crs');return;} /* レースの後は④出走前へ（同じコースでもう一度・天気を変えて） */if(catTop())menuFocus('goBtn');else menuFocus(lastMi);}},0);} /* T660① */
 
 // 結果画面の撮影カメラ（T54）：主役の車の周りを低い位置からゆっくり回る
 let resCar=null,resA=0,photoOn=false;
@@ -11191,7 +11264,7 @@ function rsvOk(){const p=player();return sess==='race'&&!ssOn&&LAPS>=RSV_L&&LAPS
 function rsvVal(v){if(v==null||typeof v!=='object')return typeof v==='function'?undefined:v;if(ArrayBuffer.isView(v)||v instanceof Set||v instanceof Map||v.isObject3D||v.isMaterial)return undefined;return v;}
 let rsvQ=0;function rsvSoon(){if(rsvQ)return;rsvQ=1;const f=()=>{rsvQ=0;rsvSave();};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1500});else setTimeout(f,0);} /* T425⑦ 周の変わり目のフレームで約55KB を書かない */
 const rsvCl=()=>CORN.length+':'+CORN.reduce((a,c)=>(a*31+c.apex*7+c.s)%1000003,0); /* T1173 角の並びの印（角の区切りを変えると変わる） */
-function rsvSave(){if(!rsvOk())return;try{const ks=karts.map(k=>{const o={};for(const n in k){if(RSV_X.has(n))continue;const v=rsvVal(k[n]);if(v!==undefined)o[n]=v;}return o;});
+function rsvSave(){if(pzG||!rsvOk())return; /* T1334 GARAGE を開いている間は「続きから」を書き換えない */try{const ks=karts.map(k=>{const o={};for(const n in k){if(RSV_X.has(n))continue;const v=rsvVal(k[n]);if(v!==undefined)o[n]=v;}return o;});
   const sc={};for(const n in SC){if(n==='g'||n==='ahead')continue;sc[n]=SC[n];}const p=player();
   const d={v:1,rev:REV,ver:$('tsVer').textContent,at:Date.now(),fl:flLast||null, /* T1220c */set:localStorage.getItem('popkart')||'',cl:rsvCl(),LAPS,auto:autoPlay?1:0,watch:watchCam!=null?1:0,wr:watchRun?1:0,
     order:karts.map(k=>{const i=DRIVERS.findIndex(x=>x.name===k.dr.name);return i<0?playerChoice:i;}),evSkill,evSet,evDrv,evCar,evCls,gridInfo,
@@ -11953,7 +12026,7 @@ function flNextGo(){const m=flMode(flM);
   const bi=flBtn(m),no=flNoB(bi);if(no){toast(no);return;}
   catCur=cat;$('tmRun').dataset.cat=cat;if(flStep==='crs'&&flPreOf(m)){flOpen('pre');tone(760,.05,'square',.08);return;}if(bi==='startBtn'&&rsvArm('startBtn'))return; /* T800 続きからの保存がある時の確認（4秒以内にもう一度で始める）。④（③）のまま */const st0=flStep;flClose();flGo(bi,cat);flLast=flM;if(state==='title'&&!setupOpen&&$('chScreen').hidden&&$('flow').hidden)flOpen(st0);} /* T1220 走り出さなかった時は流れの画面へ戻す */
 /* T570①：流れ（②〜④）の外から走り出したら、終わった後に前の④へ戻さない（タイトルの上で流れの外を押したら flLast を消す） */
-$('titleScreen').addEventListener('click',e=>{if(!optOn()&&!qsFlow&&!e.target.closest('#flow'))flLast=null;},true); /* T676② 予選の後のセッティングの中を押しても消さない */ /* T660① ポーズ・結果の OPTIONS の重ねを押しても消さない */
+$('titleScreen').addEventListener('click',e=>{if(!optOn()&&!qsFlow&&!pzG&&!e.target.closest('#flow'))flLast=null;},true); /* T676② 予選の後のセッティングの中を押しても消さない */ /* T660① ポーズ・結果の OPTIONS の重ねを押しても消さない */
 /* T557 段階3 ④出走前の1画面（配置図：左に 路面・天気／周回など／一般車の量、右に その遊び方の決まり）。… */
 const FLP={race:{n:['lapsSeg','aiSeg','cpoSeg','gridSeg'],r:['wearSeg','dmgSeg','jgSeg','tlSeg','rwSeg','cxSeg','scSeg','rfSeg','fuelSeg','wmSeg','prSeg','cupSeg','stSeg','mixSeg']},ta:{n:[],r:['wearSeg','dmgSeg','tlSeg']},ss:{n:['rlSeg'],r:['dmgSeg','cxSeg','wearSeg','rwSeg']} /* T675③ RALLY SS も大クラッシュを④で */,bt:{n:['aiSeg'],r:['dmgSeg','rwSeg','cxSeg']},fc:{n:['aiSeg'],r:['dmgSeg','rwSeg','cxSeg']},es:{n:[],r:['dmgSeg','rwSeg','cxSeg']}};FLP.offr=FLP.race;FLP.hw=FLP.race;FLP.hwta=FLP.ta;FLP.race.x=['aaSeg','ecoPSeg','ecoGSeg','pmSeg'];FLP.drag={n:['ddSeg','drSeg','dtmSeg','dbrSeg','dfnSeg','ddlSeg'],r:['dragSeg','dpSeg','dspSeg','dstSeg','dnsSeg']}; /* T660 C 0-400m の④（前は GARAGE の 0-400m タブだけ）。… */let flMoreOpen=false; /* T642 追加② */
 const flPreOf=m=>{const P=m&&FLP[flK(m)];return P?m.sb?{...P,n:['bopSeg',...P.n]}:P:null;}; /* SANDBOX は種目の決まりに「速さの決まり」を足す */
@@ -11988,7 +12061,7 @@ try{const f=JSON.parse(sessionStorage.getItem('popkart_flow')||'null');if(f){ses
 let garFlow=0;function cfTabs(on){$('garTabs').querySelectorAll('button').forEach((b,i)=>{if(i===2||i===4){b.hidden=true;return;} /* T675② どこでも出さない（④出走前・③コースに同じ行） */if(on){if((i===2||i===3)&&!b.hidden){b.hidden=true;b.dataset.cfh='1';}}else if(b.dataset.cfh){b.hidden=false;delete b.dataset.cfh;}});} /* T660 C ①車は「車」「セッティング」だけ（レースの決まり・0-400m は④出走前、表示・操作・音は OPTIONS） */
 function carGo(){garFlow=1;drvKUp();openSetup();$('setup').classList.add('carFirst');cfTabs(true);if(gMain(garTab)>1)setGarTab(0);$('setup').scrollTop=0;setGarTab(0);$('garBack').hidden=false;$('setupClose').textContent='次へ（モード）';$('setupClose').removeAttribute('data-key');$('garBack').dataset.key='Esc';$('kbhEsc').textContent='戻る';}
 function garFlowOff(){garFlow=0;cfTabs(false);$('setup').classList.remove('carFirst');$('garBack').hidden=true;$('setupClose').textContent='決定';$('setupClose').dataset.key='Esc';$('garBack').removeAttribute('data-key');$('kbhEsc').textContent='決定';}
-function garEsc(){if(garFlow){garFlowOff();catTop(); /* T660① 結果の「①車を変える」→ 戻る */closeSetup();menuFocus('goBtn');}else closeSetup();} /* ①車の Esc・B は「戻る」（タイトルへ） */
+function garEsc(){if(pzG){pzgBack();return;} /* T1334 */if(garFlow){garFlowOff();catTop(); /* T660① 結果の「①車を変える」→ 戻る */closeSetup();menuFocus('goBtn');}else closeSetup();} /* ①車の Esc・B は「戻る」（タイトルへ） */
 $('goBtn').addEventListener('click',carGo);$('garBack').addEventListener('click',garEsc);
 $('anyOpt').addEventListener('click',()=>optAny());
 /* どの場面からでも OPTIONS（ご本人 2026-10-27「とりあえずどの場面からでもオプションは変更できるようにして下さい」）。… */
@@ -12232,7 +12305,7 @@ function garSide(d){const a=document.activeElement;if(a&&a.tagName==='SELECT'&&$
 function garTabStep(d){const bs=$('garTabs').querySelectorAll('button');let n=gMain(garTab);for(let j=0;j<GTN;j++){n=(n+d+GTN)%GTN;if(!bs[n].hidden&&!bs[n].classList.contains('gsub'))break;}setGarTab(n,true);tone(880,.03,'square',.06);}
 $('garTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGarTab(+b.dataset.t);});
 function openSetup(){msUnlock();if(typeof gfFold==='function')gfFold();giT=0;giKey='';syncStartUi();advSync();setupOpen=true;$('setup').hidden=false;tScr.classList.add('gar');titleMode='garage';garageSetup();updSpec();try{$('setupClose').focus({preventScroll:true});}catch(_){}}
-function closeSetup(){if(!setupOpen)return;const fl=garFlow;if(fl)garFlowOff();const qs=qsFlow;if(qs)qsOff(); /* T664 */setupOpen=false;$('setup').hidden=true;tScr.classList.remove('gar');titleMode='attract';attNeed=true;camera.clearViewOffset();camera.updateProjectionMatrix();saveSettings();if(qs&&state==='title'&&EVH){beginEvent();return;}if(fl&&state==='title'){flOpen('mode');return;}menuFocus('goBtn');}
+function closeSetup(){if(pzG){pzgGo();return;} /* T1334 */if(!setupOpen)return;const fl=garFlow;if(fl)garFlowOff();const qs=qsFlow;if(qs)qsOff(); /* T664 */setupOpen=false;$('setup').hidden=true;tScr.classList.remove('gar');titleMode='attract';attNeed=true;camera.clearViewOffset();camera.updateProjectionMatrix();saveSettings();if(qs&&state==='title'&&EVH){beginEvent();return;}if(fl&&state==='title'){flOpen('mode');return;}menuFocus('goBtn');}
 /* ================= 不具合報告（T66） ================= */
 const brPad=n=>(n<10?'0':'')+n;
 const brTime=d=>d.getFullYear()+'-'+brPad(d.getMonth()+1)+'-'+brPad(d.getDate())+' '+brPad(d.getHours())+':'+brPad(d.getMinutes())+':'+brPad(d.getSeconds());
