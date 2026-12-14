@@ -1468,7 +1468,7 @@ body:has(#coach:not([hidden])) #banner.fl,body:has(#radio:not([hidden])) #banner
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.722.3</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.722.4</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -10418,12 +10418,13 @@ const sld={id:null,x0:0,v:0};const SLW=[.26,.19,.13];
  z.addEventListener('pointermove',e=>{if(e.pointerId!==sld.id)return;const f=full(),d=Math.max(-1,Math.min(1,(e.clientX-sld.x0)/f));sld.v=d;kB.style.left=(sld.x0-sld.r+d*f)+'px';});
  const off=e=>{if(e.pointerId!==sld.id)return;sld.id=null;sld.v=0;z.classList.remove('on');};z.addEventListener('pointerup',off);z.addEventListener('pointercancel',off);z.addEventListener('lostpointercapture',off);z.addEventListener('contextmenu',e=>e.preventDefault());}
 // スマホを傾けてハンドル（加速度センサーの重力の向き。画面の向きに合わせて回す）
-const tilt={ok:false,v:0,t0:0,listening:false,a:0,off:0};let tiltSens=1;const TILT_S=[{full:34,dz:3},{full:24,dz:2},{full:16,dz:1.2}];
+const tilt={ok:false,v:0,t0:0,listening:false,a:0,off:0};let tiltSens=1;/* TLTA＝傾きハンドルの角度の出し方（ご本人 2026-12-14「32度で1が良いかな」）。1＝画面の外向きも入れた3軸で、画面の横の辺が水平から傾いた角度そのもの（寝かせ方に関係なく同じ舵）。端まで切れる傾きは標準32°。?tlt=0 で前の形（2軸・24°） */
+let TLTA=(()=>{try{return /[?&]tlt=0(&|$)/.test(location.search||'')?0:1;}catch(_){return 1;}})();const TILT_S=TLTA?[{full:45,dz:4},{full:32,dz:3},{full:21,dz:2}]:[{full:34,dz:3},{full:24,dz:2},{full:16,dz:1.2}];
 function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;tilt.ok=true;
   const ang=(screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0))*Math.PI/180;
   const iv=/iPhone|iPad|iPod/.test(navigator.userAgent)?-1:1; // iOSは向きが逆
   const sx=iv*(g.x*Math.cos(ang)-g.y*Math.sin(ang)),sy=iv*(g.x*Math.sin(ang)+g.y*Math.cos(ang)); // 画面の座標での「上」向き（右に傾けると左へずれる）
-  const a0=Math.atan2(sx,Math.abs(sy)+.001)*57.3;tilt.a=a0;
+  const a0=Math.atan2(sx,(TLTA?Math.hypot(sy,g.z||0):Math.abs(sy))+.001)*57.3;tilt.a=a0;
   // カウントダウン中の持ち方を「まっすぐ」として覚える（机に置いた角度や少し傾けた持ち方でも直進できる）
   if(state==='countdown'){const c0=Math.max(-25,Math.min(25,a0));if(tilt.snap){tilt.snap=0;tilt.off=c0;}else tilt.off+=(c0-tilt.off)*.08;} /* T1074③ 最初の1回は今の角度をそのまま（ブラインドスタートの 0.3秒でも覚える） */
   const a=a0-tilt.off,S=TILT_S[tiltSens]||TILT_S[1];const m=Math.min(1,Math.max(0,Math.abs(a)-S.dz)/(S.full-S.dz));tilt.v=-Math.sign(a)*Math.pow(m,SCVT[stCv]||1.35);}
