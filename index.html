@@ -1483,7 +1483,7 @@ body.hudmin #gmCv{display:none!important}
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.761.1</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.762.0</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -6172,7 +6172,7 @@ function resSnap(){const w=$('resWrap'),t=$('resultTable'),hd=t.querySelector('t
 let ghRec=[],chInR=[],ghT=0, /* T742 chInR：課題の間の自分の入力（0.05秒ごとのハンドル・アクセル・ブレーキ・サイド・横滑り°。ghRec と同じ刻み） */ghost=null,ghostMesh=null,ghostFor=-1;
 /* T419② 相手のゴースト（受け取った物。popkart_rv_＋自分のゴーストの鍵の popkart_ の後ろ）：rival＝{t,s,p,car,n}・rvMeshG＝その車 */
 var rival=null,rvDelta=null,rvWhy='',rvMeshG=null,rvFor='',GSRV='popkart_rv_'; /* T645 rvDelta＝相手のゴーストとの差 */ /* var＝先に読まれても困らないように */
-const PHYV='β0.760.0'; /* β0.761.0 T1233 前輪のブレーキを離す時の力の跳び（旗 LKWH・LKWS・LKWT）は走りへの影響が小さく、埋め込みの手本（CHGD.phy）が効いたままになるよう PHYV は上げない（β0.761.1 で戻した） */ /* β0.726.0 T1259・T1260 止まりかけの物理（旗 LOWS）。前は β0.725.0 */ /* β0.725.0 T1343 砂利・雪の止まったタイヤの力（旗 GLX）。前は β0.720.0 */ /* β0.719.0 T1268・T1269 タイヤの横の力の立ち上がりの遅れ（RLXL 0.9m）と左右の荷重移動の遅れ（LDRL 0.06秒・LDPT 0＝前後は遅れなし）。前は β0.718.0 */ /* 最後は T1258・T1261 最高速の候補C（旗 VMXC）。その前は T1209 WSPF。 */ /* β0.718.0 T1258・T1261 最高速（何でもありの空気抵抗×0.8・削った6速を戻す・候補C）。前は β0.717.0 */ /* 走りの計算（車・タイヤ・空気・コースの形）を変えたら上げる。最後は T1209 WSPF（FF の駆動していない後輪の回る重さは車輪だけ）。その前は T1218① 公道の雨の水たまり。その前は T1209 安定の補正（ESC）が後ろの横滑りをペダルに関係なく見る（ESBB）。前の変わり目は 開発用/変更履歴.md と引き継ぎメモ7章 */
+const PHYV='β0.760.0'; /* β0.762.0 T1163 壁に当たった時の回る力（旗 WRYK・WRYM）。前は β0.761.0 */ /* β0.761.0 T1233 前輪のブレーキを離す時の力の跳び（旗 LKWH・LKWS・LKWT）。前は β0.760.0 */ /* β0.726.0 T1259・T1260 止まりかけの物理（旗 LOWS）。前は β0.725.0 */ /* β0.725.0 T1343 砂利・雪の止まったタイヤの力（旗 GLX）。前は β0.720.0 */ /* β0.719.0 T1268・T1269 タイヤの横の力の立ち上がりの遅れ（RLXL 0.9m）と左右の荷重移動の遅れ（LDRL 0.06秒・LDPT 0＝前後は遅れなし）。前は β0.718.0 */ /* 最後は T1258・T1261 最高速の候補C（旗 VMXC）。その前は T1209 WSPF。 */ /* β0.718.0 T1258・T1261 最高速（何でもありの空気抵抗×0.8・削った6速を戻す・候補C）。前は β0.717.0 */ /* 走りの計算（車・タイヤ・空気・コースの形）を変えたら上げる。最後は T1209 WSPF（FF の駆動していない後輪の回る重さは車輪だけ）。その前は T1218① 公道の雨の水たまり。その前は T1209 安定の補正（ESC）が後ろの横滑りをペダルに関係なく見る（ESBB）。前の変わり目は 開発用/変更履歴.md と引き継ぎメモ7章 */
 /* T354 ghSel＝ゴースト（0 目標のメダル・1 自己ベスト・2 出さない。…（T352・T355） */
 let ghSel=0,dlMode=1,taMed=null,tgGhost=null,tgDelta=null,rcRef=null,rcRec=[],rcT=0,rcDelta=null,dyOn=null;
 /* T546 公道の記録は決まりの版（_p2＝信号・公道用タイヤ・一般車の後）と、首都高は一般車の量でも分ける。… */
@@ -8368,15 +8368,17 @@ function parkCollide(k,LS=PARK){for(const p of LS){const dx=k.x-p.x,dz=k.z-p.z;i
   if(best<=0||!n)continue;let nx=n[0],nz=n[1];if(dx*nx+dz*nz<0){nx=-nx;nz=-nz;}
   const pts=cb.filter(q=>insideK(k,q)).concat(ca.filter(q=>insideK(p,q)));let px=(k.x+p.x)/2,pz=(k.z+p.z)/2;if(pts.length){px=0;pz=0;for(const q of pts){px+=q[0];pz+=q[1];}px/=pts.length;pz/=pts.length;}
   wallResp(k,[px,pz],best,nx,nz);if(!p.hit&&typeof polAdd==='function')polAdd(POLC,'路駐に当たった',k);p.hit=(p.hit||0)+1;}}
+/* T1163 WRYK・WRYM（旗。?wryk=0&wrym=0 で β0.761.0 と1コマ同じ）：壁（と路駐）に当たった時の回る力。実車は当たった所がつぶれて力の中心が車の中心へ寄るので、硬い角の点だけで当てると回りすぎる（2スト軽 2895m で壁1回に 0.4→17.9rad/s）。WRYK＝壁の当たる点を車の中心へ寄せる倍率（1＝今まで通り＝角の点。.3＝中心の3割だけ角へ）、WRYM＝壁の摩擦（今まで .5）。0 を渡すと両方とも今まで通り。相手が一般車・CPU 車（iM が 0 でない）の時は変えない。雪壁（SNBK）の摩擦 SNBF はそのまま */
+let WRYK=+((typeof location!=='undefined'&&location.search||'').match(/[?&]wryk=([\d.]+)/)||[0,0.3])[1],WRYM=+((typeof location!=='undefined'&&location.search||'').match(/[?&]wrym=([\d.]+)/)||[0,0.5])[1];
 function wallResp(k,dp,deep,nx,nz,iM=0,ox=0,oz=0){const snb=SNBK&&!iM&&RSI[k.idx]>=2; /* T1367 */if(!iM)k.wlT=raceTime; /* T1364 壁に触れた時刻（CSLY の覚えの除外用。読むのは CSLY の時だけ） */ /* T515② iM＝相手の重さの逆数（壁は 0）、ox・oz＝相手の速さ（流れる一般車）。… */
   k.x+=nx*deep;k.z+=nz*deep;dp=[dp[0]+nx*deep,dp[1]+nz*deep];
-  const pv=pointVel(k,dp[0],dp[1]);pv[0]-=ox;pv[1]-=oz;const vn=pv[0]*nx+pv[1]*nz;let J=null;
+  const wy=WRYK>0&&!iM?WRYK:1,qx=wy===1?dp[0]:k.x+(dp[0]-k.x)*wy,qz=wy===1?dp[1]:k.z+(dp[1]-k.z)*wy; /* T1163 力の点（旗0なら dp のまま） */const pv=pointVel(k,qx,qz);pv[0]-=ox;pv[1]-=oz;const vn=pv[0]*nx+pv[1]*nz;let J=null;
   {const vs=Math.abs(pv[0]*nz-pv[1]*nx); // T174 壁に沿ってこする速さ→火花と擦れる音
    if(vs>5&&!k.gone){spark(dp[0],dp[1],k.vx,k.vz,Math.min(5,1+Math.floor(vs/8+Math.max(0,-vn)/3+Math.random())));if(k.isPlayer)scrLv=Math.max(scrLv,Math.min(1,vs/22+Math.max(0,-vn)/10));}}
-  if(vn<0){const m=k.mm||1,I=IZC*(k.izm||1)*m;const rx=dp[0]-k.x,rz=dp[1]-k.z;
+  if(vn<0){const m=k.mm||1,I=IZC*(k.izm||1)*m;const rx=qx-k.x,rz=qz-k.z;
     const kn=cross2(rx,rz,nx,nz);const j=-(snb?SNBE:1.3)*vn/(1/m+kn*kn/I+iM);
-    const tx=-nz,tz=nx;const vt=pv[0]*tx+pv[1]*tz;const kt=cross2(rx,rz,tx,tz);let jt=-vt/(1/m+kt*kt/I+iM);const lim=(snb?SNBF:.5)*j;jt=Math.max(-lim,Math.min(lim,jt));
-    J=[nx*j+tx*jt,nz*j+tz*jt];impulse(k,dp[0],dp[1],J[0],J[1]);syncLocal(k);
+    const tx=-nz,tz=nx;const vt=pv[0]*tx+pv[1]*tz;const kt=cross2(rx,rz,tx,tz);let jt=-vt/(1/m+kt*kt/I+iM);const lim=(snb?SNBF:(WRYM>0&&!iM?WRYM:.5))*j;jt=Math.max(-lim,Math.min(lim,jt));
+    J=[nx*j+tx*jt,nz*j+tz*jt];impulse(k,qx,qz,J[0],J[1]);syncLocal(k);
     if(k.drifting&&-vn>5)k.drifting=false;
     const eqK=DMJ?j*(1/m+kn*kn/I)/1.3:-vn;dmgHit(k,eqK);crashCheck(k,eqK,17);if(-vn>DEBV+2&&!k.dnf&&(sess==='race'||isSS()))debSpawn(k,2,false);if(k.bump<=0&&-vn>2.5){k.bump=.25;if(k.isPlayer){sfx('bump',null,null,Math.min(1,-vn/15));shake=Math.min(.5,-vn*.03);}for(let q=0;q<2;q++)puff(dp[0],dp[1],0,0,true);}}
   k.lat=lateralAt(k.idx,k.x,k.z);return J;}
