@@ -1483,7 +1483,7 @@ body.hudmin #gmCv{display:none!important}
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.763.12</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.763.13</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -7926,7 +7926,7 @@ function pitBusy(){let n=0;for(const o of karts)if(o.pit>0&&!o.gone)n++;return n
 let PBSV=3,PMF=1.3,PMW=.95; /* T830 PBSV＝ピット入口で横の車より何 m/s 遅くして後ろへ下がるか。PMF＝燃料が1周の何倍を切ったら必ず入るか。PMW＝タイヤの摩耗がこれを超えたら必ず入る */
 const pitMust=k=>!k.ev&&k.fuel!=null&&k.fuel<fplOf(k)*PMF||wearMode&&Math.max(k.wF||0,k.wR||0,k.wear||0)>PMW; /* T830 次の周まで持たない＝入るのをやめない */
 function pitMiss(k,dt,ts,rd,rk,tl){k.pmT=raceTime;k.pit=0;k.pxT=raceTime;k.box=null;k.pbk=null;k.laneT=k.lat;k.ovr=false;k.pitReq=true;k.pitAuto=0;if(k.isPlayer){$('pitBtn').setAttribute('aria-pressed','true');toast(ts);radio(rd,rk,3);}else telop('PIT',k.name+tl);return aiControl(k,dt);} /* T755 ピットに入れなかった→次の周（寄せ先・追い越しの状態も戻す。T757 で入口に入りきれない時も同じに） */
-let PLGR=1,PVG=1,PVF=45,PSBS=.15,PTG=.4,PLV3=.5,PLW3=8,PLV3M=10,PLCM=30,PLP=1,PLPC=[9] /* T1097 なだらかな寄せ方 PLP は、白線を遅れてまたぐコース（番号 PLPC）だけ。ほかのコースに効かせると接触が増える（コース3の30周で48→88） */,PLE=0,PLTM=1.5,pitCEm=null;
+let PLGR=2,PVG=1,PVF=45,PSBS=.15,PTG=.4,PLV3=.5,PLW3=8,PLV3M=10,PLCM=30,PLP=1,PLPC=[9] /* T1097 なだらかな寄せ方 PLP は、白線を遅れてまたぐコース（番号 PLPC）だけ。ほかのコースに効かせると接触が増える（コース3の30周で48→88） */,PLE=0,PLTM=1.5,pitCEm=null;
 let PLN=200,PLNC=[0,1,2,9],PLNE=.6;const plnOn=()=>PLN>0&&PLNC.includes(CRSI); /* T1129 白線の手前の角（半径 PLN m 未満）は普通の線で回り、角の後で PLA＋PLD×PLNE までになだらかに寄る（コース番号 PLNC。PLN=0 で前のまま。コース3は深い滑りが出たので入れていない） */
 function pitCornerEnd(){const cr=PLN;if(pitCEm&&pitCEm.r===cr&&pitCEm.m===PLCM&&pitCEm.c===CORNER)return pitCEm.e;let e=-1e9,tight=false;for(let r=PLA-PLS-200;r<=PLA+200;r+=SP){const i=wrap(Math.round(r/SP));if(CORNER[i]){if(Math.abs(KAP[i])*cr>1)tight=true;}else{if(tight&&r<=PLA-PLCM&&r>PLA-PLS)e=r;tight=false;}}pitCEm={r:cr,m:PLCM,c:CORNER,e};return e;} /* T1097 白線の手前の急な角の終わり（道のり。線からの距離 r） */
 function pitControl(k,dt){const rel=relLine(k),u=Math.max(0,k.u),box=boxRelOf(k),gp=rsCur||PWG2&&wetMul('road',k)<PWG2?Math.min(1,rsG(k.idx,wetMul('road',k))):1,PV=rsCur||gp<1?Math.min(PIT_V,PIT_V*Math.sqrt(gp)*1.15):PIT_V; // T283 gp＝路面のグリップの比
