@@ -1483,7 +1483,7 @@ body.hudmin #gmCv{display:none!important}
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.763.16</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.763.17</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -12727,10 +12727,27 @@ function titlePad(edge){const any=[0,1,2,3,8,9,12,13].some(i=>edge(i));
   if(setupOpen){const se=$('setup');if(edge(3)){garRowQJ();return;}if(edge(2)){const a=document.activeElement,b=a&&a.closest&&a.closest('#carSeg button');if(b){const ci=+b.dataset.v;cpFavT(ci);const nb=$('carSeg').querySelector('button[data-v="'+ci+'"]');if(nb)try{nb.focus({preventScroll:true});}catch(_){}return;}} /* T642③ パッドの X＝お気に入り（☆） */if(edge(1))u2GarBack();else if(edge(4))garTabStep(-1);else if(edge(5))garTabStep(1);else if(edge(14))garSide(-1);else if(edge(15))garSide(1);else if(edge(12))garNav(-1);else if(edge(13))garNav(1);else if(edge(0)){const a=document.activeElement;if(se.contains(a))a.click();}else if(edge(9))$('setupClose').click();return;}
   if(edge(1)&&catCur!=='top')catUp();else if(edge(12))menuMove(-1);else if(edge(13))menuMove(1);else if(edge(14))menuSide(-1);else if(edge(15))menuSide(1);else if(edge(0)){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('mi'))a.click();else menuFocus('goBtn');}else if(edge(9))padStart();}
 function padStart(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('mi')&&!a.disabled&&a.getClientRects().length){a.click();return;}catTop();$('goBtn').click();} /* T1220c 前は入口の種類で古い RACE などのボタンを押していた。今は「走る」（①車）の1本 */
-layInit();$('tsTip').textContent=tipTx(TIPS[0]);rsvUi();try{if(sessionStorage.getItem('popkart_rsv')){sessionStorage.removeItem('popkart_rsv');rsvRe=1;setTimeout(rsvResume,200);}else if(!localStorage.getItem('popkart_cupT')&&rsvBack()){location.reload();throw 0;}else if(sessionStorage.getItem('popkart_rsvbk')){sessionStorage.removeItem('popkart_rsvbk');setTimeout(()=>{toast('「続きから」の前の走りの設定（セッティング・アシスト・レースの決まり）に戻しました');toastTimer=4;},600);} /* T1064⑩ 読み込み直した後に一言（総点検の画面の5） */ /* T1064⑩ 続きからのレースの途中でページを閉じた時も、次に開いた時に戻す（カップ戦の続きがある時は戻さない＝読み込み直しで続きが消えないように） */}catch(_){}try{const t=JSON.parse(localStorage.getItem('popkart_cupT')||'null');if(t){localStorage.removeItem('popkart_cupT');setTimeout(()=>cupBoot(t),300);}}catch(_){} /* カップ戦の続き */$('tsCourse').textContent=CRSN+(P2P?'　ステージ ':'　全長 ')+(SLEN/1000).toFixed(2)+'km';
+layInit();$('tsTip').textContent=tipTx(TIPS[0]);rsvUi();try{if(sessionStorage.getItem('popkart_rsv')){sessionStorage.removeItem('popkart_rsv');rsvRe=1;setTimeout(function w(){if(window.__swWait)setTimeout(w,100);else rsvResume();},200); /* T1422 */}else if(!localStorage.getItem('popkart_cupT')&&rsvBack()){location.reload();throw 0;}else if(sessionStorage.getItem('popkart_rsvbk')){sessionStorage.removeItem('popkart_rsvbk');setTimeout(()=>{toast('「続きから」の前の走りの設定（セッティング・アシスト・レースの決まり）に戻しました');toastTimer=4;},600);} /* T1064⑩ 読み込み直した後に一言（総点検の画面の5） */ /* T1064⑩ 続きからのレースの途中でページを閉じた時も、次に開いた時に戻す（カップ戦の続きがある時は戻さない＝読み込み直しで続きが消えないように） */}catch(_){}try{const t=JSON.parse(localStorage.getItem('popkart_cupT')||'null');if(t){localStorage.removeItem('popkart_cupT');setTimeout(()=>cupBoot(t),300);}}catch(_){} /* カップ戦の続き */$('tsCourse').textContent=CRSN+(P2P?'　ステージ ':'　全長 ')+(SLEN/1000).toFixed(2)+'km';
 let last=performance.now();
 // スマホの解像度の自動調整（T124）：レース中に3秒平均が約30fps未満なら、描画の細かさを 1.5→1.25→1.0 へ段階的に下げる（上げ戻しはしない）
-{const r0=renderer.render.bind(renderer);let pc=0;renderer.render=function(sc,cam){if(!pc&&sc===scene){pc=1;const tr=scene.traverse;scene.traverse=scene.traverseVisible;try{renderer.compile(scene,cam);const hv=headSpot.visible;headSpot.visible=true;renderer.compile(scene,cam);if(PUBR){const rv=rvSpot.visible;rvSpot.visible=true;renderer.compile(scene,cam);rvSpot.visible=rv;} /* T540 公道バトルの夜は相手のライトも入った描き方を先に作る（前はスタートで約2.4秒止まった） */headSpot.visible=hv;}catch(_){}scene.traverse=tr;} /* T404 ヘッドライトの光が入った描き方も先に作る（夜・霧のレースの始まりで止まらないように） */const r=r0(sc,cam);if(shPend&&sc===scene&&SHADOWS&&sun.shadow.map){shPend=0;shClear();}return r;};} /* T262 最初の描画の前にまとめて準備 */
+{const r0=renderer.render.bind(renderer);let pc=0,sw=0;
+/* T1422 最初の絵の前：描き方（シェーダー）を全部まとめて頼む（1回目の準備は結果を聞かずに進める）。出来上がったら、その時の材料を一度捨てて、今まで通りに準備し直す（ブラウザが覚えた物を使うので速い）。
+   拡張（KHR_parallel_shader_compile）が無い・途中で失敗した時は、今まで通り */
+const swGo=cam=>{try{const gl=renderer.getContext(),X=gl.getExtension('KHR_parallel_shader_compile');if(!X||!X.COMPLETION_STATUS_KHR||typeof removeEventListener!=='function')return; /* 後ろの2つはテストの代用の画面向け */
+  const ps=[],ms=new Set(),old=new Set(renderer.info.programs),ck=renderer.debug.checkShaderErrors,tr=scene.traverse,hv=headSpot.visible,rv=rvSpot.visible,t0=performance.now();
+  const mats=()=>scene.traverse(o=>{if(o.material)for(const m of [].concat(o.material))ms.add(m);});
+  let made=[];const key=e=>{e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' ')e.preventDefault();}; /* 読み込みの幕の下の画面がキーで動かないように */
+  const end=ok=>{window.__swWait=null;removeEventListener('keydown',key,true);
+    try{if(ok===1)for(const p of ps)gl.getProgramParameter(p,gl.LINK_STATUS);mats();for(const m of ms)m.dispose();}catch(e){console.error(e);}
+    for(const p of made)p.cacheKey=''; /* 1回目の準備の物は中身が空。万一残っても使い回さない */window.__sw=[ps.length,Math.round(performance.now()-t0),ok];};
+  gl.linkProgram=p=>{ps.push(p);Object.getPrototypeOf(gl).linkProgram.call(gl,p);};gl.getProgramParameter=(p,q)=>q===gl.LINK_STATUS?true:0;gl.getProgramInfoLog=gl.getShaderInfoLog=()=>'';renderer.debug.checkShaderErrors=false;
+  let ok=1;try{mats();scene.traverse=scene.traverseVisible;renderer.compile(scene,cam);headSpot.visible=true;renderer.compile(scene,cam);if(PUBR){rvSpot.visible=true;renderer.compile(scene,cam);}}catch(e){ok=0;console.error(e);}
+  finally{headSpot.visible=hv;rvSpot.visible=rv;scene.traverse=tr;renderer.debug.checkShaderErrors=ck;delete gl.linkProgram;delete gl.getProgramParameter;delete gl.getProgramInfoLog;delete gl.getShaderInfoLog;made=renderer.info.programs.filter(p=>!old.has(p));}
+  if(!ok){end(0);return;}
+  addEventListener('keydown',key,true);
+  let lost=0;window.__swWait=()=>{let ok=1;try{if(gl.isContextLost()){lost=1;if(performance.now()-t0<30000)return false;ok=0;} /* 画面の部品を失った時は戻るまで待つ */else if(lost)ok=0;else if(performance.now()-t0<30000){for(const p of ps)if(!gl.getProgramParameter(p,X.COMPLETION_STATUS_KHR))return false;}else ok=2;}catch(_){ok=0;}end(ok);return true;};
+ }catch(e){console.error(e);}};
+renderer.render=function(sc,cam){if(!pc&&sc===scene){if(!sw){sw=1;swGo(cam);}if(window.__swWait)return;pc=1;const tr=scene.traverse;scene.traverse=scene.traverseVisible;try{renderer.compile(scene,cam);const hv=headSpot.visible;headSpot.visible=true;renderer.compile(scene,cam);if(PUBR){const rv=rvSpot.visible;rvSpot.visible=true;renderer.compile(scene,cam);rvSpot.visible=rv;} /* T540 公道バトルの夜は相手のライトも入った描き方を先に作る（前はスタートで約2.4秒止まった） */headSpot.visible=hv;}catch(_){}scene.traverse=tr;} /* T404 ヘッドライトの光が入った描き方も先に作る（夜・霧のレースの始まりで止まらないように） */const r=r0(sc,cam);if(shPend&&sc===scene&&SHADOWS&&sun.shadow.map){shPend=0;shClear();}return r;};} /* T262 最初の描画の前にまとめて準備 */
 const AR_FPS=1/33,AR_PC=1/45;let _arBad=0; /* T262 PC は約45fps */let _arT=0,_arN=0;const AR_LOG={drops:0,fps:0,minFps:0,n:0};
 function autoRes(raw){if(bmk||gfxRes!==0||(state!=='race'&&state!=='countdown')||raw>.25){_arT=0;_arN=0;return;}
   _arT+=raw;_arN++;if(_arT<3)return;const avg=_arT/_arN;_arT=0;_arN=0;AR_LOG.fps=1/avg;AR_LOG.n++;AR_LOG.minFps=AR_LOG.n===1?1/avg:Math.min(AR_LOG.minFps,1/avg);
@@ -12738,7 +12755,7 @@ function autoRes(raw){if(bmk||gfxRes!==0||(state!=='race'&&state!=='countdown')|
     if(SHADOWS&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}if(!sunShOn){sun.shadow.needsUpdate=true;shPend=1;}AR_LOG.drops++;}
     else if(pr>1.01){renderer.setPixelRatio(Math.max(1,pr-.25));AR_LOG.drops++;resize();}return;}
   if(avg>AR_FPS&&pr>1.01){renderer.setPixelRatio(Math.max(1,pr-.25));AR_LOG.drops++;resize();}}
-function frame(now){requestAnimationFrame(frame);if(!bmk){frame0(now);return;}const t0=performance.now();bmk.rdF=0;bmk.dcF=0;bmk.trF=0;frame0(now);bmEnd(performance.now()-t0);}
+function frame(now){requestAnimationFrame(frame);if(window.__swWait&&!window.__swWait())return; /* T1422 */if(!bmk){frame0(now);return;}const t0=performance.now();bmk.rdF=0;bmk.dcF=0;bmk.trF=0;frame0(now);bmEnd(performance.now()-t0);}
 const PHH=1/60;let phA=0,phS=null; /* T784 物理の刻みと貯めた時間 */
 function phX(a){if(phS){for(const [k,x,z,h] of phS){k.x=x;k.z=z;k.h=h;}phS=null;} /* 描画の間だけ端数の秒の分を速さで先へ（戻す） */
   if(Math.abs(a)<1e-4)return;phS=[];for(const k of karts){if(k.gone||k.dnf&&k.cr)continue;phS.push([k,k.x,k.z,k.h]);k.x+=(k.vx||0)*a;k.z+=(k.vz||0)*a;k.h+=(k.r||0)*a;}}
@@ -13320,4 +13337,4 @@ if(/[?&]lab(=1)?(&|$)/.test(location.search||'')||location.hash==='#lab')show();
 window.__labSel={open:show,close:hide,get on(){return !!ui;},cfg:LAB_CFG};
 }catch(e){try{console.warn('labEntry',e);}catch(_){}}})();
 </script>
-<script>if(window.__boot&&window.THREE&&!__boot.failed&&!__boot.main)__boot.fail('script'); /* T790 */if(window.__boot&&window.THREE&&!__boot.failed)requestAnimationFrame(function(){requestAnimationFrame(function(){__boot.done();});}); /* T261 */</script>
+<script>if(window.__boot&&window.THREE&&!__boot.failed&&!__boot.main)__boot.fail('script'); /* T790 */if(window.__boot&&window.THREE&&!__boot.failed)requestAnimationFrame(function w(){if(window.__swWait)requestAnimationFrame(w);else requestAnimationFrame(function(){__boot.done();});}); /* T261・T1422 */</script>
