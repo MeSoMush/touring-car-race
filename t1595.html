@@ -4796,6 +4796,9 @@ for(let i=0;i<SPK_N;i++)spkPos[i*3+1]=-50;
 const spkGeo=new THREE.BufferGeometry();spkGeo.setAttribute('position',new THREE.BufferAttribute(spkPos,3));
 const spkTex=canvasTex(32,32,g=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,235,1)');gr.addColorStop(.35,'rgba(255,190,90,.9)');gr.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);});
 const spkPts=new THREE.Points(spkGeo,new THREE.PointsMaterial({map:spkTex,size:.45,color:0xffd090,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));spkPts.frustumCulled=false;scene.add(spkPts);
+/* T1653 点の大きさは画面の高さ×解像度で決まる（three r128）ので、小さなミラーの絵では何倍にもなって鏡全体が1コマ光っていた → 鏡を描く時だけ絵の高さに合わせる。カメラの 1.2m より近い粒は画面いっぱいになるので消し、3.5m までに元の濃さへ（それより遠い見え方は前と同じ） */
+const spkSz=new THREE.Vector2();spkPts.onBeforeRender=(r,q,c,g,m)=>{const t=r.getRenderTarget();m.size=.45*(t&&(t===mirRT||t===ckRT[0]||t===ckRT[1])?t.height/(r.getSize(spkSz).y*r.getPixelRatio()):1);};
+spkPts.material.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.vertexShader='varying float spkNr;\n'+sh.vertexShader.replace('gl_PointSize = size;','gl_PointSize = size;spkNr=smoothstep(1.2,3.5,-mvPosition.z);');sh.fragmentShader='varying float spkNr;\n'+sh.fragmentShader.replace('#include <map_particle_fragment>','#include <map_particle_fragment>\ndiffuseColor.a*=spkNr;');};
 function spark(x,z,vx,vz,n,nx,nz){if(hibM>0){hibSp(x,z,vx,vz,n,nx,nz);return;}const pl=camTarget();if(!pl||Math.hypot(x-pl.x,z-pl.z)>130)return;
   for(let j=0;j<n;j++){const i=spkI;spkI=(spkI+1)%SPK_N;const o=i*3;spkPos[o]=x;spkPos[o+1]=.3+__VR()*.25;spkPos[o+2]=z;
     spkV[o]=vx*.55+(__VR()-.5)*5;spkV[o+1]=1.2+__VR()*3.2;spkV[o+2]=vz*.55+(__VR()-.5)*5;spkL[i]=.22+__VR()*.38;}spkLive=1;} /* T678① 見た目の乱数 */
@@ -4806,7 +4809,7 @@ function stepSparks(dt){hibStep(dt);if(!spkLive)return;let any=0;
   spkGeo.attributes.position.needsUpdate=true;spkLive=any;}
 /* T1595 試し版の火花：短い線の集まり（描画1回）。乱数は見た目用の __VR だけ。走りの値は読むだけで書かない
    hibM＝量（0 なし・1 少なめ・2 ふつう・3 多め）、hibLn＝線の上限、hibFl＝光の絵の上限（まわりが一瞬明るくなる分）、hibK＝出す量の倍率 */
-let hibM=(()=>{try{const m=/[?&]hib=([0-3])/.exec(location.search||'');return m?+m[1]:2;}catch(_){return 2;}})();
+let hibM=(()=>{try{const m=/[?&]hibr=([0-3])/.exec(location.search||'');return m?+m[1]:1;}catch(_){return 1;}})();
 const hibLn=isTouch?[0,90,180,280]:[0,150,320,520],hibFl=16,hibK=[0,.45,1,1.9],hibN=hibLn[3],hibP=new Float32Array(hibN*3),hibV=new Float32Array(hibN*3),hibH=new Float32Array(hibN*4) /* 残り・寿命・太さ・跳ねた回数 */,hibW=new Float32Array(hibFl*6) /* x・y・z・残り・寿命・強さ */;
 const hibA=new Float32Array((hibN+hibFl*2)*4),hibB=new Float32Array((hibN+hibFl*2)*4),hibC=new Float32Array((hibN+hibFl*2)*3),hibCm={x:0,y:0,z:0,vx:0,vy:0,vz:0,ok:0};let hibTk=0,hibUi=null;hibCm.i=0;hibCm.f=0;
 const hibG=(()=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([0,-1,0,1,-1,0,1,1,0,0,1,0]),3));g.setIndex([0,1,2,0,2,3]);
@@ -4814,17 +4817,17 @@ const hibG=(()=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('pos
 /* iA＝頭の位置と太さ（光の絵は半径）、iB＝尾の位置と種類（0 線・1 こちらを向く光・2 路面に広がる光）、iC＝色 */
 const hibMs=(()=>{const m=new THREE.ShaderMaterial({uniforms:{uH:{value:720}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,
   vertexShader:'uniform float uH;attribute vec4 iA;attribute vec4 iB;attribute vec3 iC;varying vec2 vU;varying vec3 vC;varying float vT;\n#include <common>\nvoid main(){vU=vec2(position.x*2.-1.,position.y);vC=iC;vT=iB.w;vec3 a=iA.xyz,b=iB.xyz;float w=iA.w;a.y+=terrH(a.xz);vec3 p;'+
-   'if(iB.w>1.5){vec3 q=iA.xyz+vec3(vU.x*w,0.,vU.y*w);q.y+=terrH(q.xz);p=(viewMatrix*vec4(q,1.)).xyz;p*=.995;}'+
+   'float cd=length((viewMatrix*vec4(a,1.)).xyz),pf=2./projectionMatrix[1][1];if(cd<1.5){gl_Position=vec4(2.,2.,2.,1.);return;}vC*=smoothstep(1.5,3.,cd);if(iB.w>.5){float wm=cd*pf*.1;vC*=smoothstep(2.5,5.,cd)*min(1.,wm/w);w=min(w,wm);}if(iB.w>1.5){vec3 q=iA.xyz+vec3(vU.x*w,0.,vU.y*w);q.y+=terrH(q.xz);p=(viewMatrix*vec4(q,1.)).xyz;p*=.995;}'+
    'else if(iB.w>.5){p=(viewMatrix*vec4(a,1.)).xyz;float d=length(p);p*=max(.2,(d-.7)/max(d,.01));p.xy+=vU*w;}'+
-   'else{b.y+=terrH(b.xz);vec3 A=(viewMatrix*vec4(a,1.)).xyz,B=(viewMatrix*vec4(b,1.)).xyz;const float nr=-.25;if(A.z>nr&&B.z>nr){gl_Position=vec4(2.,2.,2.,1.);return;}if(A.z>nr)A=mix(B,A,(nr-B.z)/(A.z-B.z));else if(B.z>nr)B=mix(A,B,(nr-A.z)/(B.z-A.z));'+
-   'vec2 d=A.xy/-A.z-B.xy/-B.z;float l=length(d);d=l>1e-5?d/l:vec2(1.,0.);p=mix(B,A,position.x);float px=-p.z*2./(projectionMatrix[1][1]*uH),h=max(w*.5,px*.75);vC*=mix(1.,.62,step(w*.5,px*.75)*min(1.,-p.z/140.));h*=mix(.4,1.,position.x)*5.;p.xy+=vec2(-d.y,d.x)*position.y*h+d*vU.x*h*.3;}'+
+   'else{b.y+=terrH(b.xz);vec3 A=(viewMatrix*vec4(a,1.)).xyz,B=(viewMatrix*vec4(b,1.)).xyz;const float nr=-.25;if(A.z>-1.5||B.z>-1.5&&iB.w<.1){gl_Position=vec4(2.,2.,2.,1.);return;}if(A.z>nr)A=mix(B,A,(nr-B.z)/(A.z-B.z));else if(B.z>nr)B=mix(A,B,(nr-A.z)/(B.z-A.z));'+
+   'vec2 d=A.xy/-A.z-B.xy/-B.z;float l=length(d),lm=pf*(iB.w<.1?.02:.12);if(l>lm)B=mix(A,B,lm/l);d=l>1e-5?d/l:vec2(1.,0.);p=mix(B,A,position.x);float px=-p.z*2./(projectionMatrix[1][1]*max(uH,200.)),h=max(w*.5,px*.75);vC*=mix(1.,.62,step(w*.5,px*.75)*min(1.,-p.z/140.));h*=mix(.4,1.,position.x)*5.;h=min(h,-p.z*pf*.01);p.xy+=vec2(-d.y,d.x)*position.y*h+d*vU.x*h*.3;}'+
    'gl_Position=projectionMatrix*vec4(p,1.);}',
-  fragmentShader:'varying vec2 vU;varying vec3 vC;varying float vT;\nvoid main(){if(vT>.5){float r=length(vU);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(pow(vC,vec3(2.2))*a*a*(vT>1.5?1.:a),1.);\n#include <encodings_fragment>\nreturn;}float y=abs(vU.y),c=1.-smoothstep(.1,.28,y),g=(1.-y);float e=1.-smoothstep(.75,1.,abs(vU.x));gl_FragColor=vec4((pow(vC,vec3(2.2))*c+pow(vC*vec3(1.,.72,.45),vec3(2.2))*g*g*.38)*e,1.);\n#include <encodings_fragment>\n}'});
+  fragmentShader:'varying vec2 vU;varying vec3 vC;varying float vT;\nvoid main(){if(vT>.5){float r=length(vU);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(pow(max(vC,vec3(0.)),vec3(2.2))*a*a*(vT>1.5?1.:a),1.);\n#include <encodings_fragment>\nreturn;}float y=abs(vU.y),c=1.-smoothstep(.1,.28,y),g=(1.-y);float e=1.-smoothstep(.75,1.,abs(vU.x));gl_FragColor=vec4((pow(max(vC,vec3(0.)),vec3(2.2))*c+pow(max(vC,vec3(0.))*vec3(1.,.72,.45),vec3(2.2))*g*g*.38)*e,1.);\n#include <encodings_fragment>\n}'});
   m.userData.lin=1;const o=new THREE.Mesh(hibG,m);o.frustumCulled=false;o.visible=false;o.renderOrder=3;scene.add(o);return o;})();
 const hibY=new Float32Array(hibN); /* 線の長さの倍率（0＝壁などの長い線のまま。床の火花は短いかけら） */
-function hibAdd(x,y,z,vx,vy,vz,lf,w,ly){const i=hibCm.i%hibLn[hibM],o=i*3,q=i*4;hibY[i]=ly||0;hibCm.i=i+1;hibP[o]=x;hibP[o+1]=y;hibP[o+2]=z;hibV[o]=vx;hibV[o+1]=vy;hibV[o+2]=vz;hibH[q]=hibH[q+1]=lf;hibH[q+2]=w;hibH[q+3]=0;}
+function hibAdd(x,y,z,vx,vy,vz,lf,w,ly){if(!isFinite(x+y+z+vx+vy+vz+lf+w)||!(lf>0))return;const i=hibCm.i%hibLn[hibM],o=i*3,q=i*4;hibY[i]=ly||0;hibCm.i=i+1;hibP[o]=x;hibP[o+1]=y;hibP[o+2]=z;hibV[o]=vx;hibV[o+1]=vy;hibV[o+2]=vz;hibH[q]=hibH[q+1]=lf;hibH[q+2]=w;hibH[q+3]=0;}
 /* 当たった瞬間の光（灯りは増やさず、光の絵を重ねるだけ） */
-function hibSet(x,y,z,s){const o=(hibCm.f=(hibCm.f+1)%hibFl)*6;hibW[o]=x;hibW[o+1]=y;hibW[o+2]=z;hibW[o+3]=hibW[o+4]=.07+.06*__VR();hibW[o+5]=s;}
+function hibSet(x,y,z,s){if(!isFinite(x+y+z+s))return;const o=(hibCm.f=(hibCm.f+1)%hibFl)*6;hibW[o]=x;hibW[o+1]=y;hibW[o+2]=z;hibW[o+3]=hibW[o+4]=.07+.06*__VR();hibW[o+5]=s;}
 const hibNr=(x,z)=>{const p=camTarget();return p&&Math.hypot(x-p.x,z-p.z)<200||Math.hypot(x-camera.position.x,z-camera.position.z)<200;};
 /* 壁・車・縁石とこすれた時。溶接のように、当たった点から四方へ速さのばらばらな粒を散らす。nx・nz＝壁から離れる向き（車どうしなどは無し） */
 function hibSp(x,z,vx,vz,n,nx,nz){if(!hibNr(x,z))return;const K=hibK[hibM],c=Math.min(hibTk,Math.round((n*11+__VR()*4)*K));if(c<=0)return;hibTk-=c;const y=.25+__VR()*.3,sp=Math.hypot(vx,vz),big=Math.min(1,n/6);
@@ -4836,37 +4839,45 @@ function hibSp(x,z,vx,vz,n,nx,nz){if(!hibNr(x,z))return;const K=hibK[hibM],c=Mat
    hibFlr＝その車の床の余裕 c・1G でサスが沈む量 z・つり合いの車重 m・前のめりの効き p・空力で沈む効き a。
    車種：背の高さ SPEC.h／レース専用車 nhb／フォーミュラ。区分のレース仕様（KIT の df）とチューンのエアロ k.tn[4]（リップ・ディフューザー／GT ウイング）の張り出しで床の余裕が減る。車高 k.rh・サス k.su も。車種ごとの上限は無い */
 const hibRt=[0,.3,1,1.8]; /* 出やすさの倍率（少なめ・ふつう・多め）。1回の線の数は hibK */
-const hibOv={form:29.5,race:55,road:[96,300],kit:18,aero:[0,24,28],low:[.8,.76,.57],up:1.3,hz:[3,2.6,1.7,.35],su:.13,s:[2.5,6.5,13],rate:6,rough:8,curb:8,joint:20,kobu:15,sq:[4.6,1.1,.7],br:[2,1.25,1],a:[.3,.6,1],mt:[1.9,.8,.5]};
+const hibOv={form:9,race:55,road:[96,300],kit:18,aero:[0,24,28],low:[.8,.76,.57],up:1.3,hz:[3,2.6,1.7,.35],su:.13,s:[2.5,6.5,13],rate:6,rough:8,curb:8,joint:20,kobu:15,sq:[1,1.1,.7],st:.93,w:[.35,0,0],tg:[26,20],br:[2,1.25,1],a:[.3,.6,1],mt:[1.9,.8,.5]};
+/* T1595 v3 フォーミュラの車高は、その級の最高速の押し付けで沈んでも form mm 残るように決めてある物とする（前は級によらず同じで、押し付けの強い級は直線でほぼ床が付いていた）。
+   w＝出やすさの裾（残りがある時に急に出にくくなる分）。後ろ下がりは、低い速さで後輪が強く蹴る出だしに大きく、速くなると消える */
 /* 路面のこぶ：48m ごとに、道の場所で決まる高さ 0〜1（どの車も同じ所で打つ。高い所はまれ） */
 const hibKb=i=>{const j=i*SP/48|0;if(i*SP%48>4)return 0;const v=Math.sin(j*127.1+CRSI*31.7)*43758.5453;return (v-Math.floor(v))**5;};
 /* 濡れた路面では床の火花は出ない。k._w＝その車の足元の濡れ（乾いていく途中は、走る線ほど小さい） */
 const hibWt=k=>Math.max(0,1-(k._w!=null&&state!=='replay'?k._w:ENV.wet||0)/.1);
 function hibFlr(k){const O=hibOv,P=SPEC[k.ci]||SPEC[0],F=isForm(),t=F?0:P.nhb?1:2,h=P.h||P.rh||.5,kd=Math.min(1,k.kit&&!F?k.kit.df||0:0);
   let c=F?O.form:t===1?O.race:O.road[0]+O.road[1]*(h-.46)-O.kit*kd;const r=k.rh||0;c*=r<0?1+(O.low[t]-1)*-r:1+(O.up-1)*r;if(k.tn)c-=O.aero[k.tn[4]||0]||0;
-  const hz=(O.hz[t]+(t===2?O.hz[3]*kd:0))*(1-O.su*(k.su||0));return {c:Math.max(8,c),z:9800/(6.2832*hz)**2*(F?1:(k.mm||1)**.3) /* 重い車ほど沈む */,m:1250*(F||freeOn()?carMass(k.ci):k.mm||1) /* 区分の仕様はその重さに合わせたばね。何でもありは、改造で軽くなった分だけ浮く */,p:1.45*(k.llh||h)/(P.wb||2.7),a:O.a[t],e:O.br[t],s:O.s[t],q:O.sq[t],b:O.mt[t]};} /* b＝床の材質：フォーミュラは床に金具（擦り板）が付いていて派手、GT は床板の縁、ふつうの車は鉄板の角だけ */
+  const zf=9800/(6.2832*O.hz[0]*(1-O.su*(k.su||0)))**2;if(F)c+=zf*O.a[0]*AERO*(k.dfm||1)*(fcl(ccChoice).v/3.6)**2/G;const hz=(O.hz[t]+(t===2?(kd>=1?.7:O.hz[3]*kd):0))*(1-O.su*(k.su||0));const o={c:Math.max(8,c),z:9800/(6.2832*hz)**2*(F?1:(k.mm||1)**.3) /* 重い車ほど沈む */,m:1250*(F||freeOn()?carMass(k.ci):k.mm||1) /* 区分の仕様はその重さに合わせたばね。何でもありは、改造で軽くなった分だけ浮く */,p:1.45*(k.llh||h)/(P.wb||2.7),a:O.a[t],e:O.br[t],s:O.s[t],q:O.sq[t],b:O.mt[t],w:O.w[t],h:F?O.st*c:0,g:F?O.tg[0]:t===1||kd>=1||k.tn&&k.tn[4]>0?O.tg[1]:0}; /* b＝床の材質：フォーミュラは床に金具（擦り板）が付いていて派手、GT は床板の縁、ふつうの車は鉄板の角だけ */ let ng=0;for(const n in o)if(!isFinite(o[n]))ng=1;if(ng){o.c=1e4;o.z=1;o.m=1250;o.p=o.q=o.e=o.a=o.s=o.b=1;o.w=o.h=0;}return o;} /* 数でない値が来たら出さない */
+/* 擦る所（車の中心からの前後 m）。車輪の位置から決める。フォーミュラ＝真ん中の細い板の留め具 4 点（前の端の近く＝前輪の後ろ・真ん中・後ろ寄りに 2 点）で、左右は中心から ±15cm。箱の車＝点の表 q.P［前後, 左右, ほかの点より高い分 mm］：GT・エアロ付き＝前の張り出しの下の擦り金具（左右）と、後ろ中央の下・整流板の端（左右）／ふつうの車＝あごの下（左右）・床の真ん中・マフラー。q.pe＝フォーミュラの車体の後ろの端 */
+function hibPos(k,q){let a=1.35,b=-1.35,r=.32;const W=k.g.wheels;if(W&&W.length){a=-9;b=9;for(const w of W){if(w.z>a){a=w.z;r=w.r||r;}if(w.z<b)b=w.z;}}if(!(a>b&&a<4&&b>-4)){a=1.35;b=-1.35;}const F=isForm(),f=a-r-.25,e=b-.05;q.pl=F?[f,f+(e-f)*.5,f+(e-f)*.8,e]:null;q.pe=b-.55;q.wa=a;q.wb=b;q.wg=a-r-.6;const ae=(SPEC[k.ci]||SPEC[0]).nhb||(k.tn&&k.tn[4]>0)||k.kit;q.P=F?null:ae?[[a+.5,.5,0],[a+.5,-.5,0],[b-.5,.25,3],[b-.5,-.25,3]]:[[a+.35,.4,4],[a+.35,-.4,4],[(a+b)/2,.1,8],[b-.35,.4,0]];}
+/* 車の中や鼻先の視点で見ている車か（その車の床の光の絵は、目のすぐ前になるので出さない） */
+const hibOb=k=>{const m=camEff();return k===camTarget()&&(m===1||m===5||m===3&&DIR.sub==='onboard');};
 function hibCars(dt){if(state!=='race'&&state!=='finished'&&state!=='replay'&&state!=='title')return;
   for(const k of karts){if(k.gone||k.dnf||!k.g)continue;const wt=hibWt(k),q=k.g.hibU||(k.g.hibU={t:0,a:0,i:0,x:0}),u=Math.abs(k.u);if(u<.5||RSI[k.idx]!==0||k.surf!=='road'&&k.surf!=='curb'||(k.pit||0)>0||wt<=0||!hibNr(k.x,k.z)){q.t=0;q.w=0;continue;}
-    const tn=state==='race'?k.tnf||1:1+u*u*terrAt(k.x,k.z,k.h).kv/G;if(!q.f||(q.r-=dt)<=0){q.f=hibFlr(k);q.r=.5;} /* ピットで変えた分も入る */
+    const tn=state==='race'?k.tnf||1:1+u*u*terrAt(k.x,k.z,k.h).kv/G;if(!q.f||(q.r-=dt)<=0){q.f=hibFlr(k);hibPos(k,q);q.r=.5;} /* ピットで変えた分も入る */
     const f=q.f,O=hibOv,M=1250*(k.mm||1)+(k.ev?0:k.fuel||0),ax=k.ax/G; /* 燃料を積んでいるほど重く、減るほど浮く */
     let bp=k.surf==='curb'?O.curb:0;if(RPG[k.idx])bp+=O.rough;if(CRS.elev&&k.idx*SP%64<6){const j=k.idx*SP/64|0;if(q.j!==j){q.j=j;q.jb=__VR()**3;}bp+=O.joint*q.jb*Math.min(1.4,u/55);} bp+=O.kobu*hibKb(k.idx)*Math.min(1.4,u/55); /* 縁石・公道の荒れ・高架のつなぎ目（段差は毎回ばらばらで、大きいのはまれ）・こぶ */
-    const zt=f.z*Math.max(0,tn-1),zb=f.z*f.p*f.e*Math.max(0,-ax),zs=f.z*f.p*f.q*Math.max(0,ax) /* 坂の底・前のめり・後ろ下がり（mm） */,sag=f.z*(M/f.m*(1+f.a*AERO*(k.dfm||1)*u*u/G)-1)+zt+zb+zs+bp,X=(f.c-sag)/f.s;q.x=X; /* X＝床の残り ÷ 出やすさの幅。0 で擦る */
+    const zt=f.z*Math.max(0,tn-1),zb=f.z*f.p*f.e*Math.max(0,-ax),zs=Math.max(f.z*f.p*f.q*Math.max(0,ax),f.h*Math.max(0,Math.min(1.1,ax))*Math.max(0,1-u/24)) /* 坂の底・前のめり・後ろ下がり（mm） */,sag=f.z*(M/f.m*(1+f.a*AERO*(k.dfm||1)*u*u/G)-1)+zt+zb+zs+bp,X=(f.c-sag)/f.s;if(!isFinite(X)){q.t=0;q.w=0;continue;}const tg=f.g?Math.max(0,Math.min(1,Math.max((-ax-.8)/.8,(ax-.5)/.4,(bp+zt-f.g)/10))):1; /* フォーミュラと、GT 仕様・エアロ付きの車（f.g＝段差の線 mm）：きっかけ（強いブレーキ・強い加速・こぶ／縁石／坂の底）がある時だけ。押し付けと燃料の重さは、その時の出やすさに効く */q.x=X; /* X＝床の残り ÷ 出やすさの幅。0 で擦る */
     const sp=Math.max(Math.min(1,(u-18)/14),Math.min(1,u/3)*Math.max(0,Math.min(1,(ax-.45)/.35)));if(sp<=0){q.t=0;q.w=0;continue;} /* 遅い時は、強い加速（スタート）の時だけ */
-    if(q.t<=0){const c=Math.min(1,Math.exp(-X)),lm=c*O.rate*hibRt[hibM]*sp*wt;q.d=Math.max(0,(q.d||0)-2*dt);if((q.w=(q.w||0)-dt)<=0&&q.b>0){q.b--;q.t=.03+.03*__VR();q.w=q.t+.05+.05*__VR();q.i*=.72+.2*__VR();q.n=1;} /* パパパ と続けて打つ */
+    if(q.t<=0){const c=Math.min(1,Math.exp(-X-f.w*Math.max(0,X)**2)),lm=c*O.rate*hibRt[hibM]*sp*wt*tg;q.d=Math.max(0,(q.d||0)-2*dt);if((q.w=(q.w||0)-dt)<=0&&q.b>0){q.b--;q.t=.03+.03*__VR();q.w=q.t+.05+.05*__VR();q.i*=.72+.2*__VR();q.n=1;} /* パパパ と続けて打つ */
       else if(q.w<=0&&__VR()<lm*dt){const S=3*bp+1.5*zt+1.5*zs+.6*f.s;q.h=Math.max(0,Math.min(1,(S/(S+1.3*zb)+.24*(__VR()-.5))*Math.exp(-q.d/.3)));q.i=Math.min(1,.35+.45*c+.3*__VR());q.s=(__VR()-.5)*1.3;q.n=1;
-        q.t=q.h*(.03+.03*__VR())+(1-q.h)*(.14+.3*__VR()*(.5+c));q.b=q.h>.5?1+(__VR()*(1+2*c)|0):0;q.w=q.t+.05+.04*__VR();const a=bp+zt+.6*f.s;q.z=__VR()*(zb+zs+a)<zb+.4*a?1:0;}} /* q.z＝擦る所：前のめりは前寄り、加速は後ろ寄り */
-    if(q.t<=0)continue;q.t-=dt;q.d=Math.min(1.5,(q.d||0)+dt);const H=q.h||0;if(q.t<=0&&H<.5&&X<1.6&&__VR()<.85)q.t=.08+.12*__VR(); /* 擦れが続く間はつながる */const fx=Math.sin(k.h),fz=Math.cos(k.h),zf=q.z?1.75:-1.9;let c=(300-60*H)*hibK[hibM]*q.i*q.f.b*wt*dt+q.a;
-    if(q.n){c+=(10+34*H)*hibK[hibM]*q.i*q.f.b;q.n=0;hibSet(k.x+fx*zf+fz*q.s,.12,k.z+fz*zf-fx*q.s,Math.min(1.1,((.25+.15*H)+(.3+.2*H)*q.i)*(.45+.55*q.f.b)));}
+        q.t=q.h*(.03+.03*__VR())+(1-q.h)*(.14+.3*__VR()*(.5+c));q.b=q.h>.5?1+(__VR()*(1+2*c)|0):0;q.w=q.t+.05+.04*__VR();const a=bp+zt+.6*f.s;q.z=__VR()*(zb+zs+a)<zb+.4*a?1:0;if(q.pl){const v=__VR();q.z=v<.2*zb/(zb+zs+a+.01)?1:0;q.k=q.z?0:v<.4?1:v<.7?2:3;q.s*=.23;}else if(q.P){let m=-1e9;for(const o of q.P){const w=(2*o[0]-q.wa-q.wb)/(q.wa-q.wb),v=(zb-zs)*w-o[2]+(.6*f.s+.5*bp)*__VR();if(v>m){m=v;q.zf=o[0];q.s=o[1]+(__VR()-.5)*.12;}}q.z=q.zf>0?1:0;} /* 前後の沈みで、その時いちばん低い点だけが擦る。フォーミュラの板は、強いブレーキの時だけ、2割までが前の端の留め具 */}} /* q.z＝擦る所：前のめりは前寄り、加速は後ろ寄り */
+    if(q.t<=0)continue;q.t-=dt;q.d=Math.min(1.5,(q.d||0)+dt);const H=q.h||0;if(q.t<=0&&H<.5&&X<1.6&&tg>.2&&__VR()<.85)q.t=.08+.12*__VR(); /* 擦れが続く間はつながる */const fx=Math.sin(k.h),fz=Math.cos(k.h),zf=q.pl?q.pl[q.k||0]:q.zf||0,zg=q.pl?q.pe-.15:Math.min(zf-.35,q.wg);let c=(300-60*H)*hibK[hibM]*q.i*q.f.b*wt*dt+q.a;
+    if(q.n){c+=(10+34*H)*hibK[hibM]*q.i*q.f.b;q.n=0;if(!(raceTime-q.fl<.35&&raceTime>=q.fl)){q.fl=raceTime;if(!hibOb(k))hibSet(k.x+fx*zg+fz*q.s,.12,k.z+fz*zg-fx*q.s,Math.min(1.1,((.25+.15*H)+(.3+.2*H)*q.i)*(.45+.55*q.f.b)));}} /* 光は 0.35 秒に1回まで（点滅に見えないように） */
     const m=Math.min(hibTk,Math.floor(c));q.a=Math.min(1,c-Math.floor(c));hibTk-=m;
-    for(let j=0;j<m;j++){const f=zf-__VR()*(.3+(1-H)*1.2),l=q.s+(__VR()-.5)*.5,r=__VR(),v0=__VR(),cr=(1-H)*(.03+.3*v0*v0)+H*(.1+.4*v0),sd=(__VR()-.5)*((1-H)*(1.5+3*r)+H*(3+7*r)),up=__VR()<H?1.2+(2.2+6.3*q.i)*r:__VR()<.12?1.5+4*r:.1+1.1*r*r; /* 引きずる＝通った線の上に低く残り、一部だけ高く跳ねる。打つ＝勢いよく上へ（強い時で約3m） */
+    for(let j=0;j<m;j++){let f=zf-__VR()*(q.pl?.12:.3+(1-H)*1.2);const l=q.s+(__VR()-.5)*(q.pl?.05:.12),r=__VR(),v0=__VR(),cr=(1-H)*(.03+.3*v0*v0)+H*(.1+.4*v0),sd=(__VR()-.5)*((1-H)*(1.5+3*r)+H*(3+7*r)),up=__VR()<H?1.2+(2.2+6.3*q.i)*r:__VR()<.12?1.5+4*r:.1+1.1*r*r; /* 引きずる＝通った線の上に低く残り、一部だけ高く跳ねる。打つ＝勢いよく上へ（強い時で約3m） */
+      if(q.pl&&up>1)f=Math.min(f,q.pe-.3*__VR()); /* 高く上がる粒は、床の下をくぐり、車の後ろの端を出てから見える */
       hibAdd(k.x+fx*f+fz*l,.06,k.z+fz*f-fx*l,k.vx*cr+fz*sd,up,k.vz*cr-fx*sd,(.35+.85*__VR())*(.6+.5*q.i),.009+.009*__VR(),.3+.25*H);}
-    if((q.l=(q.l||0)-dt)<=0){q.l=.045;hibSet(k.x+fx*zf+fz*q.s,.09,k.z+fz*zf-fx*q.s,.2+.32*q.i*Math.min(1.4,q.f.b)*(1-.3*H));} /* 擦れている間、根元が固まって光る */
+    q.gx=k.x+fx*zg+fz*q.s;q.gz=k.z+fz*zg-fx*q.s;q.gs=.2+.32*q.i*Math.min(1.4,q.f.b)*(1-.3*H); /* 擦れている間、根元が固まって光る（hibStep が車ごとに1つ、なめらかに点けて消す） */
     if(k.isPlayer)scrLv=Math.max(scrLv,.25+.4*q.i);}}
 function hibStep(dt){if(hibM<=0){if(hibMs.visible)hibMs.visible=false;spkPts.visible=true;return;}spkPts.visible=false;
   hibTk=Math.min(190*hibK[hibM],hibTk+(isTouch?260:520)*hibK[hibM]*dt);if(dt>0)hibCars(dt);
   /* 線の長さは、カメラから見た動きの分（速い物ほど長い）。カメラが切り替わった時は 0 とみなす */
   const cp=camera.position,cm=hibCm;if(dt>1e-4){const a=(cp.x-cm.x)/dt,b=(cp.y-cm.y)/dt,c=(cp.z-cm.z)/dt;if(a*a+b*b+c*c<14400){cm.vx=a;cm.vy=b;cm.vz=c;}else cm.vx=cm.vy=cm.vz=0;cm.x=cp.x;cm.y=cp.y;cm.z=cp.z;}
-  const hibDy=Math.max(0,Math.min(1,((sun.visible===false?0:sun.intensity)-.5)/2.9));let n=0;const L=hibLn[hibM],dr=Math.exp(-1.5*dt),put=(x,y,z,w,x2,y2,z2,t,r,g,b)=>{const q=n*4,o=n*3;hibA[q]=x;hibA[q+1]=y;hibA[q+2]=z;hibA[q+3]=w;hibB[q]=x2;hibB[q+1]=y2;hibB[q+2]=z2;hibB[q+3]=t;hibC[o]=r;hibC[o+1]=g;hibC[o+2]=b;n++;};
+  const hibDy=Math.max(0,Math.min(1,((sun.visible===false?0:sun.intensity)-.5)/2.9));let n=0;const L=hibLn[hibM],dr=Math.exp(-1.5*dt),put=(x,y,z,w,x2,y2,z2,t,r,g,b)=>{if(n>=hibN+hibFl*2||!isFinite(x+y+z+w+x2+y2+z2+r+g+b))return; /* 数でない粒・入り切らない分は描かない */const q=n*4,o=n*3;hibA[q]=x;hibA[q+1]=y;hibA[q+2]=z;hibA[q+3]=w;hibB[q]=x2;hibB[q+1]=y2;hibB[q+2]=z2;hibB[q+3]=t;hibC[o]=r;hibC[o+1]=g;hibC[o+2]=b;n++;};
   for(let i=0;i<hibFl;i++){const o=i*6;if(hibW[o+3]<=0)continue;const f=hibW[o+3]/hibW[o+4],s=hibW[o+5]*f;hibW[o+3]-=dt;put(hibW[o],hibW[o+1],hibW[o+2],.9+1.5*hibW[o+5],0,0,0,1,1*s,.85*s,.62*s);put(hibW[o],.07,hibW[o+2],2.8+3.4*hibW[o+5],0,0,0,2,.72*s,.5*s,.3*s);}
+  for(const k of karts){const U=k.g&&k.g.hibU;if(!U||!U.gs)continue;const on=U.t>0&&!k.gone&&!k.dnf;U.ge=(U.ge||0)+((on?U.gs:0)-(U.ge||0))*(1-Math.exp(-Math.max(0,dt)/(on?.05:.12)));const s=U.ge;if(!(s>.02)||hibOb(k)||!hibNr(U.gx,U.gz))continue;put(U.gx,.09,U.gz,.9+1.5*U.gs,0,0,0,1,s,.85*s,.62*s);put(U.gx,.07,U.gz,2.8+3.4*U.gs,0,0,0,2,.72*s,.5*s,.3*s);}
   for(let i=0;i<L;i++){const q=i*4;if(hibH[q]<=0)continue;hibH[q]-=dt;if(hibH[q]<=0)continue;const o=i*3;let vy=hibV[o+1]-9.8*dt;hibV[o]*=dr;hibV[o+2]*=dr;hibP[o]+=hibV[o]*dt;hibP[o+1]+=vy*dt;hibP[o+2]+=hibV[o+2]*dt;
     if(hibP[o+1]<.06){hibP[o+1]=.06;if(vy<0){vy*=-(.22+.3*__VR());hibV[o]=hibV[o]*.78+(__VR()-.5)*1.6;hibV[o+2]=hibV[o+2]*.78+(__VR()-.5)*1.6;
       if(hibH[q+3]<1&&__VR()<.3&&hibTk>1){hibTk--;hibAdd(hibP[o],.08,hibP[o+2],hibV[o]+(__VR()-.5)*5,1+__VR()*2,hibV[o+2]+(__VR()-.5)*5,.08+.14*__VR()+(hibY[i]?.25*__VR():0),.012,hibY[i]);} /* 路面に落ちてはじける */hibH[q+3]++;}}
@@ -4874,7 +4885,7 @@ function hibStep(dt){if(hibM<=0){if(hibMs.visible)hibMs.visible=false;spkPts.vis
     /* 冷め方：白 → 黄 → 橙 → 赤 → 消える */
     const r=H>.3?1:H/.3,g=H>.8?.86+.12*(H-.8)/.2:H>.3?.4+.46*(H-.3)/.5:.4*(H/.3)**1.4,b=H>.8?.5+.45*(H-.8)/.2:H>.4?.1+.4*(H-.4)/.4:.1*H/.4;
     let tx=hibV[o]-cm.vx,ty=vy-cm.vy,tz=hibV[o+2]-cm.vz;const l=Math.hypot(tx,ty,tz)||1,ky=hibY[i],k=(ky?Math.min(.55,Math.max(.05,l*.026*ky)):Math.min(1.7,Math.max(.05,l*.026)))*Math.min(1,(hibH[q+1]-hibH[q])/.026+.15)/l;
-    const dw=ky?hibDy*Math.min(1,H*1.5):0;put(hibP[o],hibP[o+1],hibP[o+2],hibH[q+2]*(1+.5*(ky?hibDy:0)),hibP[o]-tx*k,Math.max(.05,hibP[o+1]-ty*k),hibP[o+2]-tz*k,0,r,g+(1-g)*.6*dw,b+(1-b)*.5*dw);} /* 明るい昼ほど白っぽく、暗いほど橙 */
+    const dw=ky?hibDy*Math.min(1,H*1.5):0;put(hibP[o],hibP[o+1],hibP[o+2],hibH[q+2]*(1+.5*(ky?hibDy:0)),hibP[o]-tx*k,Math.max(.05,hibP[o+1]-ty*k),hibP[o+2]-tz*k,ky?0:.3,r,g+(1-g)*.6*dw,b+(1-b)*.5*dw);} /* 明るい昼ほど白っぽく、暗いほど橙 */
   hibG.instanceCount=n;hibMs.visible=n>0;cm.n=n;if(n){hibMs.material.uniforms.uH.value=innerHeight;for(const a of ['iA','iB','iC']){const t=hibG.attributes[a];t.updateRange.offset=0;t.updateRange.count=n*t.itemSize;t.needsUpdate=true;}}}
 let DGL0=500,DGL1=850,FINCAM=1; /* T891 実際の温度に（鉄は 500℃くらいから赤く見える。カーボンは +200） */ // T178：ディスクが光り始める・いちばん明るい温度（℃）、FINCAM＝自分がゴールしたら中継カメラへ
 let scrLv=0; // T174 自車がこすれている強さ（0〜1）。擦れる音の大きさに使い、毎フレーム減らす
@@ -14180,7 +14191,7 @@ window.__bm={start:bmStart,abort:()=>bmk&&bmAbort('テスト'),get:()=>bmk,last:
 {const hibNm=['なし','少なめ','ふつう','多め'],b=document.createElement('button');hibUi=b;b.type='button';b.id='hibBtn';b.tabIndex=-1;
  b.style.cssText='position:fixed;z-index:60;left:calc(178px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));padding:5px 10px;font:700 13px/1.25 var(--dot);color:#fff;background:rgba(15,17,21,.82);border:1px solid rgba(255,190,90,.7);border-radius:6px;touch-action:none;cursor:pointer;text-align:left';
  const put=()=>{b.innerHTML='<small style="font-weight:500;font-size:11px;opacity:.8">試し版</small>　火花：'+hibNm[hibM];b.setAttribute('aria-label','火花の量（試し版）：'+hibNm[hibM]);};put();
- const hibUrl=()=>{try{history.replaceState(null,'',location.pathname+'?hib='+hibM);}catch(_){}};/* 読み込み直しで、またすぐ始まらないように */const stop=e=>{e.stopPropagation();e.preventDefault();};b.addEventListener('pointerdown',e=>{stop(e);hibM=(hibM+1)%4;hibH.fill(0);hibW.fill(0);hibCm.i=0;put();hibUrl();});for(const t of ['pointerup','click','touchstart','touchend','mousedown'])b.addEventListener(t,stop,{passive:false});
+ const hibUrl=()=>{try{history.replaceState(null,'',location.pathname+'?hibr='+hibM);}catch(_){}};/* 読み込み直しで、またすぐ始まらないように */const stop=e=>{e.stopPropagation();e.preventDefault();};b.addEventListener('pointerdown',e=>{stop(e);hibM=(hibM+1)%4;hibH.fill(0);hibW.fill(0);hibCm.i=0;put();hibUrl();});for(const t of ['pointerup','click','touchstart','touchend','mousedown'])b.addEventListener(t,stop,{passive:false});
  if(isTouch)b.style.left='calc(232px + env(safe-area-inset-left))'; /* ハンドルのボタンに重ねない */document.body.appendChild(b);
  /* 自動で始まった時は音がまだ鳴らせないので、最初に触れた時・キーを押した時に鳴らす */
  const au=()=>{try{initAudio();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}catch(_){}};addEventListener('pointerdown',au,{once:true,capture:true});addEventListener('keydown',au,{once:true,capture:true});
