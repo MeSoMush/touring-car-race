@@ -1545,7 +1545,7 @@ body.hudmin #ggCv,body.replay #ggCv,body.photo #ggCv,body.drag #ggCv{display:non
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.791.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.792.0</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -1639,7 +1639,7 @@ body.hudmin #ggCv,body.replay #ggCv,body.photo #ggCv,body.drag #ggCv{display:non
         <div><div class="label">選手権<span class="hint">同じコース・同じ相手で3戦し、ポイント（1位から 10・8・6・5・4・3・2・1、完走した車の中の最速ラップ ＋1）で競う。第2戦は第1戦の着順、第3戦は第2戦の上位6台を逆に並べたグリッド（逆グリッド）。ポイント1点ごとに 1.5kg の重り（成功ハンデ、45kg まで）を積む。練習走行・予選は第1戦の前だけ。「カップ戦（4戦）」はコースを替えながら走る（HIGASHI RACEWAY → AOGIRI HILLS → SHINONOME STREETS → HIGASHI RACEWAY 逆回り。戦の間にコースを作り直す）</span></div><div class="seg" id="cupSeg"><button type="button" data-v="0">なし</button><button type="button" data-v="3">3戦</button><button type="button" data-v="4">カップ戦（4戦）</button></div></div>
         <div><div class="label">賞金とパーツ<span class="hint">最初から全部＝チューンのパーツをはじめから全部使える（はじめの設定。自分で選んでいなければ、初めて走り切った後に「賞金で購入」へ替わる）。賞金で購入＝決勝の順位で賞金が貯まり、チューンのタブでパーツを1つずつ買う（車ごと。チューンは「何でもあり」の時だけ効く）。賞金は 3周・CPU ふつうで 1位 ¥30,000・2位 ¥20,000・3位 ¥15,000…8位 ¥3,000（周回が長いほど・CPU が強いほど多い。オート観戦は出ない）、選手権の最終順位の3位までにボーナス。どちらの時も賞金は貯まる</span></div><div class="seg" id="ecoPSeg"><button type="button" data-v="0">最初から全部</button><button type="button" data-v="1">賞金で購入</button></div></div>
         <div><div class="label">車とコースの解放<span class="hint">最初から全部＝車種・コース・カラーをはじめから全部選べる（既定）。成績で解放＝はじめは6車種・HIGASHI RACEWAY・4色だけで、決勝の成績（3回完走 → 初めての表彰台 → 初めての優勝 → 3勝 → 6勝か選手権の優勝）で少しずつ開く。成績はこれまでの戦績（RECORDS）から数える。相手の車種はこの設定では変わらない</span></div><div class="seg" id="ecoGSeg"><button type="button" data-v="0">最初から全部</button><button type="button" data-v="1">成績で解放</button></div><p class="note" id="ecoNote"></p></div>
-        <div><div class="label">スタート位置<span class="hint">予選＝決勝の前に1台で2周走り、タイム順に並ぶ／中団＝8台の真ん中（5番手）から</span></div><div class="seg" id="gridSeg"><button type="button" data-v="0">最後尾</button><button type="button" data-v="1">ランダム</button><button type="button" data-v="2">予選</button><button type="button" data-v="3">中団</button></div></div>
+        <div><div class="label">スタート位置<span class="hint">予選＝決勝の前に1台で2周走り、タイム順に並ぶ／中団＝8台の真ん中（5番手）から。混走では自分のクラスの真ん中（3番手）</span></div><div class="seg" id="gridSeg"><button type="button" data-v="0">最後尾</button><button type="button" data-v="1">ランダム</button><button type="button" data-v="2">予選</button><button type="button" data-v="3">中団</button></div></div>
         <div class="adv"><div class="label">スタート方式<span class="hint">スタンディング＝赤ランプ5つが消えたらスタート／スタンディング＋1周＝スタートの前に隊列で1周（フォーメーションラップ。アクセル・ブレーキ・ハンドルは自分で、追い越し禁止・前の車との間は 60m まで）。下がって加速・強いブレーキ・左右に振ってタイヤを温め、自分のグリッドで止まってから赤ランプでスタート／ローリング＝隊列で走りながら（アクセルも自分で）、先頭が線の手前に来たらグリーンでスタート。自分がコントロールラインを越えるまでは追い越し禁止（抜いたら順位を戻す）。隊列の間は加速とブレーキ・左右の振りでタイヤを温める。TC・ABS は自分のアシストの設定のまま（TC なしで空転させると早く温まるが、やりすぎると熱だれ）（スマホの「アクセル：自動」の時は隊列の速さも自動）</span></div><div class="seg" id="stSeg"><button type="button" data-v="0">スタンディング</button><button type="button" data-v="2">スタンディング＋1周</button><button type="button" data-v="1">ローリング</button></div></div>
         <div class="adv"><div class="label">マルチクラス（混走）<span class="hint">自分のクラス（自分を入れて4台）と、ここで選ぶクラス（4台）が同じレースを走る（実際の耐久レースの GT3＋GT4 のように）。速いクラスが前のグリッドから（スタート位置が「予選」の時は、クラスに関係なくタイム順）。順位はクラスごとにも出る。「みんな同じ条件」の時だけで、フォーミュラでは使えない</span></div><div class="seg" id="mixSeg"><button type="button" data-v="0">なし</button><button type="button" data-v="6">軽耐久</button><button type="button" data-v="1">入門ワンメイク</button><button type="button" data-v="2">ツーリングカー</button><button type="button" data-v="4">GT4</button><button type="button" data-v="3">GT3</button><button type="button" data-v="5">GT1</button></div></div>
         <div><div class="label">時間帯</div><div class="seg" id="todSeg"><button type="button" data-v="0">朝焼け</button><button type="button" data-v="1">昼</button><button type="button" data-v="2">夕方</button><button type="button" data-v="3">夜</button><button type="button" data-v="4">おまかせ</button></div></div>
@@ -6283,7 +6283,7 @@ function rwAskUpd(){const el=$('rwAsk');const on=state==='finished'&&retT>0&&!au
 const RWN=600; // T389：巻き戻しの記録は 0.1秒ごとに RWN 件（60秒）。…
 const rwNo=()=>rwSel===2||sess==='drag'; /* T1512② 使えない控えは作らない */
 function recordRewind(dt){if(rwNo())return;rwT+=dt;if(rwT<.1)return;rwT=0;const o=rwBuf.length>=RWN?rwBuf.shift():{sc:{},fcy:{},ks:[],pw:[],ko:[],env:{},rub:null}; /* T343⑥ 古い入れ物を使い回す（中身は前と同じ） */
-  o.t=raceTime;o.fo=finishOrder.length;o.fl=fastLap;o.drs=[drsLap,drsCw,drsOn0]; /* T945 */const c=o.sc;c.on=SC.on;c.ph=SC.ph;c.d=SC.d;c.t=SC.t;c.t1=SC.t1;c.lp=SC.lp;c.g0=SC.g0;c.u=SC.u;c.inLap=SC.inLap;c.out=SC.out;c.ret=SC.ret;c.prk=SC.prk;c.rf=SC.rf;c.rfD=SC.rfD;c.rfT=SC.rfT;c.wv=SC.wv;c.fin=SC.fin;c.h=SC.h;c._tg=SC._tg;c.dl=SC.dl;c._px=SC._px;c._pz=SC._pz;c.x=SC.x;c.z=SC.z;c.l=SC.l;c.idx=SC.idx;c.n=SC.n;c.rfn=SC.rfn;c.pw=SC.pw;c.hitN=SC.hitN;c.yv=SC.yv;c.ys=SC.ys;c._vt=SC._vt; /* T1056 SC の寄り具合・寄る側・狙いの速さも巻き戻しで戻す（mini904 の巻き戻しの見張りで _vt が見つかった。yv・ys も記録に無かった） */ /* T1020 位置・横の位置と、出た回数・赤旗の回数・先頭より前の車の数も（前は戻した後に戻す前のまま＝戻した先より後に出た SC が回数に残った） */ /* T896④ SC の向き・舵と前の位置も（戻した直後に向きと当たりの四角がずれない） */o.fcy.on=FCY.on;o.fcy.ph=FCY.ph;o.fcy.t=FCY.t;o.scr={...SCR};cppSv(o);
+  o.t=raceTime;o.fo=finishOrder.length;o.fl=fastLap;o.drs=[drsLap,drsCw,drsOn0]; /* T945 */const c=o.sc;c.on=SC.on;c.ph=SC.ph;c.d=SC.d;c.t=SC.t;c.t1=SC.t1;c.lp=SC.lp;c.g0=SC.g0;c.u=SC.u;c.inLap=SC.inLap;c.out=SC.out;c.ret=SC.ret;c.prk=SC.prk;c.rf=SC.rf;c.rfD=SC.rfD;c.rfT=SC.rfT;c.wv=SC.wv;c.fin=SC.fin;c.h=SC.h;c._tg=SC._tg;c.dl=SC.dl;c._px=SC._px;c._pz=SC._pz;c.x=SC.x;c.z=SC.z;c.l=SC.l;c.idx=SC.idx;c.n=SC.n;c.eN=SC.eN;c.rfn=SC.rfn;c.pw=SC.pw;c.hitN=SC.hitN;c.yv=SC.yv;c.ys=SC.ys;c._vt=SC._vt; /* T1056 SC の寄り具合・寄る側・狙いの速さも巻き戻しで戻す（mini904 の巻き戻しの見張りで _vt が見つかった。yv・ys も記録に無かった） */ /* T1020 位置・横の位置と、出た回数・赤旗の回数・先頭より前の車の数も（前は戻した後に戻す前のまま＝戻した先より後に出た SC が回数に残った） */ /* T896④ SC の向き・舵と前の位置も（戻した直後に向きと当たりの四角がずれない） */o.fcy.on=FCY.on;o.fcy.ph=FCY.ph;o.fcy.t=FCY.t;o.scr={...SCR};cppSv(o);
   o.ks.length=karts.length;o.pw.length=karts.length;o.ko.length=karts.length;for(let j=0;j<karts.length;j++){const k=karts[j],a=o.ks[j]||(o.ks[j]=[]);rwPut(k,a,o.ko[j]||(o.ko[j]={}),rwList(k));o.pw[j]=k.pwk?{...k.pwk}:null;(o.ot||(o.ot=[]))[j]=karts.indexOf(k.otTg);}o.ot.length=karts.length;o.tr=TRF.length?TRF.map(t=>[t.s,t.v,t.lat,t.latO,t.latV,t.on,t.hit,t.ln,t.lnT,t.blT,t.lcd,t.rs,t.mode,t.mt,t.cg,t.lost,t.latT,t.hitT,t.pk,t.pkS,t.pkL,t.pkI,t.edg,t.bk,t.wt,t.hzd,t.yo,t.wy]):null;o.pol=[polH,polCD,karts.indexOf((TRF.find(t=>t.pol)||{}).tg)];{const e=o.env;for(const n in ENV){const v=ENV[n];if(v===null||typeof v!=='object')e[n]=v;}if(!o.rub||o.rub.length!==RUB.length)o.rub=new Float32Array(RUB.length);o.rub.set(RUB);o.rubT=rubT;}o.xb=XBK?[XBK.st,XBK.t,XBK.hit]:null;/* T1465 */ /* T909 */ /* T537 パトカーの状態・目立ち度・一般車の走り直しの時計も */ /* T515② 一般車も巻き戻す */rwxPut(o);rwBuf.push(o);}
 /* T1541 控えに入っていなくて、巻き戻しても残っていた物を戻した時刻にそろえる：① 先行・後追いの「勝負あり」（FC.pass・pt・pret） ② デルタの比べ先 rcRef（戻した先より後の周の物を残さない） ③ 広場の課題で数えた周 chP と、CPU と追走の CF.S・CF.L・当たった回数 CF.hit ④ 区間の全車の最速 secBest は、各車の secB の一番小さい値といつも同じなので、戻した後に作り直す ⑤ 練習走行の表 PRM は、まだ走り終えていない周の行を消す ⑦ 天気「変わる」・時間が進む時は、空・雨粒・道の濡れた色・映り込みをその場で塗り直す（前は値だけ戻って、まだ降っていない時刻に薄い雨粒と暗い空が残った。key を空にすると、映り込みの絵も違う時だけ作り直す） */
 const rwxC=o=>o?{...o}:null,rwxP=o=>o?{...o,sp:o.sp.slice(),bt:rwxC(o.bt)}:null;
@@ -6345,7 +6345,7 @@ function onLap(k){
 }
 // T47 CPU（とオート）の燃料モード：次のピット（なければゴール）まで足りなければ燃費、最終周で余っていれば全開
 let FL1=1,FHY=.02; // T384：FL1＝1周目の燃料の数え方を直す、FHY＝燃費モードから標準に戻るのは、必要な燃料より FHY 割多く余裕ができてから（入る・戻るの境目を分ける）
-function fuelCtl(k){if(k.isPlayer&&!autoPlay)return;const fm0=k.fmode,nx=k.plan&&k.plan.i<k.plan.laps.length?k.plan.laps[k.plan.i]+1:LAPS+1,go=Math.max(1,nx-k.lap),f=k.fplB||fplOf(k);
+function fuelCtl(k){if(k.isPlayer&&!autoPlay)return;const fm0=k.fmode,nx=!k.ev /* T1645② 電気の車はピットで充電できないので、いつもゴールまでで見る */&&k.plan&&k.plan.i<k.plan.laps.length?k.plan.laps[k.plan.i]+1:LAPS+1,go=Math.max(1,nx-k.lap),f=k.fplB||fplOf(k);
   k.fmode=k.fuel<go*f*(1.01+(k.fmode===0?FHY:0))+.3?0:go===1&&nx>LAPS&&k.fuel>f*FMF[2]+.6?2:1;if(k.isPlayer&&k.fmode!==fm0)fuelBtnSync(k); /* T1622④ */}
 
 /* ================= コース外走行・旗・テロップ ================= */
@@ -6406,7 +6406,7 @@ function newEvent(){PRAC=0;PRN=0;PRX=null;CUP=null;if(!bopMode&&!isForm()&&mixSe
   // T164 混走：自分のクラスに3台、もう一方のクラスに4台（自分を入れて4台ずつ）。…
   evCls={};{const o=[];for(let d=0;d<8;d++)if(d!==playerChoice)o.push(d);for(let i=o.length-1;i>0;i--){const j=prnd()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]];}
    for(let d=0;d<8;d++)evCls[d]=0;if(mixSel&&modeSel!==3 /* T1672① 混走はレースだけ（公道バトル・先行後追いの相手は自分のクラス） */){o.forEach((d,i)=>evCls[d]=i<3?0:1);
-    if(CPC){const c2=mixSel-1,p0=clsCars(c2).filter(c=>CPR||layOf(c)!=='R'),p=p0.length?p0:clsCars(c2);let q=[];o.forEach(d=>{if(!evCls[d])return;if(!q.length){q=p.slice();for(let i=q.length-1;i>0;i--){const j=prnd()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]];}}evCar[d]=q.pop();const a=drvAllowed(evCar[d]);if(!a.includes(evDrv[d]))evDrv[d]=a[prnd()*a.length|0];});} /* 相手のクラスの4台は、そのクラスに出られる車からくじ引き */}}if(K2EN&&bopMode&&!isForm())for(let d=0;d<8;d++)if(evSet[d].e===2&&ENG[evCar[d]]&&ENG[evCar[d]].st)evSet[d].e=1; /* T1550① */gridOrder=null;qualiRes=null;gridInfo=null;}
+    if(CPC){const c2=mixSel-1,p0=clsCars(c2).filter(c=>(CPR||layOf(c)!=='R')&&(CPO!==0||!CPOD.includes(c)) /* T1646② */),p=p0.length?p0:clsCars(c2);let q=[];o.forEach(d=>{if(!evCls[d])return;if(!q.length){q=p.slice();for(let i=q.length-1;i>0;i--){const j=prnd()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]];}}evCar[d]=q.pop();const a=drvAllowed(evCar[d]);if(!a.includes(evDrv[d]))evDrv[d]=a[prnd()*a.length|0];});} /* 相手のクラスの4台は、そのクラスに出られる車からくじ引き */}}if(K2EN&&bopMode&&!isForm())for(let d=0;d<8;d++)if(evSet[d].e===2&&ENG[evCar[d]]&&ENG[evCar[d]].st)evSet[d].e=1; /* T1550① */gridOrder=null;qualiRes=null;gridInfo=null;}
 // T286 CPU のセッティング（舗装以外）：ギア比・ウイング・エンジン特性・サスペンション・車高を、測った表 T で1周が速い方から CSS（1周の割合）以内の値の中からくじ引き
 let K2EN=+((typeof location!=='undefined'&&location.search||'').match(/[?&]k2en=([01])/)||[0,1])[1]; /* T1550① K2EN：相手の2スト軽は「高回転型」を付けない（引いたら標準）。4段で段の間が広く、力の帯が上へ寄ると、上げた先のギアで力が半分以下になって速さが伸びない（砂利の HIGASHI で標準 82.5秒・高回転型 101.4秒。砂利のくじはセダンの表で選ぶので、必ず高回転型になっていた）。「そろえた」だけ：何でもありの相手はチューンの分だけ力があり、高回転型でも遅くない。0＝前のまま */
 let CSS=.006;const CSK=[['g','sg'],['w','sw'],['e','en'],['su','su'],['rh','rh']];
@@ -6439,7 +6439,7 @@ function makeGrid(){const o=[];for(let i=0;i<8;i++)if(i!==playerChoice)o.push(i)
   if(gridMode===1)o.push(playerChoice);
   for(let i=o.length-1;i>0;i--){const j=prnd()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]];}
   if(gridMode===3)o.splice(4,0,playerChoice);else if(gridMode!==1)o.push(playerChoice); /* T264 中団＝5番手 */
-  if(mixSel&&evCls){const sp=d=>CC[dCls(d)].top;return o.slice().sort((x,y)=>sp(y)-sp(x));} // T164 混走は速いクラスが前（クラスの中の並びはそのまま。…
+  if(mixSel&&evCls){const sp=d=>CC[dCls(d)].top;const r=o.slice().sort((x,y)=>sp(y)-sp(x));if(gridMode===3){const c=dCls(playerChoice),q=r.filter(d=>d!==playerChoice&&dCls(d)===c);q.splice((q.length+1)>>1,0,playerChoice);let i=0;return r.map(d=>dCls(d)===c?q[i++]:d);} /* T1646① 混走の中団＝自分のクラスの真ん中（4台なら3番手、8台とも同じクラスなら5番手） */return r;} // T164 混走は速いクラスが前（クラスの中の並びはそのまま。…
   return o;}
 function startSession(s){if(cupJp)return;sess=s;ssRes=null; /* T1443 L1 前の SS の結果を持ち越さない */try{pitUi(null);$('pitBtn').setAttribute('aria-pressed','false');}catch(_){} /* T1067③ 前のレースの PIT STOP の箱・ピットボタンの押した色を残さない */if(ecoTipP)setTimeout(ecoTip,1500); /* T878 */fdSpH=[];fdSpT=-99;fdSpLast=''; /* T699 */try{tslRun={ck:tslCar(),sig:tslSig()};}catch(_){tslRun=null;} /* T418 走り出した時の設定 */if(s!=='race')PRAC=0;QDB=s==='quali'&&!autoPlay?{T:0,cT:0,uE:0,uB:0,oX:0,oB:0,lk:0,lkR:0,lim:0,st:0,ws:0,hl:0}:null;$('qsSetBtn').hidden=true;$('resAdv').hidden=true; /* T664 */ezSet(s); /* T264③ かんたん */document.body.classList.toggle('mix',s==='race'&&!!mixSel);LAPS=s==='race'?(PRAC?pracSel:lapsEff()):s==='quali'?2:s==='ta'&&(ssOn||fdRun&&chOn==null&&!dyOn)?1:999 /* T402 FIRST DRIVE も1周 */;document.body.classList.toggle('solo',solo());document.body.classList.toggle('drag',s==='drag');if(s==='race'&&PRAC){PRM=[];}startRace();}
 /* T664 予選の後のセッティングとアドバイス（ご本人 2026-10-31「予選後に結果見てセッティングを変える機会が欲しいかもですね、更にソコでアドバイスも有ると尚良いかもです」）。… */
@@ -7409,7 +7409,8 @@ const jdD=(a,b)=>{if(!JLAP||a.finished||b.finished||a.dnf||b.dnf)return progress
 let OVT=.5,OVW=3.6,OVL=3.6,OVD=2.2;
 // T223 並びかけ（並んで OVT 秒未満）でも、攻める側の前輪が相手の運転席の横まで来ていれば（前後の差 JOV m 未満）、守る側が JMV m/s 以上で寄って当たったら守る側のIP。前後の差がそれより大きい時に守る側が寄ったらレーシングアクシデント
 let JOV=2.3,JMV=1;
-const ovPg=[];function ovStep(dt){if(sess!=='race')return;for(let i=0;i<karts.length;i++)ovPg[i]=progress(karts[i]); /* T1062⑧ 1台1回（前は組ごとに2回） */for(let i=0;i<karts.length;i++)for(let j=i+1;j<karts.length;j++){const a=karts[i],b=karts[j];if(a.dnf||b.dnf||a.pit>0||b.pit>0)continue;
+/* T1644① 審判が見ない車か：ピットレーンの中だけ。ピットへ向かう車も、本線の上にいる間は見る（黄旗・青旗と同じ） */const jgOt=k=>k.pit>0&&!(k.pit===1&&k.lat*PS<W);
+const ovPg=[];function ovStep(dt){if(sess!=='race')return;for(let i=0;i<karts.length;i++)ovPg[i]=progress(karts[i]); /* T1062⑧ 1台1回（前は組ごとに2回） */for(let i=0;i<karts.length;i++)for(let j=i+1;j<karts.length;j++){const a=karts[i],b=karts[j];if(a.dnf||b.dnf||jgOt(a)||jgOt(b))continue;
   const ds=JLAP?jdD(a,b):ovPg[j]-ovPg[i],dl=Math.abs(b.lat-a.lat),on=Math.abs(ds)<OVL&&dl<OVW;a.ov=a.ov||{};b.ov=b.ov||{};
   if(on){let r=a.ov[b.id];if(!r){r=a.ov[b.id]={t:0,att:ds>0?a.id:b.id};}r.t+=dt;b.ov[a.id]=r;}else if(a.ov[b.id]){a.ov[b.id]=null;b.ov[a.id]=null;}}}
 /* T1624 審判の直し（点の決まり〔強さと点〕はそのまま。誰が悪いかの見方だけ）
@@ -7424,7 +7425,7 @@ function jgPre(a,b,pre,nx,nz){const S=(k,o)=>{let x=0,z=0;if(k.jgP)for(const e o
   return p[0]||p[1]||q[0]||q[1]?{P:[pre[0]-p[0],pre[1]-p[1],pre[2]-q[0],pre[3]-q[1]],q:(p[0]-q[0])*nx+(p[1]-q[1])*nz}:null;}
 function jgBk(f,uf,ur){if(!(uf<-.5))return 0;if(-uf>=ur)return 1;return -uf>JRVB&&f.jbkT>1?(Math.sin(f.h)*FX[f.idx]+Math.cos(f.h)*FZ[f.idx]<0?1:2):0;}
 function jgHit(a,b,px,pz,v,pre,Q){if(!(v>.8)||state!=='race')return;const C=a.jgC||(a.jgC={});let J=C[b.id];if(!J||!(a.ct&&a.ct[b.id]>raceTime-.8))J=C[b.id]={s:0,p:0,at:null};const t=jgTr(v);if(t<=J.s)return;J.s=t;judgeHit(a,b,px,pz,v,pre,Q,J);}
-function judgeHit(a,b,px,pz,sev,pre,Q,J){if(!judgeOn||sess!=='race'||state!=='race'||raceTime<3||a.pit>0||b.pit>0||a.dnf||b.dnf||a.finished||b.finished||sev<1.5)return;
+function judgeHit(a,b,px,pz,sev,pre,Q,J){if(!judgeOn||sess!=='race'||state!=='race'||raceTime<3||jgOt(a)||jgOt(b)||a.dnf||b.dnf||a.finished||b.finished||sev<1.5)return;
   const P=pre||[a.vx,a.vz,b.vx,b.vz],ds=jdD(a,b),dl=Math.abs(b.lat-a.lat);
   const fwd=(vx,vz,k)=>vx*FX[k.idx]+vz*FZ[k.idx],lv=(vx,vz,k)=>vx*NX[k.idx]+vz*NZ[k.idx]; // コースに沿った速さ・横の速さ（当たる前）
   let at=null,why='';
@@ -7438,6 +7439,7 @@ function judgeHit(a,b,px,pz,sev,pre,Q,J){if(!judgeOn||sess!=='race'||state!=='ra
       const def=att===a?b:a,cut=md>JMV&&md>ma2+.5;
       if(od>0&&cut){if((CORNER[def.idx]||CORNER[wrap(def.idx+10)])&&(fwd(P[0],P[1],a)-fwd(P[2],P[3],b))*(att===a?1:-1)>JDVD)why='';else{at=def;why='並びかけた車へ寄った';}}else if(md>OVD&&md>ma2+.8)why='';else if(cut&&Math.abs(ds)<JOV){at=def;why='並びかけた車へ寄った';}else if(!cut){at=att;why='飛び込み（並ぶ前に突っ込んだ）';}}}};
   jgW(P);if(Q){const at1=at,wy1=why;if(at){jgW(Q.P);if(at!==at1)at=null;why=wy1;}sev=Math.min(sev,sev-Q.q);if(sev<1.5)at=null;} /* T1624② */
+  if(at&&at.pit===1&&at.isPlayer&&!autoPlay&&(why!=='追突'||!pitMan||at.dt&&!at.dtW))at=null; /* T1644① ピットへ向かう間はハンドルが自動（ペダルも、ピット速度「手動」の時のほかは自動）なので、自分に点を付けない */
   if(J&&J.at!=null&&J.at!==(at?at.id:null))return;
   const pl=a.isPlayer?a:b.isPlayer?b:null,pts=jgTr(sev)-(J?J.p:0) /* T1624⑤ */;
   if(!at){if(pl&&sev>=2.5)radio('今の接触はレーシングアクシデント。どちらにも点なし','jra',6);return;}
@@ -7491,7 +7493,7 @@ function trackLimits(k,dt){if(k.dnf||k.finished||state!=='race'||holdT>0||k.pit>
   if(out&&k.u>12){k.tlT=(k.tlT||0)+dt;if(k.tlT>.3&&!k.tlHit){k.tlHit=true;const tlF=k.tlX&&!plx;if(!tlF)k.tl=(k.tl||0)+1;if(!tlOn){if(k.isPlayer&&k.lap>=1&&!PUBR)k.lapTx=1; /* T1544（公道は設定によらずコース外を数えない決まりなので、印は付けない） */return;}
     if(solo()){if(isSS())return;if(isCh()){if(k.isPlayer)chFail('コース外（4輪とも白線の外）');else cfFail(k,'コース外（4輪とも白線の外）');return;}if(k.isPlayer&&k.lap>=1&&!k.lapBad){k.lapBad=true;k.lbW=plx?'ピット入口の白線':'コース外走行（4輪とも白線の外）';telop('TRACK LIMITS',(plx?'ピット入口の白線をまたいだ':'コース外走行')+'　このラップは無効','yellow');sfx('warn');if(fdRun&&LAPS<FDMX&&!autoPlay){toast('この周は数えません　次の周から数え直します');toastTimer=3.5;} /* T680③ */}return;}
     if(!plx&&k.lap>=1)k.lapCx=1; /* T1611④ 決勝：この周は最速・自己ベストに数えない（トラックリミットありの時だけ。ピット入口の白線は近道でないので入れない） */if(tlF){if(k.isPlayer)telop('TRACK LIMITS','押し出されたコース外　回数に数えません','yellow');return;} /* T1628② */
-    if(k.tl>3&&judgeOn /* T1626② ペナルティなし（かんたん）は知らせだけ */){k.pen=(k.pen||0)+5;jLog(k,(plx?'ピット入口の白線 ':'コース外走行 ')+k.tl+'回目　＋5秒','p');if(k.isPlayer){telop('PENALTY',(plx?'ピット入口の白線をまたいだ ':'コース外走行 ')+k.tl+'回目　＋5秒（合計＋'+k.pen+'秒）','red');sfx('pen');}}
+    if(k.tl>3&&judgeOn /* T1626② ペナルティなし（かんたん）は知らせだけ */){if(!k.isPlayer)cppPen(k,(plx?'ピット入口の白線 ':'コース外走行 ')+k.tl+'回目',plx?'ピット入口の白線':'コース外走行'); /* T1694③ */else{k.pen=(k.pen||0)+5;jLog(k,(plx?'ピット入口の白線 ':'コース外走行 ')+k.tl+'回目　＋5秒','p');telop('PENALTY',(plx?'ピット入口の白線をまたいだ ':'コース外走行 ')+k.tl+'回目　＋5秒（合計＋'+k.pen+'秒）','red');sfx('pen');}}
     else if(k.isPlayer){telop('TRACK LIMITS',(plx?'ピット入口の白線をまたいだ':'コース外走行')+(judgeOn?'　警告 '+k.tl+'/3':'　'+k.tl+'回目'),'yellow');sfx('warn');}}}
   else if(!out){k.tlT=0;k.tlHit=false;}}
 // 旗：止まった車・スピン・コース外で遅い車の手前250mに黄旗。周回遅れにされる車に青旗
@@ -7503,17 +7505,17 @@ let YBW=1,STKV=1; /* STKV：T1163④（下の aiControl）。0 で前のまま *
 function incident(k){const pyf=k.pit===1&&k.lat*PS<W; /* T1172 ピットへ向かう車が本線の上にいる間は数える */if(k.gone||k.finished||raceTime<4||k.pit>0&&!pyf){k.incT=-99;k.slS=null;return false;}const m=motionState(k); /* T1163 1段目 */const b=Math.abs(m.u)>3?(YBW?m.beta:Math.abs(Math.atan2(k.vl,Math.abs(k.u)))):0;let sl=!pyf&&Math.abs(m.u)<(raceTime<INCS?INCL:6)&&!rollF();if(sl&&YSP>0&&raceTime>=INCS&&!k.dnf&&m.u>=YSP&&m.hd<YHD){if(k.slS==null||k.slS>raceTime)k.slS=raceTime;sl=raceTime-k.slS>=(CORNER[k.idx]?YSS:YSSS);}else k.slS=null;if(sl||b>(SPNB?SPNBA:MZSP)||(Math.abs(k.lat)>WL[k.idx]+2&&k.u<18)){k.incT=raceTime;return true;}const e=raceTime-(k.incT??-99);return YLH>0&&e>=0&&e<YLH;}
 let flagHud='',flagWarnT=-9;const flagT={};
 /* T604 旗が変わったら、旗の色の枠で出し、ログに時間と一緒に残して、旗ごとの音を鳴らす（同じ旗は 8秒に1回まで） */
-const FLC={y:'#f5c400',oy:'#f5c400',f:'#f5c400',s:'#f5c400',o:'#f5c400',g:'#2fd26b',n:'#2fd26b',b:'#1d6bff',r:'#e02a20'};
-function flagMsg(f,f0,el){setTimeout(()=>{const c=f?FLC[f]||'#f5c400':'#2fd26b';el.style.setProperty('--flc',c);if(f&&raceTime-(flagT[f]??-99)<8)return;if(f)flagT[f]=raceTime;const t=f?el.lastChild.textContent:f0&&f0!=='b'&&f0!=='x'?'旗が解除された（緑）':''; /* T607② 'x'＝レースの始めの印（旗は出ていない） */if(!t)return;logAdd('旗',t,c);msgSnd(f==='r'?'red':f==='b'?'blue':f===''||f==='g'||f==='n'?'clear':'warn');},0);}
+const FLC={w:'#2fd26b',y:'#f5c400',oy:'#f5c400',f:'#f5c400',s:'#f5c400',o:'#f5c400',g:'#2fd26b',n:'#2fd26b',b:'#1d6bff',r:'#e02a20'};
+function flagMsg(f,f0,el){setTimeout(()=>{const c=f?FLC[f]||'#f5c400':'#2fd26b';el.style.setProperty('--flc',c);if(f&&raceTime-(flagT[f]??-99)<8)return;if(f)flagT[f]=raceTime;const t=f?el.lastChild.textContent:f0&&f0!=='b'&&f0!=='x'?'旗が解除された（緑）':''; /* T607② 'x'＝レースの始めの印（旗は出ていない） */if(!t)return;logAdd('旗',t,c);msgSnd(f==='r'?'red':f==='b'?'blue':f===''||f==='w'||f==='g'||f==='n'?'clear':'warn');},0);}
 const ufPg=[];function updateFlags(){for(let i=0;i<karts.length;i++)ufPg[i]=progress(karts[i]); /* T1062⑧ 1台1回（前は組ごとに2回） */const inc=karts.filter(incident);for(const k of karts)k.inc=false;for(const o of inc)o.inc=true; /* T872 事故の車（黄旗の区間の追い越し禁止から外す・抜いてよい） */
   let ki=-1;for(const k of karts){ki++;k.yellow=false;k.blue=false;for(const o of inc){if(o===k)continue;const d=wrap(o.idx-k.idx)*SP;if(d<250){k.yellow=true;break;}}if(k.yellow)k.ylT=raceTime;else if(YLK>0){const e=raceTime-(k.ylT??-99);if(e>=0&&e<YLK)k.yellow=true;} /* T387 */
-    if(!k.finished&&!k.dnf)for(let j=0;j<karts.length;j++){const o=karts[j];if(o===k||o.finished||o.dnf||BLPT&&o.pit>0&&!(o.pit===1&&o.lat*PS<W))continue;const g0=ufPg[j]-ufPg[ki],gap=g0-Math.max(0,Math.round(g0/L)-1)*L;if(gap>L-140&&gap<L+5){k.blue=true;break;} /* T843 2周以上遅れも（周の差を引いて見る） */}}
+    if(!k.finished&&!k.dnf&&!(BLPT&&k.pit>0&&!(k.pit===1&&k.lat*PS<W)) /* T1694② 自分がピットの中 */)for(let j=0;j<karts.length;j++){const o=karts[j];if(o===k||o.finished||o.dnf||BLPT&&o.pit>0&&!(o.pit===1&&o.lat*PS<W))continue;const g0=ufPg[j]-ufPg[ki],gap=g0-Math.max(0,Math.round(g0/L)-1)*L;if(gap>L-140&&gap<L+5){k.blue=true;break;} /* T843 2周以上遅れも（周の差を引いて見る） */}}
   for(const p of POSTS){let c=SC.rf?3:cau()?1:0;for(const o of inc){const d=wrap(o.idx-p.i)*SP;if(d<250){c=1;break;}}if(c===1)p.yT=raceTime;else if(!c&&YLK>0){const e=raceTime-(p.yT??-99);if(e>=0&&e<YLK)c=1;} /* T387 */
     if(!c)for(const k of karts)if(k.blue){const d=wrap(p.i-k.idx)*SP;if(d<120){c=2;break;}}
     if(c!==p.c){p.c=c;p.fl.visible=c>0;if(c)p.mat.color.setHex(c===1?0xf5c400:c===3?0xe02a20:0x1d6bff).convertSRGBToLinear();}
     if(c)p.fl.rotation.y=Math.sin(clockT*7+p.i)*.9;}
-  const pl=player();const f=!pl||pl.finished?'':SC.rf?'r':SC.on?'s':FCY.on?(FCY.ph===2?'g':'f'):sess==='race'&&NPZ.owe.length?(NPZ.owe[NPZ.owe.length-1].y?'oy':'o') /* T1601③ いちばん新しい控えのわけ（無線と同じ） */:pl.npz&&sess==='race'?'n':(pl.yellow?'y':pl.blue?'b':'');
-  if(f!==flagHud){const f0=flagHud;flagHud=f;const el=$('flag');el.hidden=!f;flagMsg(f,f0,el);if(f){el.firstChild.style.background=f==='n'?'#2fd26b':f==='o'?'#f5c400':f==='b'?'#1d6bff':f==='r'?'#e02a20':'#f5c400';el.lastChild.textContent=f==='n'?'コントロールラインを越えるまで追い越し禁止':f==='oy'?'黄旗の区間で抜いた　順位を戻して（戻さないと＋5秒）':f==='o'?'線の手前で抜いた　順位を戻して（戻さないと＋5秒）':f==='r'?'赤旗　中断（並んで止まる）':f==='s'?'セーフティカー　追い越し禁止（前の車について行く）':f==='f'?'FCY（フルコースイエロー）　80km/h 制限・追い越し禁止・ピット閉鎖':f==='g'?'FCY　まもなく解除':f==='y'?'黄旗　この先に止まった車・追い越し禁止':'青旗　後ろから速い車（周回遅れ）。道を譲って';if(f==='y'&&raceTime-flagWarnT>4){flagWarnT=raceTime;sfx('warn');}}}}
+  const pl=player();const f=!pl||pl.finished?'':SC.rf?'r':SC.on?(pl.wav===1&&!autoPlay&&!scInPL(pl)?'w':'s') /* T1680① w＝自分に追い越しの許可が出ている */:FCY.on?(FCY.ph===2?'g':'f'):sess==='race'&&NPZ.owe.length?(NPZ.owe[NPZ.owe.length-1].y?'oy':'o') /* T1601③ いちばん新しい控えのわけ（無線と同じ） */:pl.npz&&sess==='race'?'n':(pl.yellow?'y':pl.blue?'b':'');
+  if(f!==flagHud){const f0=flagHud;flagHud=f;const el=$('flag');el.hidden=!f;flagMsg(f,!f&&pl&&pl.finished?'x':f0,el); /* T1663④ */if(f){el.firstChild.style.background=f==='w'||f==='n'?'#2fd26b':f==='o'?'#f5c400':f==='b'?'#1d6bff':f==='r'?'#e02a20':'#f5c400';el.lastChild.textContent=f==='w'?'追い越してよい　隊列とセーフティカーを抜いて後ろへ':f==='n'?'コントロールラインを越えるまで追い越し禁止':f==='oy'?'黄旗の区間で抜いた　順位を戻して（戻さないと＋5秒）':f==='o'?'線の手前で抜いた　順位を戻して（戻さないと＋5秒）':f==='r'?'赤旗　中断（並んで止まる）':f==='s'?'セーフティカー　追い越し禁止（前の車について行く）':f==='f'?'FCY（フルコースイエロー）　80km/h 制限・追い越し禁止・ピット閉鎖':f==='g'?'FCY　まもなく解除':f==='y'?'黄旗　この先に止まった車・追い越し禁止':'青旗　後ろから速い車（周回遅れ）。道を譲って';if(f==='y'&&raceTime-flagWarnT>4){flagWarnT=raceTime;sfx('warn');}}}}
 // 中継風テロップ（順番に2.6秒ずつ）
 /* T610① 知らせの重さ pr（3＝緊急・旗、2＝大事・注意、1＝ふつう、0＝差・周回の残り。4＝「もう一度」）と期限 ttl（秒。0＝期限なし、ntfClk で数える。スタート前に積んだ物 cd は捨てない）。
    出すのは重い物から（同じ重さは古い順）。緊急が待っていたら、今出ている軽い知らせを切って先に出す。あふれたら軽くて古い物から捨てる。待たされて期限を過ぎた物は出さない（ログには来た時に残っている） */
@@ -7536,13 +7538,13 @@ function msgSnd(k){if(state!=='race'&&state!=='countdown'&&state!=='finished'||s
 // ピット無線（T52）：チームからの短い連絡。同じ種類は間をあけて、1つ3.4秒
 let radioOn=true,radLv=0;const radioQ=[];let radioT=0;const RAD_ST={}; /* T610② radLv：0 全部・1 減らす（重さ0を出さない）・2 大事な物だけ（重さ2以上）・3 出さない（radioOn＝radLv<3） */
 const RADN=['全部','減らす','大事な物だけ','なし'],RDX=4; /* RDX：差の数字の無線の期限（秒）。角の中の待ち（最大 RDW＝5秒）で古くなった物は出さない */
-const RAD_U=new Set('fcy sc rf rfgo scpen scpp rfp npzo npzp fuelx fuele fuelo dt psv icy fmo'.split(' ')), /* 緊急・旗（重さ3） */
-  RAD_I=new Set('fcye scin scfin scwv scpw scwx scpit fcyp fcypit npzk fuel fuelm plan plan0 pitadv pbx pmis pmiss pblk pxo jpt jop jra dmw dma eng fsp heat brk wxf rfpit'.split(' ')), /* ピット・燃料・傷み・ペナルティ・天気（重さ2） */
+const RAD_U=new Set('fcy sc rf rfgo scpen scpp rfp npzo npzp npzr gpw gpp fuelx fuele fuelo dt psv icy fmo'.split(' ')), /* 緊急・旗（重さ3） */
+  RAD_I=new Set('fmg dtsc drsy fcye scin scfin scwv scpw scwx scpit fcyp fcypit npzk fuel fuelm plan plan0 pitadv pbx pmis pmiss pblk pxo jpt jop jra dmw dma eng fsp heat brk wxf rfpit'.split(' ')), /* ピット・燃料・傷み・ペナルティ・天気（重さ2） */
   RAD_C=new Set('ahead behind lap1 tod'.split(' ')); /* 差・周回・時間帯（重さ0）。ほかの key は助言（重さ1） */
 function radPr(text,key){if(key)return RAD_U.has(key)?3:RAD_I.has(key)?2:RAD_C.has(key)?0:1;
   return /残り3周|いいスタート|台に抜かれた|まずはタイヤを温めて/.test(text)?0:/タイヤがかなり減って|ダメージ|ぶつけた|雨/.test(text)?2:1;} /* key の無い無線は文で見分ける */
 function radio(text,key,cool){if(!radioOn||sess!=='race')return;const pr=radPr(text,key);if(radLv===1&&pr<1||radLv>=2&&pr<2)return; /* T610② */const now=raceTime;if(key){if(RAD_ST[key]&&now-RAD_ST[key]<(cool||25))return;RAD_ST[key]=now;}
-  logAdd('無線',text);radioQ.push({text,pr,rt:now/* T1565② */,t0:rdClk,ttl:pr>=3?0:key==='ahead'||key==='behind'?RDX:pr===2?20:12});ntfDrop(radioQ,3);} /* T610① */
+  logAdd('無線',text);radioQ.push({text,key,pr,rt:now/* T1565② */,t0:rdClk,ttl:pr>=3?0:key==='ahead'||key==='behind'?RDX:pr===2?20:12});ntfDrop(radioQ,3);} /* T610① */
 /* T584 ピットで自動になる所（ご本人「何処から自動操作がかかってるのかわからない」）。… */
 function pitHud(){const p=player(),el=$('pitAutoB');if(!el)return;let t='';if(p&&!autoPlay&&p.pit>0&&(state==='race'||state==='finished')){const rel=relLine(p);t=p.pit===1&&pitMan&&!(p.dt&&!p.dtW)&&rel<PIT_B?'PIT　ハンドルは自動・アクセルとブレーキは自分で（線まで '+(pitVk(p)?pitVk(p)+'km/h くらいに':'80km/h 以下')+'）':p.pit===2?'PIT　作業中（自動）':'PIT　自動で走ります（ピットの出口まで）';}
   if(t===el._t)return;const was=!!el._t;el._t=t;el.hidden=!t;if(t)el.firstChild.textContent=t;else if(was&&p&&!autoPlay&&p.pit===0&&state==='race')toast('ここから自分で運転');}
@@ -7571,11 +7573,12 @@ function watchRadio(dt){const p=player();if(!p||sess!=='race'||state!=='race'||p
   const rk=rankS(),me=rk.indexOf(p),a=rk[me-1],b=rk[me+1],gA=a?tmgGap(a,p):0,gB=b?tmgGap(p,b):0; /* T1062③ */ /* T1542 前・後ろの車との差の秒 */
   if(!RDS.st&&raceTime-raceT0>9&&(!ROLL.on||ROLL.green)){RDS.st=1;const cw=mixR()?'クラス':'',mp=cw?clRk(p,rk):me+1,d=(cw?karts.filter(k=>k.cls===p.cls&&k.id<=p.id).length:RDS.grid)-mp; /* T1640① 混走はクラスの中で数える */radio(PRAC?'練習走行。'+(p.ev?wearMode?'タイヤの減りを測ろう':'コースをつかもう':wearMode?'燃料とタイヤの減りを測ろう':'1周の燃料を測ろう') /* T1612③ */:d>=2?`いいスタート！ ${d}台抜いて ${cw}${mp}位`:d<=-2?`${-d}台に抜かれた。落ち着いて取り返そう`:`${cw}${mp}位。まずはタイヤを温めていこう`);}
   if(raceTime-raceT0<14||ROLL.on&&!ROLL.green){RDS.a=RDS.b=0;return;}
-  if(a&&!a.finished){const g=gA;if(a!==RDS.aK){RDS.aK=a;RDS.a=g;}if(g<1&&RDS.a>=1.6&&sameCl(a,p)/* T1640② */)radio(`前の ${a.name} まで ${Math.max(.1,g).toFixed(1)}秒。射程圏内`,'ahead',22);RDS.a=g;}
-  if(b&&!b.finished){const g=gB;if(b!==RDS.bK){RDS.bK=b;RDS.b=g;}if(g<.7&&RDS.b>=1.3)radio(sameCl(b,p)?`後ろの ${b.name} が ${Math.max(.1,g).toFixed(1)}秒差。ラインを守って`:`後ろから ${b.cls} の ${b.name}。順位は別だ、無理に守らなくていい` /* T1640② */,'behind',22);RDS.b=g;}
+  const hcu=cau()||!!p.npz;if(hcu){RDS.aK=a;RDS.a=a?gA:9;RDS.bK=b;RDS.b=b?gB:9;RDS.batK=null;RDS.batT=0;RDS.dirtyT=0;} /* T1663② 追い越し禁止の間は、競り合いの無線（差・読み・ツケ・追いつく見込み）を出さず、覚えだけ今の値に */
+  if(!hcu&&a&&!a.finished){const g=gA;if(a!==RDS.aK){RDS.aK=a;RDS.a=g;}if(g<1&&RDS.a>=1.6&&sameCl(a,p)/* T1640② */)radio(`前の ${a.name} まで ${Math.max(.1,g).toFixed(1)}秒。射程圏内`,'ahead',22);RDS.a=g;}
+  if(!hcu&&b&&!b.finished){const g=gB;if(b!==RDS.bK){RDS.bK=b;RDS.b=g;}if(g<.7&&RDS.b>=1.3)radio(sameCl(b,p)?`後ろの ${b.name} が ${Math.max(.1,g).toFixed(1)}秒差。ラインを守って`:`後ろから ${b.cls} の ${b.name}。順位は別だ、無理に守らなくていい` /* T1640② */,'behind',22);RDS.b=g;}
   // T235 競り合いの読み：前後1.2秒以内の同じ相手と BATT 秒競り合ったら、相手の走り方（性格の ag・前後を挟まれているか）から、この先どうなりそうかを1回だけ言う
   {const ga=a&&!a.finished&&sameCl(a,p)?gA:9,gb=b&&!b.finished&&sameCl(b,p)?gB:9, /* T1640② 競り合いの読みは同じクラスだけ */o=ga<1.2?a:gb<1.2?b:null,ah=o===a;
-   if(o&&!o.isPlayer){if(RDS.batK!==o){RDS.batK=o;RDS.batT=0;}RDS.batT+=dt;RDS.batS=RDS.batS||{};
+   if(!hcu&&o&&!o.isPlayer){if(RDS.batK!==o){RDS.batK=o;RDS.batT=0;}RDS.batT+=dt;RDS.batS=RDS.batS||{};
     if(RDS.batT>BATT&&!RDS.batS[o.id]&&p.lap<LAPS){RDS.batS[o.id]=1;const ag=TRAITS[o.dr.tr??2].ag||0,ok=karts.some(q=>q!==o&&q!==p&&!q.dnf&&!q.pit&&Math.abs(progress(q)-progress(o))<STB*1.2&&(ah?progress(q)>progress(o):progress(q)<progress(o)));
      radio(ok?(ah?'前の '+o.name+' は前後を挟まれて競り合いが続いている。そのうち集中が切れるはずだ、その時を逃すな':'後ろの '+o.name+' も前後を挟まれている。焦って仕掛けてくるかもしれない、ラインを守ろう')
       :ag>=.5?(ah?'前の '+o.name+' はかなり攻めている。このまま競り合えばタイヤもブレーキも向こうが先に音を上げるはずだ。焦らず後ろでプレッシャーを':'後ろの '+o.name+' はかなり攻めてきている。無理に付き合わなければ、向こうのタイヤが先にたれてくるはずだ')
@@ -7585,9 +7588,9 @@ function watchRadio(dt){const p=player();if(!p||sess!=='race'||state!=='race'||p
   if(!autoPlay)for(const o of karts){if(o===p||o.dnf||o.finished||!(o.pxm||o.pit===3&&relLine(o)>PIT_C-60))continue;const gp=lpD(p,o); /* T1548② 周回の違う車も（前は周の差が残っていて出なかった） */if(gp>0&&gp<PXR&&p.u>o.u+4){radio('ピット出口から '+o.name+' が合流してくる（'+(PS>0?'右':'左')+'側）。並ぶ時は注意','pex',10);break;}}
   if(!autoPlay)for(const o of karts){if(o===p||o.dnf||o.finished||o.pit!==1||relLine(o)>=PIT_B)continue;const gp=lpD(p,o);if(gp>0&&gp<PXR&&p.u>o.u+3){radio('前の '+o.name+' がピットに入る。'+(PS>0?'右':'左')+'へ寄って減速するぞ','pin',10);break;}} // T249
   {const av=k=>k&&k.ltR&&k.ltR.length>=2?k.ltR.reduce((x,y)=>x+y,0)/k.ltR.length:null,mp=av(p);RDS.ctS=RDS.ctS||{};
-   for(const [o,ah] of [[a,1],[b,0]]){if(!o||o.finished||o.pit||p.lap>=LAPS||mp==null)continue;const mo=av(o);if(mo==null)continue;const d=ah?mo-mp:mp-mo,g=ah?gA:gB;if(!(d>.15)||g<CTG)continue;const n=g/d,left=LAPS-p.lap+1;if(n<1||n>CTN||n>left)continue;const key=o.id+(ah?'a':'b');if(RDS.ctS[key]&&p.lap-RDS.ctS[key]<3)continue;RDS.ctS[key]=p.lap;const N=Math.max(1,Math.round(n));
+   for(const [o,ah] of [[a,1],[b,0]]){if(hcu||!o||o.finished||o.pit||p.lap>=LAPS||mp==null)continue;const mo=av(o);if(mo==null)continue;const d=ah?mo-mp:mp-mo,g=ah?gA:gB;if(!(d>.15)||g<CTG)continue;const n=g/d,left=LAPS-p.lap+1;if(n<1||n>CTN||n>left)continue;const key=o.id+(ah?'a':'b');if(RDS.ctS[key]&&p.lap-RDS.ctS[key]<3)continue;RDS.ctS[key]=p.lap;const N=Math.max(1,Math.round(n));
     const wd=wearMode>0?Math.round(((o.wear||0)-(p.wear||0))*100):0,wt=Math.abs(wd)>=5?'（タイヤは'+(wd>0?'相手':'こちら')+'の方が '+Math.abs(wd)+'% 減っている）':''; /* T862② 摩耗ありならタイヤの減りの差も一言（差が5%以上の時だけ） */radio((ah?'前の '+o.name+' より1周 '+d.toFixed(1)+'秒速い。このままなら約'+N+'周で追いつく':'後ろの '+o.name+' は1周 '+d.toFixed(1)+'秒速い。このままだと約'+N+'周で追いつかれる')+wt,'catch',30);break;}} /* T862② 何周で追いつくか（差÷直近の周のペースの差。1〜CTN 周の時だけ・同じ相手は3周あける） */
-  const early=raceTime-raceT0<OBS2;
+  const early=hcu||raceTime-raceT0<OBS2;
   // T228③ 前後1.5秒以内の車のツケ（タイヤ・ブレーキ・熱・疲れ）を知らせる。…
   if(!early&&a&&!a.finished&&gA<1.5){const st=tkState(a);const kA=st.length?a.id+st[0][0]:"";if(st.length&&!RDS.tkS[kA]){RDS.tkS[kA]=1;radio('前の '+a.name+'、'+{t:'タイヤがきつそうだ。コーナーの出口で差を詰めよう',b:'ブレーキ'+({g:'の表面が焼けているようだ',p:'のパッドが減っているようだ'}[st[0][3]]||'が熱そうだ')+'。ブレーキングで仕掛けられるぞ',h:'エンジンが熱そうだ。直線が伸びていない',s:'競り合いで集中が切れてきたようだ。ミスを誘えるぞ、離れずについていこう',p:'焦ってきている。離れずに後ろから圧をかけ続けよう、ミスが出るぞ',m:'ラインの外でゴムかすを拾ったようだ。数コーナーは立ち上がりが鈍いぞ',d:'マシンにダメージ。コーナーが遅いぞ',e:'エンジンが弱っている。直線で並べるぞ'}[st[0][0]],'tk',25);}}
   if(!early&&b&&!b.finished&&gB<1.5){const st=tkState(b);const kB=st.length?b.id+st[0][0]:"";if(st.length&&!RDS.tkS[kB]){RDS.tkS[kB]=1;radio('後ろの '+b.name+' は'+{t:'タイヤがきつそうだ。コーナーで粘れば離せる',b:'ブレーキ'+({g:'の表面が焼けているようだ',p:'のパッドが減っているようだ'}[st[0][3]]||'が熱そうだ')+'。ブレーキングで無理には来られない',h:'エンジンが熱そうだ。直線は守れる',s:'競り合いで集中が切れてきている。焦らずラインを守ればミスが出る',p:'さらに後ろからも迫られて焦っている。ラインを守れば崩れるぞ',m:'ゴムかすを拾ってグリップが落ちている。今のうちに離そう',d:'マシンにダメージ。コーナーで離せる',e:'エンジンが弱っている。直線は守れる'}[st[0][0]],'tk',25);}}
@@ -7619,6 +7622,8 @@ function fuelSay(k,fl,sh){if(!(sh>0)){k.fuAd=null;return;}
   else if(fl<1.2)radio('燃料がもう持たない！ この周でピットへ'+PITK(),'fuelx',4);
   else if(fl<2.6)radio(`燃料はあと約${fl.toFixed(1)}周分。足りない。ピットで給油を${PITK()}`,'fuel',8);
   else radio(`燃料が${g}まで約${n}周分足りない。${m?'「燃費」でも届かない。':''}${Math.floor(fl)}周のうちにピットで給油を${PITK()}`,'fuel',8);}
+/* T1680③ 追い越し禁止のまま最終周に入った時の無線（ふつうの時は空）。まだコースに出ていない SC は、残骸が片付いていれば出ずに解除になるので、ふつうの文 */
+function cauLs(){if(FCY.on)return 'ファイナルラップ。FCY の解除まで追い越し禁止';if(!SC.on||!SC.ph&&!SC.fin&&!(SCFN&&scMode===2&&karts.some(k=>k.dnf&&!k.gone)))return '';return 'ファイナルラップ。隊列のまま、追い越しは禁止';}
 function radioLap(k){if(!k.isPlayer||sess!=='race'||k.finished||k.lap<2||k.lap>LAPS)return;const left=LAPS-k.lap+1;const rk=ranking(),cw=mixR()?'クラス':'',r=cw?clRk(k,rk):rk.indexOf(k)+1; /* T1640① 混走はクラスの順位で言う */
   if(!autoPlay){const pl=k.plan;if(pl)while(pl.i<pl.laps.length&&pl.laps[pl.i]<k.lap)pl.i++;const fl=fuelLaps(k),sh=fuelWarn(k); // T47 作戦と燃料（予定の周を過ぎたら次の予定へ）
     if(k.lap===2&&pl&&(pl.n||LAPS>=10||k.ev))radio(k.ev?'電池は1周 約'+Math.round(fplK(k) /* T1670④ 計器と同じ、今のモードの量 */ /(k.batCap||k.fuel||1)*100)+'%。ピットで充電はできないので、'+(chAa()?'足りない時は燃料モードを「燃費」にしよう':'ブレーキの手前で早めに戻して回生で少し稼ごう'):pl.n?`作戦：ピット${pl.n}回（${pl.laps.join('・')}周目の終わり）。燃料は1周 約${fplK(k).toFixed(1)}kg、タンクは${FCAP}kg`:`作戦：ピットなし${sh>0?'':'で走り切れる'}。燃料は1周 約${fplK(k).toFixed(1)}kg`,'plan0',99);
@@ -7630,7 +7635,7 @@ function radioLap(k){if(!k.isPlayer||sess!=='race'||k.finished||k.lap<2||k.lap>L
     if(dw>WFR&&k.wfR!==1){k.wfR=1;radio(`前のタイヤが先に減っている（残り 前 ${fp}%・後ろ ${rp}%）。曲がりにくくなる、入口は早めに減速。ブレーキバランスを後ろへ1つ`+BBK(),'wfr',30);}
     else if(-dw>WFR&&k.wfR!==2){k.wfR=2;radio(`後ろのタイヤが先に減っている（残り 前 ${fp}%・後ろ ${rp}%）。立ち上がりのアクセルは丁寧に、お尻が出やすい。ブレーキバランスを前へ1つ`+BBK(),'wfr',30);}
     else if(Math.abs(dw)<WFR*.5)k.wfR=0;} /* T83 */
-  if(left===1)radio(PRAC?'最後の周だ':r===1?'ファイナルラップ！ このまま押さえ切ろう':`ファイナルラップ。${cw}${r}位、最後まで攻めて`);
+  if(left===1)radio(PRAC?'最後の周だ':cauLs()?cauLs():r===1?'ファイナルラップ！ このまま押さえ切ろう':`ファイナルラップ。${cw}${r}位、最後まで攻めて`);
   else if(left===3&&LAPS>3)radio(PRAC?'残り3周':`残り3周。今 ${cw}${r}位`);
   else if(k.lap===2&&k.lastLap)radio(`1周目のタイム ${fmt(k.lastLap)}`,'lap1');}
 // 順位の入れ替わり（0.8秒続いたら確定）
@@ -8525,7 +8530,7 @@ function pitCheck(k){if(k.pitReq&&k.lap>=lapE(k)&&!k.pit&&!k.finished&&!k.dnf&&s
   if(k.dt&&!k.pitReq&&!(SC.on||FCY.on)&&!dtNo(k) /* T1623④ 入口を過ぎた最後の機会の後は予約しない */){if(k.pitMn)k.pitMn=0; /* T1601① */k.pitReq=true;k.pitAuto=0;k.dtA=1;} // T176 ドライブスルーは自動でピットを予約。T944 SC・FCY の間は予約しない（実際の F1 と同じく、明けてから消化する）
   if(k.dt&&k.isPlayer&&(SC.on||FCY.on)&&!dtNo(k)&&k.dtR!==(SC.on?'s'+SC.n:'f')){k.dtR=SC.on?'s'+SC.n:'f';radio('ドライブスルーは'+(SC.on?'セーフティカー':'FCY')+'が明けてから消化する','dtsc',5);}
   if(k.isPlayer&&autoPlay&&k.pitReq&&k.pitAuto>0&&!k.paS){k.paS=1;$('pitBtn').setAttribute('aria-pressed','true');const nx=k.plan&&k.plan.i<k.plan.laps.length?'（作戦の次のピットは '+k.plan.laps[k.plan.i]+'周目）':'';toast('オートがピットを予約：'+(k.pitAuto===3?'セーフティカー中はピットの損が小さいので、予定のピットを前倒し'+nx:k.pitAuto===2?(k.fuelEm?'燃料が次の周まで持たない':'作戦どおりのピット'+nx):pitWhy(k)));toastTimer=4;}else if(!k.pitReq)k.paS=0; /* T931 オートの自分の車に自動で予約が入った時に理由を出す（ご本人の不具合報告 2026-11-19「天候変わってないし、タイヤ減ってないし、燃料一杯あるんですが何故ピット予約が自動で入ったのですか？」＝SC の前倒し T237） */
-  if(k.pitReq){const rel=relLine(k);if(rel>PIT_A-460&&rel<PIT_A-310){if(FCY.on&&!k.fuelEm){if(k.isPlayer&&!autoPlay)radio('FCY 中はピットの入口が閉まっている。解除を待とう','fcypit',20);return;}
+  if(k.pitReq){const rel=relLine(k);if(rel>PIT_A-460&&rel<PIT_A-310){if(FCY.on&&!k.fuelEm){if(k.isPlayer&&!autoPlay){if(lapE(k)-k.lap>1)radio('FCY 中はピットの入口が閉まっている。解除を待とう','fcypit',20);else if(rel<PIT_A-335)radio('FCY 中はピットの入口が閉まっている。入れるのはこの周が最後だ','fcypit',20);else{const a=k.dt&&k.dtA;pitNo(k);if(!a)radio(pitNoR(k),'pmiss',3);}} /* T1694① 次は最終周＝もう入れない。閉まったまま入口の手前まで来たら予約を消す（罰は残る） */return;}
     if(SC.on&&SC.rf&&k.rfNo&&(cpu&&!k.pitMn||k.pitAuto>0||k.rfPr)&&!(dmgMode&&k.dmg>.02))return; /* T1051 入っても作業できないので、予約は残して再開の後に */
     if((k.pitAuto===1||k.pitAuto===3&&!(SC.on&&SC.ph===1))&&!pitPlan(k).ok){k.pitReq=false;k.pitAuto=0;if(k.isPlayer)$('pitBtn').setAttribute('aria-pressed','false');return;} // 混雑で入れずに周を重ねた時など、入る直前にもう一度比べる
     if(k.dt&&k.dtA&&k.pitAuto===0&&(SC.on||FCY.on)){k.pitReq=false;k.dtA=0;if(k.isPlayer)$('pitBtn').setAttribute('aria-pressed','false');return;} /* T944 SC・FCY の間はドライブスルーだけの予約を取りやめる */
@@ -8608,7 +8613,7 @@ function pzgV(k,rel,u,gp){let v=1e9;if(!(PZGN>0)||k.pit!==1)return v;for(const o
 function pzgLat(k,rel,u,r,l,lo,hi){if(!(PZGN>0)||k.pit!==1)return l;let wk=null,w=0,nd=1e9,na=0,nr=0;const D=Math.max(20,Math.min(70,u*1.6));for(const o of karts){if(!o.dnf||o.gone)continue;const ro=relLine(o);if(!pzgOn(k,o,ro,ro-rel,u))continue;const d=r-ro,q=d<0?smoothS(1+(d+12)/D):1-smoothS((d-8)/30);if(q>0){const a=pitLat(o)*PS;(wk||(wk=[])).push(a);w=Math.max(w,q);if(Math.abs(d)<nd){nd=Math.abs(d);na=a;nr=ro;}}}
   if(!wk||!wk.some(a=>Math.abs(a-l)<3.4))return l;if(hi>W){lo=nr>PIT_B-40?W+1.6:W-4;if(na-lo<3||hi-na>=3&&na<pitLatAt(k,nr)*PS-1)lo=na;else hi=na;} /* 入口の区間（PIT_A から先）では、いちばん近い残骸のどちら側を通るかを先に1つに決める：ふだんは広い本線側。本線側に 3m 無い時（ピットの線のすぐ手前）と、残骸が通り道より本線側にある時は壁側 */let best=l,bs=-1e9;for(let c=lo;c<=hi+1e-6;c+=.5){let m=1e9;for(const a of wk)m=Math.min(m,Math.abs(c-a));const sc=Math.min(m,4)-.12*Math.abs(c-l);if(sc>bs){bs=sc;best=c;}}return l+(best-l)*w;} /* r＝狙う点（線からの距離）、l＝そこでのふだんの狙い（ピット側が＋） */
 function pitControl(k,dt){const rel=relLine(k),u=Math.max(0,k.u),box=boxRelOf(k),gp=pitGp(k),PV=pitPV(gp); // T283 gp＝路面のグリップの比
-  if(k.pit===1&&k.prl!=null&&k.prl<PIT_B&&rel>=PIT_B&&k.lat*PS>W+1&&u>PIT_V+PIT_TOL&&sess==='race'){k.pen=(k.pen||0)+5;k.psv=(k.psv||0)+1;jLog(k,'ピットレーン速度違反（'+Math.round(u*3.6)+'km/h）　＋5秒','p');telop('PIT SPEED',k.name+'　ピットレーン速度違反（'+Math.round(u*3.6)+'km/h）＋5秒');if(k.isPlayer){sfx('pen');radio('ピットレーンの速度違反だ。線までに 80km/h に落とそう'+pitVs(k),'psv',3);}} // T165
+  if(k.pit===1&&k.prl!=null&&k.prl<PIT_B&&rel>=PIT_B&&k.lat*PS>W+1&&u>PIT_V+PIT_TOL&&sess==='race'){k.pen=(k.pen||0)+5;k.psv=(k.psv||0)+1;jLog(k,'ピットレーン速度違反（'+Math.round(u*3.6)+'km/h）　＋5秒','p');telop('PIT SPEED',k.name+'　ピットレーン速度違反（'+Math.round(u*3.6)+'km/h）＋5秒',k.isPlayer?'red':'yellow' /* T1694④ */);if(k.isPlayer){sfx('pen');radio('ピットレーンの速度違反だ。線までに 80km/h に落とそう'+pitVs(k),'psv',3);}} // T165
   k.prl=k.pit===1?rel:null;
   if(k.pit===1&&rel>PIT_B+6&&rel<PIT_B+40&&k.lat*PS<PWL)return pitMiss(k,dt,'ピット入口に入りきれなかった（次の周に入る）','入口に間に合わなかった。次の周にもう一度。ピットの線までに 80km/h に落とそう'+pitVs(k),'pmiss','　ピット入口に入りきれず'); // T206 ピットウォールの手前で本線側に残っていたら、この周は入らない
   if(k.pit===2){k.pitT-=dt;k.aiBrake=false;pitWorkStep(k,dt);if(k.isPlayer&&(pwUiT-=dt)<=0){pwUiT=.1;pitUi(k);}if(k.pitT<=0&&!(pitBlocked(k,rel)))pitFinish(k);return{steer:0,accel:false,brake:false,drift:false,thr:0};}
@@ -8780,13 +8785,16 @@ let SCPT=3,SCPZ=20,SCPD=1.5,SCAGC=3.6; /* T1056 追い越してよい車は直�
 const SC={on:false,ph:1,d:0,t:0,t1:0,u:0,lp:0,inLap:false,out:false,ret:false,wv:0,fin:false,g:null,x:0,z:0,h:0,ahead:null,n:0,rf:0,rfD:0,rfT:0,rfn:0,prk:false,l:0}; /* T934 prk＝待機場所に止まっている・l＝横の位置 */
 const FCY={on:false,ph:0,t:0,n:0};
 const cau=()=>SC.on||FCY.on,SCN=['なし','FCY 中心','実際どおり（SC）'];
-function SC_reset(){SC.yv=0;SC.on=false;SC.ret=false;SC.prk=false;SC.out=false;SC.inLap=false;SC.wv=0;SC.fin=false;SC.t=0;SC.ahead=null;SC.rf=0;FCY.on=false;crashTimes.length=0;crashAt.length=0;if(SC.g)SC.g.root.visible=false;for(const k of karts){k.scV=null;k.fcyC=null;k.npz=false;k.wav=0;}NPZ.ahead=null;NPZ.owe=[];NPZ.last={};SCR.w=-1e9;cppClr(2);} /* 総点検 ：相手ごとの最後の警告の時刻を次のレースへ持ち越さない */
+function SC_reset(){SC.eN=0; /* T1680⑤ 「このままゴール」を言った SC の番号 */SC.yv=0;SC.on=false;SC.ret=false;SC.prk=false;SC.out=false;SC.inLap=false;SC.wv=0;SC.fin=false;SC.t=0;SC.ahead=null;SC.rf=0;FCY.on=false;crashTimes.length=0;crashAt.length=0;if(SC.g)SC.g.root.visible=false;for(const k of karts){k.scV=null;k.fcyC=null;k.npz=false;k.wav=0;}NPZ.ahead=null;NPZ.owe=[];NPZ.last={};SCR.w=-1e9;cppClr(2);} /* 総点検 ：相手ごとの最後の警告の時刻を次のレースへ持ち越さない */
 function scMesh(){if(SC.g)return SC.g;const g=carLod(makeKart({name:'SAFETY',color:0xdfe2e6,accent:0xff7a1a},'SC',0));
   g.lb=[0xff8a00,0x2a7bff].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2});const b=new THREE.Mesh(new THREE.BoxGeometry(.46,.12,.22),m);b.position.set(i?.25:-.25,CARS[0].roofY+.07,-.1);g.body.add(b);return m;});
   g.root.visible=false;SC.g=g;return g;}
 // 大クラッシュ：短めは FCY（FCY 中にまた起きたらセーフティカー）、実際どおりはセーフティカー
 /* FCY が出ている間の同じ事故（crashSame）は SC に格上げしない・最終周は FCY を出さない（SC と同じ） */
-function cauDeploy(same){if(!scMode||SC.on)return;if(scMode===1&&!FCY.on)fcyDeploy();else if(scMode===1&&FCY.on&&same)return;else scDeploy();}
+/* T1680④ この大破で赤旗になるか（rfCheck と scDeploy の条件をそのまま先に見る）。cauQd＝待っている FCY・SC・再開の帯と無線を消す */
+function rfWil(){if(!rfMode||SC.rf||sess!=='race'||state!=='race'||crashTimes.filter(t=>raceTime-t<=RFW).length<RFN)return false;if(SC.on)return true;if(ROLL.fm)return false;const ld=ranking().filter(k=>!k.dnf&&!k.finished)[0];return !!ld&&ld.lap<lapE(ld);}
+function cauQd(){for(let i=teleQ.length-1;i>=0;i--)if(/^(FCY|SAFETY CAR|GREEN|RESTART)$/.test(teleQ[i].head))teleQ.splice(i,1);for(let i=radioQ.length-1;i>=0;i--)if(/^(fcy|fcye|fcypit|sc|scin|scfin|scwv|scpw|scwx|scpit|rfgo)$/.test(radioQ[i].key||''))radioQ.splice(i,1);}
+function cauDeploy(same){if(!scMode||SC.on||rfWil())return;if(scMode===1&&!FCY.on)fcyDeploy();else if(scMode===1&&FCY.on&&same)return;else scDeploy();}
 function fcyDeploy(){if(FCY.on||SC.on||sess!=='race'||state!=='race'||ROLL.fm)return;{const ld=ranking().filter(k=>!k.dnf&&!k.finished)[0];if(!ld||ld.lap>=lapE(ld))return;}FCY.on=true;FCY.ph=0;FCY.t=0;FCY.n++;SC.ahead=null;for(const k of karts)k.fcyC=null;
   telop('FCY','フルコースイエロー　まもなく 80km/h 制限','yellow');radio('FCY が出るぞ。80km/h まで落として、追い越し禁止','fcy',10);sfx('warn');}
 function scDeploy(force,inst){if(!scMode&&!force||SC.on||sess!=='race'||state!=='race'||ROLL.fm)return;const rk=ranking().filter(k=>!k.dnf&&!k.finished);const ld=rk[0];if(!ld||ld.lap>=lapE(ld))return;
@@ -8798,7 +8806,7 @@ function scPlace(ld){SC.ph=1;SC.out=false;SC.d=progress(ld)+Math.max(SCL+70,(ld.
 /* T1627② rfPr＝赤旗の合図の時にもうあった、自分で押した予約（再開の後まで残す。赤旗の間に押し直したら消える＝今まで通り入れる） */function rfKp(){for(const k of karts)k.rfPr=k.rfNo&&k.pitReq&&k.pitMn?1:0;const p=player();if(p&&p.rfPr&&!p.dnf&&!p.finished&&!(dmgMode&&p.dmg>.02))radio('赤旗の間は交換も給油もできない。ピットの予約は再開の後まで残しておく','fcypit',0);}function rfCheck(){if(!rfMode||SC.rf||sess!=='race'||state!=='race')return;const n=crashTimes.filter(t=>raceTime-t<=RFW).length;if(n<RFN)return;for(const k of karts)if(k.wav){k.wav=0;k.wvd=null;}SC.wv=0; /* T1063⑤ SC 中に赤旗になったら追い越しの許可を消す（止まった隊列の横を抜いていた。再開の後にもう一度出せるよう wvd も） */
   scDeploy(true,true);if(!SC.on)return;for(const k of karts)k.rfNo=!(k.pit>0); /* T1051 合図の時にピット（入口・レーン）にいなかった車は、赤旗の間はタイヤ交換・給油ができない（国内の決まり） */if(!SC.ph){const ld=ranking().filter(k=>!k.dnf&&!k.finished)[0];if(ld)scPlace(ld);}
   SC.rf=1;SC.rfT=0;SC.rfn++;SC.inLap=false;const tp=(L+RFS)%L,cur=((SC.d%L)+L)%L;let dd=(tp-cur+L)%L;if(dd<150)dd+=L;SC.rfD=SC.d+dd;
-  telop('RED FLAG','赤旗　レース中断　'+Math.round(RFV*3.6)+'km/h までで走り、ホームストレートの隊列の後ろに自分で止まる','red');radio('赤旗だ！ 前について行って止まろう','rf',10);sfx('warn');rfKp();}
+  cauQd();telop('RED FLAG','赤旗　レース中断　'+Math.round(RFV*3.6)+'km/h までで走り、ホームストレートの隊列の後ろに自分で止まる','red');radio('赤旗だ！ 前について行って止まろう','rf',10);sfx('warn');rfKp();}
 // ピットレーンの横位置（ボックスに寄らない通り道）
 const scPL=rel=>PS*(PIT_EL+(PIT_LF-PIT_EL)*pitBase(rel)+(SCBL-PIT_LF)*smoothS((rel-(SCB-20))/16)*(1-smoothS((rel-(SCB+2))/18))); /* T934 待機場所の前後だけ外へ寄る */
 const scRel=()=>{const dd=((SC.d%L)+L)%L;return dd>L/2?dd-L:dd;};
@@ -8845,6 +8853,13 @@ function fcyStep(dt){if(!FCY.on||state!=='race'&&state!=='finished')return;FCY.t
   cauPass(run,'FCY');}
 // T673 ピットレーンに入っている車だけ隊列から外す（入口の手前でまだ本線を走っている車は隊列の中）
 const scInPL=k=>{if(!(k.pit>0))return false;const r=relLine(k);return r>PIT_A-5&&r<PIT_D+5&&k.lat*PS>W-.5;};
+/* T1663③ 周回遅れか：先頭から1周以上遅れている、または（半周を超えて遅れていて）道の上でセーフティカーと先頭の間にいる。前は半周を超えただけで数え、隊列に追いつく前の同じ周の車にも許可が出た */
+function scLapd(k,ld,sp){if(!ld||k===ld)return false;const d=progress(ld)-progress(k);return d>=L||d>L/2&&(sp-trkPos(k)+L)%L<(sp-trkPos(ld)+L)%L;}
+/* T1680② 追い越しの許可を出す所はここ1つ。al＝1 はこの SC で初めて出す時（全員）、0 は後から（ピットを出た車など）。新しく許可した中に自分がいれば無線でも言う */
+function scWvG(run,ld,sp,al){let n=0,me=0;for(const k of run){if(!al&&(k.wav||k.wvd===SC.n)||!scLapd(k,ld,sp))continue;k.wav=1;k.wvd=SC.n;k.wvA=raceTime;n++;if(k.isPlayer&&!autoPlay)me=1;}
+  if(n&&(al||me||SC.wv===2))telop('SAFETY CAR','周回遅れの車は追い越してよい（前の車とセーフティカーを抜いて隊列の後ろへ）','yellow');if(me)radio('周回遅れは抜いていい。隊列とセーフティカーを抜いて後ろへ','scwv',10);return n;}
+/* T1680⑤ セーフティカーが次に戻る時、先頭がもう最終周か（＝追い越し禁止のままゴール） */
+function scLst(ld){if(!ld)return false;const sp=((SC.d%L)+L)%L,d=(((L+PIT_A+20-sp)%L)+L)%L;return ld.lap+(trkPos(ld)+d>=L?1:0)>=lapE(ld);}
 function scStep(dt){owpEnd();if(CAUG>0)cuStep(dt);fcyStep(dt);
   if(SC.ret){const r0=scRel(),cap=Math.min(r0<PIT_B-30?Math.sqrt(PIT_V*PIT_V+2*4*(PIT_B-30-r0)):PIT_V,Math.sqrt(2*5*Math.max(0,SCB-r0))+.3),tg=SC.u>cap?cap:Math.min(cap,Math.max(SC.u,PIT_V));SC.u+=Math.max(-6*dt,Math.min(4*dt,tg-SC.u));SC.d+=SC.u*dt;scPos();if(scRel()>=SCB-.4){SC.ret=false;SC.prk=true;SC.u=0;}} // T934 ピットの線（PIT_B-30）に合わせて減速し、走路を奥まで走って待機場所に止まる（前は分かれ目ですぐ 80km/h・PIT_B+40 で消えた）
   if(!SC.on)return;if(state!=='race'&&state!=='finished')return;SC.t+=dt;
@@ -8863,7 +8878,7 @@ function scStep(dt){owpEnd();if(CAUG>0)cuStep(dt);fcyStep(dt);
     {const sp2=((SC.d%L)+L)%L;let w=false;for(const k of karts){if(!(k.wav===1||k.wav===2&&k.wvd===SC.n)||k.dnf||k.finished||k.gone||k.pit)continue;const g=(sp2-trkPos(k)+L)%L;if(k.wav===1&&g<SCAYD||g>L-(k.wav===1?8:SCAB+3)){w=true;break;}}if(w&&!SC.yv){const i0=SC.idx||0;SC.ys=IL[i0]>.3?1:IL[i0]<-.3?-1:(SC.l||0)>=0?1:-1;}SC.yv=Math.max(0,Math.min(1,(SC.yv||0)+(w&&!SC.out&&!SC.inLap?1:-1)*dt/SCAYT));} /* SC が片側へ寄る（SCAYT 秒かけて） */
     let vt=Math.min(SCV0,VP[SC.idx||0]*SCVK);if(SC.out&&scRel()<PIT_C)vt=Math.min(vt,PIT_V);if(ld&&SC.d-progress(ld)>130)vt*=.6;if(SC.wv===1&&karts.some(k=>k.wav===1))vt*=SCWS; // 先頭が遠い間はゆっくり走って隊列を詰める
     if(SC.rf===1){vt=Math.min(vt,RFV,Math.sqrt(2*2.5*Math.max(0,SC.rfD-SC.d)));if(SC.rfD-SC.d<.8){SC.rf=2;SC.rfT=0;SC.u=0;telop('RED FLAG','赤旗　隊列で止まって待つ（残骸を片付け中）','red');}}
-    if(SC.rf===2){vt=0;SC.u=0;SC.rfT+=dt;if(SC.rfT>RFH&&!karts.some(k=>k.dnf&&!k.gone)){SC.rf=0;SC.t=SCMIN;SC.t1=SCQT;SC.lp=Math.max(SC.lp,1);telop('RESTART','赤旗解除　セーフティカーの後ろで再開（1周後にグリーン）','yellow');radio('再開だ。セーフティカーについて行こう','rfgo',10);sfx('go');}}
+    if(SC.rf===2){vt=0;SC.u=0;SC.rfT+=dt;if(SC.rfT>RFH&&!karts.some(k=>k.dnf&&!k.gone)){SC.rf=0;SC.t=SCMIN;SC.t1=SCQT;SC.lp=Math.max(SC.lp,1);if(scLst(ld)){SC.eN=SC.n;telop('RESTART','赤旗解除　このまま隊列でゴール（追い越し禁止）','yellow');radio('再開だ。このまま隊列でゴール、追い越しは禁止','rfgo',10);}else{telop('RESTART','赤旗解除　セーフティカーの後ろで再開（1周後にグリーン）','yellow');radio('再開だ。セーフティカーについて行こう','rfgo',10);} /* T1680⑤ */sfx('go');}}
     if(!SC.rf){const sp1=((SC.d%L)+L)%L;for(const o of karts){if(o.dnf||o.finished||o.gone||scInPL(o))continue;const g=(trkPos(o)-sp1+L)%L;if(g>0&&g<SCAHD&&Math.abs((o.lat||0)-(SC.l||0))<SCAG)vt=Math.min(vt,Math.max(0,o.u+(g-SCAHG)*.5));}} /* SC もすぐ前の車には追突しない */
     SC._vt=vt; /* T1056 SC の狙いの速さ（追い越してよい車が SC の減速を見る） */const sp0=((SC.d%L)+L)%L;SC.u+=Math.max(-6*dt,Math.min(5*dt,vt-SC.u));SC.d+=SC.u*dt;scPos();if(((SC.d%L)+L)%L<sp0)SC.lp++;}
   // それぞれの車の目標の速さ。出動を待つ間は黄旗のペース（前の車に近ければ合わせる）。コースに出たら、コース上ですぐ前の車（周回は関係なく、物理的に前）について行く
@@ -8880,18 +8895,16 @@ function scStep(dt){owpEnd();if(CAUG>0)cuStep(dt);fcyStep(dt);
   // 戻る：残骸が片付き、隊列が詰まったら（実際どおりは先頭が1周ついて行ってから）この周で戻る。先頭がファイナルラップならすぐ
   const clr=clr0,qd=mx<SCQG||SC.t1>SCQT,fin=ld&&ld.lap>=lapE(ld);
   // T237 周回遅れの追い越し許可（隊列の中で、自分より後ろに1周以上先の車がいる車）
-  if(scMode===2&&SC.ph===1&&!SC.wv&&!SC.inLap&&!SC.rf&&!fin&&clr&&qd&&SC.t1>SCWT){const q=run.slice().sort((a,b)=>((sp-trkPos(a)+L)%L)-((sp-trkPos(b)+L)%L));let n=0;
-    q.forEach(k=>{if(ld&&progress(ld)>progress(k)+L/2){k.wav=1;k.wvd=SC.n;k.wvA=raceTime;n++;}});SC.wv=n?1:2;
-    if(n){telop('SAFETY CAR','周回遅れの車は追い越してよい（前の車とセーフティカーを抜いて隊列の後ろへ）','yellow');const p=player();if(p&&p.wav&&!autoPlay)radio('周回遅れは抜いていい。前の車とセーフティカーを抜いて、隊列の後ろへ回ろう','scwv',10);}}
-  if(scMode===2&&SC.ph===1&&SC.wv&&!SC.inLap&&!SC.rf&&!fin){const q=run.slice().sort((a,b)=>((sp-trkPos(a)+L)%L)-((sp-trkPos(b)+L)%L));let n=0;q.forEach(k=>{if(!k.wav&&k.wvd!==SC.n&&ld&&progress(ld)>progress(k)+L/2){k.wav=1;k.wvd=SC.n;k.wvA=raceTime;n++;}});if(n&&SC.wv===2){SC.wv=1;telop('SAFETY CAR','周回遅れの車は追い越してよい（前の車とセーフティカーを抜いて隊列の後ろへ）','yellow');}} /* 許可の後にピットから出てきた周回遅れの車も、SC が戻ると決まるまでは追い越してよい */
+  if(scMode===2&&SC.ph===1&&!SC.wv&&!SC.inLap&&!SC.rf&&!fin&&clr&&qd&&SC.t1>SCWT)SC.wv=scWvG(run,ld,sp,1)?1:2;
+  if(scMode===2&&SC.ph===1&&SC.wv&&!SC.inLap&&!SC.rf&&!fin){if(scWvG(run,ld,sp,0))SC.wv=1;} /* 許可の後にピットから出てきた周回遅れの車も、SC が戻ると決まるまでは追い越してよい */
 let wv=karts.some(k=>k.wav===1&&!k.dnf&&!k.finished&&!(k.pit>0)&&!(raceTime-(k.wvA??raceTime)>(AUTF||k.isPlayer&&!autoPlay?SCWU:SCWX) /* T1263 AUTF=1 で CPU・オートも手と同じ90秒 */) /* T1063③ 手で走る自分が抜かない時は SCWU 秒で打ち切る（SC が最長400秒出たままだった） */); // 全員がセーフティカーを抜いたら戻ってよい（隊列の後ろに追いつくのは待たない）
   {const p=player();if(p&&p.wav===1&&!autoPlay&&raceTime-(p.wvA??raceTime)>SCWU){p.wav=0;radio('抜かないなら隊列について行こう。追い越しの許可は終わりだ','scwx',10);}} /* T1070③ 打ち切った後も自分の wav が残り、SC 中の速さの決まりと追い越しの罰が外れていた */
   if(fin&&wv){for(const k of karts)k.wav=0;wv=false;} // ファイナルラップに入ったら周回遅れの追い越しは打ち切る（以前はこの行がコメントの中にあった）
   if(SC.ph===1&&!SC.inLap&&!SC.rf){const back=clr&&qd&&!wv&&!(SC.g0&&SC.lp<1)&&(scMode!==2 /* T1627① SC「なし」＋赤旗も */||SC.lp>=1&&SC.t>SCMIN&&SC.wv); /* T878⑧ ご本人 2026-11-19「おすすめで」：走り出してすぐの SC は、SC が線を越えるまで「この周で戻る」にしない */
-    if(fin&&SCFN&&scMode===2&&!back){SC.inLap=true;SC.fin=true;telop('SAFETY CAR','ファイナルラップ　セーフティカーのままゴール（追い越し禁止）','yellow');radio('セーフティカーのままゴールだ。追い越しは禁止','scfin',10);}
-    else if(fin||back){SC.inLap=true;telop('SAFETY CAR','セーフティカーはこの周で戻る','yellow');radio('セーフティカーはこの周で戻る。再開に備えよう','scin',10);}}
+    if(fin&&SCFN&&scMode===2&&!back){SC.inLap=true;SC.fin=true;if(SC.eN!==SC.n){telop('SAFETY CAR','ファイナルラップ　セーフティカーのままゴール（追い越し禁止）','yellow');radio('セーフティカーのままゴールだ。追い越しは禁止','scfin',10);}}
+    else if(fin||back){SC.inLap=true;if(scLst(ld)){if(SC.eN!==SC.n){SC.eN=SC.n;telop('SAFETY CAR','このまま隊列でゴール（追い越し禁止）','yellow');radio('このまま隊列でゴールだ。追い越しは禁止','scfin',10);}}else{telop('SAFETY CAR','セーフティカーはこの周で戻る','yellow');radio('セーフティカーはこの周で戻る。再開に備えよう','scin',10);} /* T1680⑤ */}}
   if(SC.fin&&SC.ph===1&&SC.inLap&&sp>L+PIT_A-20&&sp<L+PIT_A+20){SC.ph=2;SC.ret=true;SC.inLap=false;} // T237 SC のままゴール：SC はピットへ、追い越し禁止のまま
-  if(SC.inLap&&sp>L+PIT_A-20&&sp<L+PIT_A+20){SC.on=false;SC.ret=true;for(const k of karts){k.scV=null;k.wav=0;}telop('GREEN','セーフティカーがピットへ　コントロールラインを越えたら追い越し可');sfx('go');for(const k of karts)k.npz=!k.dnf&&!k.finished&&trkPos(k)>L/2;NPZ.ahead=null;cppClr(3); /* T1458 順位を戻す控えは残す（消すと、旗の前に抜いた車が罰なしで前の順位を得る）。空にするのは前にいた車の一覧だけ */}}
+  if(SC.inLap&&sp>L+PIT_A-20&&sp<L+PIT_A+20){SC.on=false;SC.ret=true;for(const k of karts){k.scV=null;k.wav=0;}if(ld&&ld.lap>=lapE(ld))telop('SAFETY CAR','セーフティカーがピットへ　追い越し禁止のままゴール','yellow');else{telop('GREEN','セーフティカーがピットへ　コントロールラインを越えたら追い越し可');sfx('go');}for(const k of karts)k.npz=!k.dnf&&!k.finished&&trkPos(k)>L/2;NPZ.ahead=null;cppClr(3); /* T1458 順位を戻す控えは残す（消すと、旗の前に抜いた車が罰なしで前の順位を得る）。空にするのは前にいた車の一覧だけ */}}
 let FCYM=5/3.6,FCYT=2;const SCR={o:0,w:-1e9,fp:0,sp:0,ro:0,rp:0,rl:null}; /* T758⑤ FCY の上限を FCYM 超えて FCYT 秒続いたら＋5秒（1回の FCY で1回）・セーフティカーを抜いたら＋5秒。T758 最後：赤旗の自動の減速（前の scCap）も外し、赤旗の上限 RFV を FCYM 超えて FCYT 秒で＋5秒（1回の赤旗で1回）・止まるのも自分で */
 function scRule(dt){const p=player();if(SCPB>0&&p&&(pitOff(p)||p.wav||autoPlay&&CPPN<2))p.fyS=p.fyN=0; /* T1458 */if(sess!=='race'||state!=='race'||!p||autoPlay||p.dnf||p.finished||pitOff(p)||p.wav){SCR.o=0;SCR.ro=0;return;}
   if(SC.on&&SC.rf){SCR.rl=Math.max(RFV,(SCR.rl??p.u)-fcDn(p,RFD)*dt) /* 赤旗が出た時の速さから CPU と同じ RFD で落としていく間はその線まで */;if(p.u>SCR.rl+FCYM){if(!SCR.ro&&raceTime-SCR.w>4){SCR.w=raceTime;telop('RED FLAG','赤旗は '+Math.round(RFV*3.6)+'km/h まで　落として','red');sfx('warn');}SCR.ro+=dt;
@@ -9356,7 +9369,7 @@ function hwFree(t,p){const i=t.i,yc=KPS*laneY(i,p),hw=(2*WL[i]-2)/laneN(i)/2,bk=
 function hwLane(t,dt){const i0=t.i??0,n0=laneN(i0),dD=t.ln>=2?DRP[i0]:1e9;let cap=1e9;if(t.lcd>0)t.lcd-=dt;
  if(t.ln>n0-1)t.ln=t.lnT=n0-1; /* 2車線の所で通行の側の車線にいたら（置き直しの直後など）真ん中へ */
  if(dD<HWDR)cap=Math.sqrt(2*3*Math.max(0,dD-25)); /* 減る所の手前で止まれる速さまで（空くまで待つ） */
- if(t.blT>0){t.blT-=dt;if(t.blT<=0){if(hwFree(t,t.lnT))t.ln=t.lnT;else t.lnT=t.ln;t.lcd=t.ln===t.lnT?HWLC:1;}return cap;}
+ if(t.blT>0){t.blT-=dt;if(t.blT<=0){const ok=hwFree(t,t.lnT);if(ok)t.ln=t.lnT;else t.lnT=t.ln;t.lcd=ok?HWLC:1; /* T1644③ 塞がれてやめた時は1秒でやり直す */}return cap;}
  if(t.lcd>0||t.hit||t.hzd>0)return cap;let want=-1;
  if(t.ln<n0-1&&dD>=HWDR+100){let hz=0;for(const k of karts){if(k.gone||k.dnf)continue;if(Math.abs(k.lat-t.lat)>t.hx+1.6)continue;const g=trfD(t.s-trfS(k))-t.hz-2.4,cv=(HWUG?kvAlong(k,t):k.u)-t.v;if(g>0&&g<HZD&&cv>HZV&&g/cv<HZT&&g/cv>HZT0){hz=1;break;}}
   if(hz){let st=true;for(let q=1;q*SP<t.v*HZS+20;q++)if(RAD[wrap(i0+q)]<HZR){st=false;break;}if(st&&hwFree(t,t.ln+1)){t.lnT=t.ln+1;t.blT=HZB;t.hzd=HZH;return cap;}}} /* T634 */
@@ -9368,7 +9381,7 @@ function hwLane(t,dt){const i0=t.i??0,n0=laneN(i0),dD=t.ln>=2?DRP[i0]:1e9;let ca
 /* T539 首都高の一般車の置き直し（前は自分の車より HWB m 後ろの車を自分の先へ置き直していたので、一般車が全部 自分のまわり約 2.5km に溜まり、残りの道が空だった）。… */
 function hwBalance(dt){if(!CRS.trf||!CRS.trf.hw||(hwBT-=dt)>0)return;hwBT=.5;const p=player();if(!p)return;const sp=trfS(p),R=karts.filter(k=>!k.gone&&!k.dnf).map(trfS),H=TRF.filter(o=>o.hw&&o.on);if(!R.length||!H.length)return;
  const md=x=>((x%L)+L)%L,hid=x=>Math.abs(trfD(x-sp))>HWV+40;let t=null;
- if(P2P){const rr=Math.min(...R);t=H.find(o=>o.s<rr-HWB)||null;}
+ if(P2P){const rr=Math.min(...R);t=H.find(o=>o.s<rr-HWB&&hid(o.s))||null; /* T1644④ 自分から見えている車は消さない */}
  else{const S=H.map(o=>[md(o.s),o]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<S.length;i++){let d=S[(i+1)%S.length][0]-S[i][0];if(d<=0)d+=L;const o=S[i][1];if(d<HWG*HWCL&&!o.hit&&hid(o.s)&&R.every(x=>Math.abs(trfD(o.s-x))>HWR)){t=o;break;}}}
  if(!t)return;const Q=H.filter(o=>o!==t).map(o=>P2P?o.s:md(o.s)).sort((a,b)=>a-b),G=[];
  if(P2P){const lo=Math.max(...R)+HWA,hi=P2P.b-120,q=[lo,...Q.filter(x=>x>lo&&x<hi),hi];for(let i=0;i+1<q.length;i++)if(q[i+1]>q[i])G.push([q[i],q[i+1]-q[i]]);}
