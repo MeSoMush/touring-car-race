@@ -1512,7 +1512,7 @@ body.hudmin #ggCv,body.replay #ggCv,body.photo #ggCv,body.drag #ggCv{display:non
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.808.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.809.0</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -1657,7 +1657,7 @@ body.hudmin #ggCv,body.replay #ggCv,body.photo #ggCv,body.drag #ggCv{display:non
         <div><div class="label">視野角<span class="hint">運転席と後方の視点の画角。狭め＝景色が大きい（大きな画面や、画面から離れて遊ぶ時に）／広め＝周りが広く見え、速さを感じやすい（小さな画面に）</span></div><div class="seg" id="faSeg"><button type="button" data-v="0">狭め</button><button type="button" data-v="1">標準</button><button type="button" data-v="2">広め</button></div></div>
         <div><div class="label">スピードエフェクト（周りのぼかし）<span class="hint">速くなるほど、画面の周りが真ん中へ向かって流れてぼやけ、周りが暗くなる（トンネルのような見え方）。真ん中はくっきりのまま。時速 100km あたりから効き始め、260km で最大。遅い時は描き直さないので重くならない。酔いやすい人・重い時は「切」。出るのは後方と遠めの視点だけ。カメラの引き寄せや煙は、別の行の「カメラの動きの演出」</span></div><div class="seg" id="sfxSeg"><button type="button" data-v="0">切</button><button type="button" data-v="1">弱</button><button type="button" data-v="2">強</button></div></div>
         <div><div class="label">高速時の画角（望遠効果）<span class="hint">後方の視点（遠めは除く）で、速くなるほど画角を狭めてカメラを後ろへ引く（車の大きさは同じまま、奥の景色が詰まって大きく見える＝望遠レンズの圧縮）。OFF＝速いほど画角が少し広がる（既定。似たゲームの定番）</span></div><div class="seg" id="teleSeg"><button type="button" data-v="0">OFF</button><button type="button" data-v="1">ON</button></div></div>
-        <div id="gqRow"><div class="label">描画の解像度<span class="hint">自動＝くっきりで始めて、重い時は自動で下げる（既定）／くっきり＝端末の細かさのまま／ふつう・軽い＝粗くして軽くする（文字やメーターはそのまま）</span></div><div class="seg" id="gqSeg"><button type="button" data-v="0">自動</button><button type="button" data-v="1">くっきり</button><button type="button" data-v="2">ふつう</button><button type="button" data-v="3">軽い</button></div></div>
+        <div id="gqRow"><div class="label">描画の解像度<span class="hint">自動＝くっきりで始めて、重い時は自動で下げ、軽い状態が30秒ほど続いたら1段ずつ戻す（既定）／くっきり＝端末の細かさのまま／ふつう・軽い＝粗くして軽くする（文字やメーターはそのまま）</span></div><div class="seg" id="gqSeg"><button type="button" data-v="0">自動</button><button type="button" data-v="1">くっきり</button><button type="button" data-v="2">ふつう</button><button type="button" data-v="3">軽い</button></div></div>
         <div id="gshRow"><div class="label">影<span class="hint">車・木・建物の影。細かい＝くっきり／ふつう＝少しぼやけるが軽い／なし＝いちばん軽い（PC だけ。スマホはもともと影なし）</span></div><div class="seg" id="gshSeg"><button type="button" data-v="0">細かい</button><button type="button" data-v="1">ふつう</button><button type="button" data-v="2">なし</button></div></div>
         <div id="hibRow"><div class="label">火花<span class="hint">車の床や車体が、路面・壁・ほかの車に擦れた時の火花の量。「なし」はどの火花も出ない。濡れた路面では床の火花は出ない</span></div><div class="seg" id="hibSeg"><button type="button" data-v="0">なし</button><button type="button" data-v="1">少なめ</button><button type="button" data-v="2">ふつう</button><button type="button" data-v="3">多め</button></div></div>
         <div id="nbRow"><div class="label">車のモデル<span class="hint">標準＝作り直した車体（実車の寸法・比率から作ったオリジナル。全車種・パトカー・バス・トラック）／旧モデル（軽い）＝作り直す前の簡単な形。次のレースから変わる</span></div><div class="seg" id="nbSeg"><button type="button" data-v="1">標準</button><button type="button" data-v="0">旧モデル（軽い）</button></div></div>
@@ -14107,7 +14107,7 @@ function arSet(pr,sh){if(!isTouch&&SHADOWS&&sun.shadow.mapSize.x!==sh){sun.shado
 /* T1512② 自動で粗くした後、軽いままなら1段ずつ戻す（旗 ARB。0 で前と同じ）。行き来しないのが最優先：軽い3秒が ARB_N 回（30秒）続いたら1段だけ戻す。
  戻した後にまた下げる事になったら失敗と数え、次は待ちを2倍。ARB_X 回失敗したら、もう戻さない。軽い＝PC 平均 55コマ/秒以上・スマホ 50コマ/秒以上（下げる線 45・33 より上）。
  30コマが上限の端末（_arCp）は、余りが分からないので戻さない。画質を自分で選び直したら（gfxApply）最初から */
-const ARB=0,ARB_N=10,ARB_X=3,AR_UP=1/55,AR_UPT=1/50;const arB={st:[],good:0,fail:0,up:0,ups:0};
+const ARB=1,ARB_N=10,ARB_X=3,AR_UP=1/55,AR_UPT=1/50;const arB={st:[],good:0,fail:0,up:0,ups:0};
 function arRst(){arB.st.length=0;arB.good=0;arB.fail=0;arB.up=0;}
 function autoRes(raw){if(!ARB)return arStep(raw);const n=AR_LOG.n,d=AR_LOG.drops,pr=renderer.getPixelRatio(),sh=sun.shadow.mapSize.x;arStep(raw);if(AR_LOG.n!==n)arAfter(AR_LOG.drops>d,pr,sh);}
 function arAfter(drop,pr,sh){
