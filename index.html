@@ -1512,7 +1512,7 @@ body.hudmin #ggCv,body.replay #ggCv,body.photo #ggCv,body.drag #ggCv{display:non
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <section class="tscreen st0" id="titleScreen">
-  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.814.0</span></div>
+  <div class="tsBar tsTop"><span id="tsCourse">HIGASHI RACEWAY</span><span id="tsEnv"></span><span class="sp"></span><span id="drvK"></span><span id="padInfo" hidden></span><button class="tsB" id="tsMute" type="button" aria-pressed="true">音 ON</button><button class="tsB" id="tsFs" type="button">全画面</button><span id="tsVer">β0.814.1</span></div>
   <div class="tsMain">
     <div class="tsLogo"><small>（仮）</small><h1><i>Touring</i><i class="r">Car Race</i></h1><p>ツーリングカーレース</p></div>
     <div class="tsPress">PRESS ANY KEY<span>キーを押す ／ 画面をタップ</span></div><script>if(("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches)document.querySelector(".tsPress").innerHTML="TAP TO START<span>画面をタップ</span>";</script>
@@ -4243,7 +4243,7 @@ const wlOn=p=>p.wlT!=null&&raceTime>=p.wlT&&raceTime-p.wlT<.4, /* 壁に触れ�
  wbTx=()=>{const m=inMode.m,h=a=>(keyB[a]||[])[0];if(isTouch&&!(m==='kb'&&pedKt>0)&&!(m==='pad'&&gp.on))return 'ブレーキ長押しでバック'; /* スマホ横の知らせは1行13字まで。スマホ本体の「戻る」も Esc の合図で kb になるので、運転のキーを押した印 pedKt も見る */return 'バックで離れる（'+(m==='pad'&&gp.on?(whl&&whl.br&&whlPad(navigator.getGamepads(),whl.br.id)?'ブレーキのペダル':padN('LT'))+' 長押し':h('rev')?kTx('rev'):revSel&&h('brake')?kTx('brake')+' 長押し':'バックのキーは割り当てなし')+'）';}; /* 最後に使った操作の名前で（つないだだけのパッド・タッチ画面つきの PC では選ばない） */
 function wallHint(){const p=player();if(!(WBHT>0)||!p||autoPlay||p.finished||p.dnf||p.pit||state!=='race'||!((p.thrV||0)>.4 /* 「切ると絞る」はアシスト強でちょうど .5 まで下がる */&&Math.hypot(p.u,p.vl)<1.4&&wlOn(p))){if(p)p.wbA=null;return;}
  if(p.wbA==null||p.wbA>raceTime)p.wbA=raceTime;if(raceTime-p.wbA>=WBHT&&!(p.wbW!=null&&raceTime>=p.wbW&&raceTime-p.wbW<20)){p.wbW=raceTime;toast(wbTx());toastTimer=3;}}
-function icyWarn(){icyHill();wallHint();if(!ICYS.length||state!=='race')return;const p=player();if(!p||p.finished)return;for(const f of ICYS){const d=((f-p.idx+N)%N)*SP;if(d>100&&d<170&&(p.icW!==f||raceTime-(p.icWT||-99)>20)){p.icW=f;p.icWT=raceTime;if(sess==='race')radio(ICPN?'この先、路面が凍っている所がある。そっと行こう':'この先、日陰が凍っている。そっと行こう','icy',8);else toast('この先 凍結');}}}
+function icyWarn(){icyHill();wallHint();if(!ICYS.length||state!=='race')return;const p=player();if(!p||p.finished)return;for(const f of ICYS){if(isSS()?f<p.idx||f*SP>=SLEN:sess==='race'&&f<p.idx&&p.lap>=LAPS)continue; /* T1742 ゴールの先は走らない */const d=((f-p.idx+N)%N)*SP;if(d>100&&d<170&&(p.icW!==f||raceTime-(p.icWT||-99)>20)){p.icW=f;p.icWT=raceTime;if(sess==='race')radio(ICPN?'この先、路面が凍っている所がある。そっと行こう':'この先、日陰が凍っている。そっと行こう','icy',8);else toast('この先 凍結');}}}
 const RSEA=[RSE,.83,.98,1.07] /* T555 路面ごとの見積もりの効き（CPU・オートが砂利・雪・氷で限界近くまで使うようになり、HIGASHI の8台のベストの平均が 舗装の 1.150→1.089 倍・1.523→1.428 倍に。…（T568） */,rsLap=c=>rsRf?Math.pow(rsRf.lap[c]/CREF.lap[c],RSEA[rsCur]??RSE):1,rsFu=c=>Math.pow(rsLap(c),.9);
 const CREF=courseRef(),CPL=CC.map((_,c)=>ACCT837[c]||KIT[c].df!==KITE[c].df?lapEst(c,ACCT837[c]||ACCT[c],KIT[c]).t/CREF.lap[c]:1) /* T837① 箱車のクラスの1周の見込みの比（フォーミュラは掛けない） */,crR=(a,b)=>Math.abs(a/b-1)<CRT?1:a/b,crLap=c=>crR(CREF.lap[c],CREF0.lap[c]),crFu=c=>crR(Math.sqrt(CREF.L/CREF0.L*CREF.lap[c]/CREF0.lap[c]),1); /* 1周の燃料は長さと1周の時間の間（試しのコース2つで実測と 3% 以内） */
 const lineMesh=(()=>{const pos=[],idx=[];for(let i=0;i<=N;i++){const j=i%N;for(const o of[-.25,.25]){const l=IL[j]+o;pos.push(TX[j]+NX[j]*l,.058,TZ[j]+NZ[j]*l);}if(i<N)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}
@@ -6523,7 +6523,7 @@ function showPrac(){PRAC=0;PRN=1;resMid=1;resBkT=0;$('resNote').textContent='';$
     h+='<small style="display:block;color:var(--muted)">測った燃料は決勝の作戦の見込みに使う（予選・決勝は練習より燃料が重いので少し多めに減る）</small>';}
   else h='周が測れませんでした（1周も走り切っていない）';
   el.innerHTML=h;el.hidden=false;$('resRec').hidden=true;
-  $('resultTitle').textContent='練習走行の結果'+(p&&p.best?'　ベスト '+fmt(p.best):'');
+  $('resultTitle').textContent='練習走行の結果'+(p&&bestOf(p)?'　ベスト '+fmt(bestOf(p)):''); /* T1742 コース外の周は数えない */
   const rb=$('raceBtn');rb.textContent=gridMode===2?'予選へ':'決勝へ';rb.hidden=false;$('againBtn').hidden=true;$('replayBtn').hidden=rpBuf.length<10;$('lapBtn').hidden=!lapList().length;
   $('resultScreen').hidden=false;pad.hidden=true;}
 function pracNext(){PRN=0;$('resPrac').hidden=true;$('raceBtn').textContent='決勝スタート';
@@ -12278,7 +12278,7 @@ function autoTog(){if(auEnd()){toast('オートは、結果が出るまで切り
 function setAuto(v){const wa=autoPlay;cppSw(v);autoPlay=v;if(!v&&(state==='race'||state==='countdown'||state==='paused'))watchRun=false;setTimeout(otsPos,60); /* T894② */if(v&&(state==='race'||state==='countdown'||state==='paused')){autoUsed=true;auR=true;const p=typeof player==='function'?player():null;if(p&&p.lap>=1){if(!p.lapBad)p.lbW='オート運転';p.lapBad=true;p.lapAu=true;}if(isCh())chRw=1;}document.body.classList.toggle('autoplay',!!v);setSpd(1);$('spdBtn').hidden=!v||sess==='drag';$('autoBtn').textContent='オート運転 '+(v?'ON':'OFF');$('autoBtn').setAttribute('aria-pressed',String(v));$('autoBadge').hidden=!v;for(const k in input)input[k]=false;if(wa&&!v&&canPz())inpRe(); /* T1555⑥ */}
 $('chNgAg').addEventListener('click',()=>{const v=!(chSnap&&'assistLv' in chSnap);if(!v&&kpBt){kpBt=0;kpSet(0);}chNgSet(v);if(!v)toast('流す設定を OFF にしました（元のアシストに戻りました）');$('chNgAg').hidden=true;$('againBtn').click();});
 $('chAsBtn').addEventListener('click',()=>{assistLv=1;csxSel=0;markSeg('asSeg',1);markSeg('csxSeg',0);syncPreset();saveSettings();toast('アシストを標準にしました（OPTIONS の「アシスト」で戻せます）');$('chAsBtn').hidden=true;$('againBtn').click();}); /* T916 */
-$('againBtn').addEventListener('click',()=>{if(chOn!=null&&chFcSel){CF.h=CF.nx?2:1;CF.nx=0;$('againBtn').textContent='もう一度';} /* T327④ CPU と追走は2本目へ */if(isFc()){if(FC.nx){FC.h=2;FC.go=1; /* T1521 */}else FC=fcNew();FC.nx=0;$('againBtn').textContent='もう一度';}if(watchCam==null&&!watchRun/* T1462 */)setAuto(!!autoStart);const o=cupSel;if(fdCp&&!o&&modeSel===0&&chOn==null&&!dyOn)cupSel=3; /* T1681② */beginEvent();cupSel=o;}); /* 先行・後追いは2本目へ */
+$('againBtn').addEventListener('click',()=>{if(chOn!=null&&chFcSel){CF.h=CF.nx?2:1;CF.nx=0;$('againBtn').textContent='もう一度';} /* T327④ CPU と追走は2本目へ */if(isFc()){if(FC.nx){FC.h=2;FC.go=1; /* T1521 */}else FC=fcNew();FC.nx=0;$('againBtn').textContent='もう一度';}if(watchCam==null&&!watchRun/* T1462 */)setAuto(!!autoStart);const o=cupSel;if((fdCp||CUP&&sess==='race')&&!o&&modeSel===0&&chOn==null&&!dyOn)cupSel=CUP&&CUP.tour?4:3; /* T1681②・T1742 「続きから」で終えたミニ選手権も、3戦の選手権を始める（前は1回だけのレースになっていた） */beginEvent();cupSel=o;}); /* 先行・後追いは2本目へ */
 $('dtNext').addEventListener('click',()=>{if(!dtour)return;dtour.rd++;$('dtNext').hidden=true;$('againBtn').hidden=false;$('againBtn').textContent='もう一度';if(watchCam==null&&!watchRun/* T1462 */)setAuto(!!autoStart);beginEvent();}); /* 大会の次の回戦 */ /* 前のレースの途中で切り替えたオート運転を持ち越さない */
 $('menuBtn').addEventListener('click',()=>{if(rlStay('menuBtn'))return;evHold();flLast=null;toTitle();carGo();}); // T580：①車（GARAGE）→ 次へで②遊び方
 $('resModeBtn').addEventListener('click',()=>{if(rlStay('resModeBtn'))return;evHold();flLast=null;toTitle();setTimeout(()=>{if(state!=='title')return;catGo('top');flOpen('mode');},0);});
@@ -12558,7 +12558,7 @@ function resultCam(dt){const k=resCar;if(!k)return;resA+=dt*(photoOn?.12:.2);con
 function photoOpen(){if(state!=='results'||!resCar)return;photoOn=true;const k=resCar;const cw=mixR()&&!k.ret&&clRk(k,finishOrder)===1,win=sess==='race'&&(cw||finishOrder[0]===k)&&!k.ret; /* T1640⑤ */
   $('pcSub').textContent=PRN&&sess==='race'?'PRACTICE'/* T1631② */:sess==='race'?(win?(cw?'CLASS WINNER':'WINNER'):'RESULT'):sess==='quali'?'QUALIFYING':sess==='drag'?(dragDist?'201m（1/8マイル）':'0-400m'):isCh()?(chLs?'DRIFT':'CHALLENGE'):isFc()?'先行・後追い':isEsc()?'POLICE ESCAPE'/* T1631③ */:isBat()?'STREET BATTLE':isSS()?'RALLY SS':'TIME ATTACK';
   $('pcName').textContent=k.name+(k.isPlayer?'（あなた）':'');
-  $('pcInfo').textContent=CRSN+'　'+(mixR()&&k.kc!=null?ccNm(k.kc)+(cw?'クラス優勝':'クラス'):clsName())+'　'+(PRN&&sess==='race'?(k.best?'BEST '+fmt(k.best):'')/* T1631② 結果の題と同じベスト */:sess==='race'?(k.ret?'リタイア':k.finishTime?fmt(k.finishTime-raceT0+(k.pen||0))+(k.lapsDn?'・＋'+k.lapsDn+'周':'')+(k.est?'（見込み）':''):'') /* T1549⑤ 結果の表と同じタイム（ペナルティの秒こみ） */:bestOf(k)?'BEST '+fmt(bestOf(k)):'');
+  $('pcInfo').textContent=CRSN+'　'+(mixR()&&k.kc!=null?ccNm(k.kc)+(cw?'クラス優勝':'クラス'):clsName())+'　'+(PRN&&sess==='race'?(bestOf(k)?'BEST '+fmt(bestOf(k)):'')/* T1631② 結果の題と同じベスト */:sess==='race'?(k.ret?'リタイア':k.finishTime?fmt(k.finishTime-raceT0+(k.pen||0))+(k.lapsDn?'・＋'+k.lapsDn+'周':'')+(k.est?'（見込み）':''):'') /* T1549⑤ 結果の表と同じタイム（ペナルティの秒こみ） */:bestOf(k)?'BEST '+fmt(bestOf(k)):'');
   $('resultScreen').hidden=true;$('photoCap').hidden=false;document.body.classList.add('photo');}
 /* ===== T162 ラップ比較の画面（結果画面の「ラップ比較」）：赤＝比べる周（自分）、青＝相手。上から 速度・タイム差・アクセル・ブレーキ。
    横は周の中の距離（コーナーの番号の目印つき）。グラフを押す・なぞると、その場所の値を出す。下に、時間を失っている／稼いでいるコーナー ===== */
@@ -13756,6 +13756,7 @@ $('tslBox').addEventListener('keydown',e=>{if(!e.target||e.target.id!=='tslIn')r
 function tySegUpd(){const e=$('tyreSeg');if(!e)return;const sf=chnSf(),sl=e.querySelector('[data-v="1"]'),c=e.querySelector('[data-v="7"]'),ok=chnOk(); /* T1164 */
  if(sl&&!PUBR){const no=!!SNFX&&sf>=2;sl.disabled=no;sl.title=no?'雪・氷ではスリックを選べない（溝が無く、雪や氷をつかめない）':'';}
  if(c&&CHNT){c.disabled=!ok;c.title=ok?'チェーン：時速30kmまで':'チェーンは道を閉じた雪・氷のステージだけ（公道はタイムアタック・RALLY SS）';}
+ if(PUBR&&STTY>0){const w=sf===RICE&&iceSb()?'スパイク':sf>=2||!sf&&icyMk()&&modeSel!==2?'スタッドレス':sttyRl()?sf===1?'グラベル':'ラジアル':'',a=e.querySelector('[data-v="0"]'),q=e.querySelector('[data-v="3"]'),t=w?'自動（'+w+'）':'街乗り（標準）'; /* T1742 */if(a&&a.textContent!==t){a.textContent=t;if(q){q.disabled=!!w;q.title=w?'今の路面と種目では、自動で'+w+'になる':'';}if(setT!==7)markSeg('tyreSeg',w?0:tyMk());}}
  if(SNFX&&!PUBR&&setT===1&&sf>=2||setT===7&&!ok){setT=0;markSeg('tyreSeg',STTY>0&&PUBR?tyMk():0);}}
 /* T1491 箱ごと描き直す画面で、選んでいた所を覚えて戻す（無くなった物は同じ行の今の値→近い順番の物） */
 function boxMemo(...bs){const a=document.activeElement,b=a&&bs.find(x=>x&&x!==a&&x.contains(a));if(!b)return ()=>{};
